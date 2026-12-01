@@ -660,7 +660,9 @@ const DOCS=['發票','收據','無'];
 const SPLIT=STORES.concat(['總部']);
 const UNITS=STORES.concat(['管理部']); /* 支出的所屬單位 */
 const NON=['現金進貨','退款','代墊']; /* 不算費用的支出 */
-const HQ_FIXED=['水電費','租金','電話費','系統與軟體','保險費','稅捐規費'], HQ_USUAL=['修繕清潔','印刷文具','運費','水與雜支','員工福利','交際禮品','差旅','其他費用'];
+/* 總管理部的分類：照文中的會計科目一項一項拆。畫面上不顯示代碼，列印總表、下載明細時才套上 */
+const HQ_FIXED=['房租', '影印機租金', '水費', '電費', '電話費', '大禾服務費', '端末機', '電腦維護費', '保全費', '火險', '勞務費（記帳費）', '信用卡手續費', '營業稅', '營所稅', '管理費', '公會費'], HQ_USUAL=['文具用品', '生活用品', '拜拜用品', '排印費-DM', '排印費-名片', '運費', '郵資', '修繕費', '清潔費', '廣告費', '104徵人廣告', '折價券', '交際費', '職工福利', '伙食費', '差旅費', '交通費', '燃料費', '訓練費', '門市加碼', '捐贈', '雜費', '其他費用'];
+const ACODE={'房租': '60201', '影印機租金': '60202', '水費': '60901', '電費': '60902', '電話費': '60602', '大禾服務費': '64601', '端末機': '64602', '電腦維護費': '60701', '保全費': '61001', '火險': '61002', '勞務費（記帳費）': '6390', '信用卡手續費': '6270', '營業稅': '61301', '營所稅': '61302', '管理費': '62301', '公會費': '6320', '文具用品': '6030', '生活用品': '60301', '拜拜用品': '60302', '排印費-DM': '6510', '排印費-名片': '65101', '運費': '6050', '郵資': '60601', '修繕費': '6070', '清潔費': '6470', '廣告費': '6080', '104徵人廣告': '60801', '折價券': '60802', '交際費': '6110', '職工福利': '6190', '伙食費': '6180', '差旅費': '60401', '交通費': '6310', '燃料費': '6330', '訓練費': '6220', '門市加碼': '60114', '捐贈': '6120', '雜費': '6570', '其他費用': '6230', '印刷文具': '6030', '修繕清潔': '6070', '水與雜支': '6570', '員工福利': '6190', '交際禮品': '6110', '系統與軟體': '6460', '差旅': '60401', '門號補貼': '6680', '客戶其他': '6660'};
 const HQ_CATS=HQ_FIXED.concat(HQ_USUAL);
 const ORDER=CATS.concat(CUST_CATS,HQ_CATS);
 
@@ -1156,14 +1158,14 @@ $('a-staff').addEventListener('click',async e=>{
   if(await adm({action:'admStaff',op,tid})) toast({off:'已停用',on:'已恢復',reset:'已重設，請本人重新設定密碼'}[op]);
 });
 /* 總表：直的是分類、橫的是單位。費用和非費用（現金進貨、退款、代墊）分開小計 */
-function sumTable(){
+function sumTable(withCode){
   const L=HSUM.list, sum=f=>L.filter(f).reduce((s,x)=>s+n(x.amt),0);
   const cats=[...new Set(L.map(x=>x.cat))].sort((a,b)=>NON.includes(a)-NON.includes(b)||(ORDER.indexOf(a)-ORDER.indexOf(b)));
   const units=UNITS.concat([...new Set(L.map(x=>x.unit))].filter(u=>!UNITS.includes(u)));
   const row=(name,f,cls)=>'<tr'+(cls?' class="sum"':'')+'><th>'+esc(name)+'</th>'+units.map(u=>'<td>'+(sum(x=>f(x)&&x.unit===u)?fmt(sum(x=>f(x)&&x.unit===u)):'')+'</td>').join('')+'<td><b>'+fmt(sum(f))+'</b></td></tr>';
   const fee=cats.filter(c=>!NON.includes(c)), non=cats.filter(c=>NON.includes(c));
   return '<table class="pivot"><tr><th>分類</th>'+units.map(u=>'<th>'+esc(u)+'</th>').join('')+'<th>合計</th></tr>'
-    +fee.map(c=>row(c,x=>x.cat===c)).join('')+row('費用小計',x=>!NON.includes(x.cat),1)
+    +fee.map(c=>row((withCode&&ACODE[c]?ACODE[c]+'　':'')+c,x=>x.cat===c)).join('')+row('費用小計',x=>!NON.includes(x.cat),1)
     +(non.length?non.map(c=>row(c,x=>x.cat===c)).join('')+row('非費用小計（進貨、退款、代墊）',x=>NON.includes(x.cat),1):'')
     +row('總計（現金流出）',()=>true,1)+'</table>';
 }
@@ -1183,13 +1185,13 @@ $('h-load').addEventListener('click',()=>loadSum());
 $('h-filter').addEventListener('change',()=>{if(HSUM)sumRender();});
 $('h-csv').addEventListener('click',()=>{ /* 加 BOM，Excel 打開中文才不會亂碼 */
   const q=v=>'"'+String(v??'').replace(/"/g,'""')+'"';
-  const rows=[['日期','單號','所屬單位','付款單位','付款來源','大類','分類','事由','金額','單據','登打人']].concat(sumRows().map(x=>[x.date,x.no,x.unit,x.paidBy,x.src,x.type,x.cat,x.why,x.amt,x.doc,x.by]));
+  const rows=[['日期','單號','所屬單位','付款單位','付款來源','大類','分類','會計科目','事由','金額','單據','登打人']].concat(sumRows().map(x=>[x.date,x.no,x.unit,x.paidBy,x.src,x.type,x.cat,ACODE[x.cat]||'',x.why,x.amt,x.doc,x.by]));
   const a=document.createElement('a'); a.href=URL.createObjectURL(new Blob(['﻿'+rows.map(r=>r.map(q).join(',')).join('\r\n')],{type:'text/csv;charset=utf-8'}));
   a.download='支出明細-'+HSUM.month+($('h-filter').value?'-'+$('h-filter').value:'')+'.csv'; document.body.appendChild(a); a.click(); a.remove();
 });
 function buildSum(){
   $('print').innerHTML='<h1>倚盟電訊　'+esc(HSUM.month)+' 支出總表</h1><div class="meta"><span>列印日：<b>'+esc(ymd(new Date()).replace(/-/g,'/'))+'</b></span><span>明細範圍：<b>'+esc($('h-filter').value||'全部單位')+'</b></span></div>'
-    +sumTable()+'<div style="height:4mm"></div>'+sumDetail();
+    +sumTable(true)+'<div style="height:4mm"></div>'+sumDetail();
 }
 $('h-print').addEventListener('click',()=>{PMODE='sum';buildSum();window.print();});
 window.addEventListener('afterprint',()=>{PMODE='day';});
