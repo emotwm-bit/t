@@ -254,7 +254,7 @@ body[data-view="exp"] .tile.exp input,body[data-view="hq"] .tile.exp input{borde
   <details id="rv" class="panel" style="padding:10px 14px"><summary><span class="keytag">🔑 主管覆核</span>　主管點這裡：放行支出單、覆核日報表</summary>
     <div class="stack" style="margin-top:10px">
       <div class="two">
-        <label class="field"><span>大禾登入名稱</span><input type="text" id="r-id" autocomplete="off"></label>
+        <label class="field"><span>大禾登入代碼</span><input type="text" id="r-id" autocomplete="off"></label>
         <label class="field"><span>覆核碼</span><input type="password" id="r-code" autocomplete="off"></label>
       </div>
       <div class="actions"><button type="button" class="primary" id="r-load">讀取待放行的單據與報表</button></div>
@@ -266,7 +266,7 @@ body[data-view="exp"] .tile.exp input,body[data-view="hq"] .tile.exp input{borde
     <div class="two">
       <label class="field"><span>營業日<b id="c-dow"></b></span><input type="date" id="f-date" required></label>
       <label class="field"><span>門市</span><select id="f-store"></select></label>
-      <label class="field"><span>填寫人（大禾登入名稱）</span><input type="text" id="f-byId" autocomplete="off"></label>
+      <label class="field"><span>填寫人（大禾登入代碼）</span><input type="text" id="f-byId" inputmode="numeric" placeholder="登入大禾用的那組號碼" autocomplete="off"></label>
       <div class="field"><span>填寫人姓名（自動帶出）</span><div class="me" id="c-me"></div></div>
     </div>
     <div class="field"><span>今天的天氣（點一個）</span><div class="chips" id="wx" role="group" aria-label="今天的天氣"></div></div>
@@ -358,7 +358,7 @@ body[data-view="exp"] .tile.exp input,body[data-view="hq"] .tile.exp input{borde
         <div id="st2-in" class="stack" style="gap:8px" hidden>
           <div class="blk k-top"><div class="h"><span class="keytag">🔑 主管放行</span></div>
             <div class="pair">
-              <label class="tile"><span>主管登入名稱</span><input type="text" id="m-id" autocomplete="off"></label>
+              <label class="tile"><span>主管登入代碼</span><input type="text" id="m-id" autocomplete="off"></label>
               <label class="tile"><span>主管覆核碼</span><input type="password" id="m-code" autocomplete="off"></label>
             </div>
             <div class="actions"><button type="button" id="m-ok">🔑 主管放行</button></div>
@@ -383,7 +383,7 @@ body[data-view="exp"] .tile.exp input,body[data-view="hq"] .tile.exp input{borde
       <div class="two">
         <label class="field"><span>營業日</span><input type="date" id="e-date"></label>
         <label class="field"><span>所屬單位（哪一家店的現金）</span><select id="e-store"></select></label>
-        <label class="field"><span>開單人（大禾登入名稱）</span><input type="text" id="e-id" autocomplete="off"></label>
+        <label class="field"><span>開單人（大禾登入代碼）</span><input type="text" id="e-id" autocomplete="off"></label>
         <label class="field"><span>個人碼</span><input type="password" id="e-code" autocomplete="off"></label>
       </div>
       <div class="field"><span>哪一種支出</span><div class="chips" id="e-mode" role="group" aria-label="哪一種支出"></div></div>
@@ -421,7 +421,7 @@ body[data-view="exp"] .tile.exp input,body[data-view="hq"] .tile.exp input{borde
   <section id="view-hq" class="stack" hidden>
     <div class="panel"><header>🏢 總管理部</header><div class="body">
       <div class="two">
-        <label class="field"><span>大禾登入名稱</span><input type="text" id="h-id" autocomplete="off"></label>
+        <label class="field"><span>大禾登入代碼</span><input type="text" id="h-id" autocomplete="off"></label>
         <label class="field"><span>個人碼</span><input type="password" id="h-code" autocomplete="off"></label>
       </div>
     </div></div>
@@ -453,7 +453,7 @@ body[data-view="exp"] .tile.exp input,body[data-view="hq"] .tile.exp input{borde
 
   <details id="codebox" class="panel" style="padding:10px 14px"><summary>第一次使用／更改個人碼</summary>
     <div class="stack" style="margin-top:10px">
-      <label class="field"><span>大禾登入名稱</span><input type="text" id="c-id" autocomplete="off"></label>
+      <label class="field"><span>大禾登入代碼</span><input type="text" id="c-id" autocomplete="off"></label>
       <label class="field"><span>舊的個人碼</span><input type="password" id="c-old" autocomplete="off"></label>
       <label class="field"><span>新的個人碼</span><input type="password" id="c-new" autocomplete="new-password"></label>
       <label class="field"><span>新的個人碼再打一次</span><input type="password" id="c-new2" autocomplete="new-password"></label>
@@ -518,13 +518,13 @@ const GUIDE=[
  ['開頭',[
   ['營業日','這張報表是哪一天的帳。過了半夜才填，也要選「營業那一天」。星期幾會自動顯示。'],
   ['門市','今天結的是哪一家店。存款的銀行會跟著自動帶出來。'],
-  ['填寫人','打您自己在大禾的登入名稱，旁邊會帶出您的姓名。這張報表的責任就記在這個人身上。'],
+  ['填寫人','打您自己在大禾的登入代碼，旁邊會帶出您的姓名。這張報表的責任就記在這個人身上。'],
   ['天氣','點今天的天氣，總部用來對照當天的來客狀況。'],
-  ['上班人員','先填填寫人的登入名稱，按「帶出名單」。再點今天有上班的同仁，點一次選、再點一次取消。至少兩位，填寫人已自動選好。'],
+  ['上班人員','先填填寫人的登入代碼，按「帶出名單」。再點今天有上班的同仁，點一次選、再點一次取消。至少兩位，填寫人已自動選好。'],
   ['接洽未成交組數','每位同仁今天接了幾組「有接洽但沒成交」的客人。沒有就留空白。']]],
  ['🧾 開支出單（從店裡現金拿錢出去時）',[
   ['什麼時候開','只要從店裡的現金拿錢出去（運費、門號補貼、現金進貨、退款…），當下就到「開立支出單」分頁開一張，不用再手寫傳票。'],
-  ['開單人和個人碼','打自己的大禾登入名稱和個人碼。第一次用，先到頁面最下面「第一次使用／更改個人碼」設定：自己設、自己記，至少 6 個字，第一次「舊的個人碼」留空白。開支出單和主管放行用同一組，系統只存加密結果，總部也看不到。'],
+  ['開單人和個人碼','打自己的大禾登入代碼和個人碼。第一次用，先到頁面最下面「第一次使用／更改個人碼」設定：自己設、自己記，至少 6 個字，第一次「舊的個人碼」留空白。開支出單和主管放行用同一組，系統只存加密結果，總部也看不到。'],
   ['👤 客戶支出','錢是交到客人手上的（門號補貼、退款、其他要給客人的錢），先點「客戶支出」。要填客戶門號、客戶姓名、事由，客人在平板上簽收（畫面會顯示收到多少錢），承辦人再簽名。沒有客人簽名不能存檔。'],
   ['分類','點一個分類。門號補貼要點補貼種類；現金進貨要填廠商、機型和「代訂主管」；退款要填原銷貨單號；運費要寫從哪到哪。上面都不是的，點「其他費用」，自己打費用項目名稱。'],
   ['金額填兩次','兩次要一樣，避免打錯。'],
@@ -570,7 +570,7 @@ const GUIDE=[
   ['燈號','綠燈＝相符；黃燈＝待確認；紅燈＝不符。有黃燈或紅燈時，備註一定要寫原因。'],
   ['第 1 步　先列印','印出來簽名，連同存款單和憑證用迴紋針整理好送回總部。不可用訂書機。支出單和兩個簽名會一起印在報表上。'],
   ['還沒完成的清單','送出區上面的紅框會列出所有還沒完成的項目，全部處理完才能列印。'],
-  ['第 2 步　🔑 主管放行','按「送主管覆核」。主管在店裡就直接在這台輸入登入名稱和覆核碼按「主管放行」；不在店裡就用自己的手機開這個網頁，點最上面的「🔑 主管覆核」，之後按「看主管放行了沒」。填寫人不能放行自己。'],
+  ['第 2 步　🔑 主管放行','按「送主管覆核」。主管在店裡就直接在這台輸入登入代碼和覆核碼按「主管放行」；不在店裡就用自己的手機開這個網頁，點最上面的「🔑 主管覆核」，之後按「看主管放行了沒」。填寫人不能放行自己。'],
   ['第 3 步　正式送出','主管覆核通過後，這顆按鈕才能按。按了才算完成。'],
   ['清空重填','最上面和最下面各有一顆，要連按兩次才會清空。']]]
 ];
@@ -661,7 +661,7 @@ function renderCrew(){
 }
 async function loadStaff(){
   const id=$('f-byId').value.trim();
-  if(!id){STAFF=null;CREW={};renderCrew();toast('請先填填寫人的大禾登入名稱');return;}
+  if(!id){STAFF=null;CREW={};renderCrew();toast('請先填填寫人的大禾登入代碼');return;}
   if(STAFF&&STAFF.id===id) return;
   if(!API_URL) STAFF={id,me:DEMO_STAFF[0],list:DEMO_STAFF};
   else try{const j=await api({action:'staff',id});STAFF={id,me:j.me,list:j.list};}catch(err){STAFF=null;CREW={};renderCrew();toast(err.message);return;}
@@ -684,7 +684,7 @@ async function loadCarry(){
 }
 function renderCarry(){
   const bank=esc(bankOf($('f-store').value));
-  $('carry-body').innerHTML=CARRY===null?'<p class="sub">先填上面的「填寫人」登入名稱，就會帶出前一天要補登的存款。</p>'
+  $('carry-body').innerHTML=CARRY===null?'<p class="sub">先填上面的「填寫人」登入代碼，就會帶出前一天要補登的存款。</p>'
    :!CARRY.length?'<p class="note ok">✓ 前面的存款都補登完了，今天不用補登。</p>'
    :CARRY.map((x,i)=>
      '<div class="blk k-cash" data-i="'+i+'"><div class="h">'+when(x.date)+' '+dowOf(x.date)+' 的現金<small>預計 '+when(x.due)+' 存入'+bank+'</small></div>'
@@ -709,7 +709,7 @@ $('carry-body').addEventListener('click',async e=>{
   if(!t.classList.contains('c-send')) return;
   const c=carryOf(t), byId=$('f-byId').value.trim();
   if(!c.b.querySelector('.c-done').checked){toast('先填金額、選日期，勾「已存入完成」，再按補登');return;}
-  if(!byId){toast('請先填上面的填寫人登入名稱');return;}
+  if(!byId){toast('請先填上面的填寫人登入代碼');return;}
   t.disabled=true;
   try{
     if(API_URL){const j=await api({action:'deposit',reportId:c.x.id,byId,amt:c.amt,at:c.at});toast(j.late?'已補登（比預計日期晚，總部會看到）':'已補登存款，謝謝');}
@@ -825,7 +825,7 @@ function renderExtra(){
       +'<div class="field"><span>補貼種類（點一個）</span><div class="chips" id="e-sub">'+chipsOf(SUBSIDY,E.sub,'sub')+'</div></div>'
       +F('e-plan','方案（例：NP1399 24 個月）')+F('e-sale','銷貨單號（有就填）')+'</div>'
     :x==='現金進貨'?'<div class="blk k-cash"><div class="h">現金進貨</div>'+F('e-vendor','廠商')+F('e-model','機型（含容量、顏色）')+F('e-imei','IMEI（15 碼，有就填）','','numeric')
-      +'<label class="field"><span>🔑 代訂主管（是哪一位主管幫忙叫貨的）</span><select id="e-mgr"><option value="">'+(MGRS?'請選擇':'先填上面的開單人登入名稱')+'</option>'+(MGRS||[]).map(m=>'<option>'+esc(m)+'</option>').join('')+'</select></label>'
+      +'<label class="field"><span>🔑 代訂主管（是哪一位主管幫忙叫貨的）</span><select id="e-mgr"><option value="">'+(MGRS?'請選擇':'先填上面的開單人登入代碼')+'</option>'+(MGRS||[]).map(m=>'<option>'+esc(m)+'</option>').join('')+'</select></label>'
       +'</div>'
     :x==='退款'?'<div class="blk k-dep"><div class="h">退款</div>'+F('e-sale','原銷貨單號')+F('e-reason','退款原因')+'</div>'
     :x==='其他費用'?'<div class="blk k-swap"><div class="h">其他費用</div>'+F('e-other','費用項目名稱（自己打，例：停車費、鑰匙複製）')+'</div>'
@@ -844,7 +844,7 @@ function slipOf(){
   const b={store:$('e-store').value,date:$('e-date').value,id:val('e-id'),code:$('e-code').value,cat:E.cat,amt:n($('e-amt').value),amt2:n($('e-amt2').value),
     why:val('e-why'),forWho:E.cat==='代墊'?'代墊':E.forWho,doc:E.doc,sig:padData($('e-sig'))};
   if(!b.date||b.date>ymd(new Date())) return '營業日不正確（不能是未來）';
-  if(!b.id) return '請填開單人的大禾登入名稱';
+  if(!b.id) return '請填開單人的大禾登入代碼';
   if(API_URL&&!b.code) return '請填個人碼';
   if(!b.cat) return '請點支出分類';
   if(CUST_CATS.includes(b.cat)){b.phone=val('e-phone');b.custName=val('e-cname');b.forWho='本店';
@@ -875,7 +875,7 @@ async function loadMgrs(){
 }
 async function loadExpList(quiet){
   const store=$('e-store').value, date=$('e-date').value, id=val('e-id');
-  if(API_URL&&!id){$('e-list').innerHTML='<p class="sub">先填上面的開單人登入名稱，就會列出這一天的支出單。</p>';return;}
+  if(API_URL&&!id){$('e-list').innerHTML='<p class="sub">先填上面的開單人登入代碼，就會列出這一天的支出單。</p>';return;}
   try{
     const list=await fetchDay(store,date,id), ok=list.filter(x=>x.status==='已放行');
     $('e-list').innerHTML=list.length?'<div class="xline"><b>'+esc(store)+'店 '+esc(when(date))+'：共 '+list.length+' 張</b><span>已放行 '+ok.length+' 張，'+fmt(ok.reduce((s,x)=>s+n(x.amt),0))+' 元</span></div>'+list.map(x=>slipHtml(x,'mine')).join('')
@@ -907,7 +907,7 @@ $('e-list').addEventListener('click',async e=>{
   if(e.target.dataset.void===undefined) return;
   const card=e.target.closest('.vch'), reason=card.querySelector('[data-vr]').value.trim(), id=val('e-id'), code=$('e-code').value;
   if(!reason){toast('請寫作廢原因');return;}
-  if(!id||(API_URL&&!code)){toast('先在上面填開單人登入名稱和個人碼');return;}
+  if(!id||(API_URL&&!code)){toast('先在上面填開單人登入代碼和個人碼');return;}
   e.target.disabled=true;
   try{await expApi({action:'expVoid',id,code,no:card.dataset.no,reason});toast('已作廢 '+card.dataset.no);await loadExpList(true);loadExpDay(true);}
   catch(err){toast(err.message);e.target.disabled=false;}
@@ -922,7 +922,7 @@ async function loadExpDay(quiet){
   const sum=(EXPDAY||[]).filter(x=>x.status==='已放行').reduce((s,x)=>s+n(x.amt),0), was=n($('f-exp').value);
   $('f-exp').value=sum?String(sum):'';
   if(was!==sum) resetFlow();
-  $('c-exp-list').innerHTML=EXPDAY===null?'<p class="sub">先填最上面的填寫人登入名稱，就會帶出今天的支出單。</p>'
+  $('c-exp-list').innerHTML=EXPDAY===null?'<p class="sub">先填最上面的填寫人登入代碼，就會帶出今天的支出單。</p>'
     :!EXPDAY.length?'<p class="sub">今天沒有支出單。有從現金拿錢出去，要先去開單。</p>'
     :EXPDAY.map(x=>'<div class="xline"><span><span class="num">'+esc(x.no.slice(-2))+'</span>　'+esc(x.cat)+'　'+esc(x.why)+'</span><span class="num">'+fmt(x.amt)+' <span class="pill '+(ST[x.status]||'warn')+'">'+esc(x.status)+'</span></span></div>').join('');
   live(); saveDraft();
@@ -944,7 +944,7 @@ $('h-cats').addEventListener('click',e=>{const c=e.target.dataset.hcat;if(!c)ret
 $('h-doc').addEventListener('click',e=>{const c=e.target.dataset.hdoc;if(!c)return;H.doc=c;hqUi();});
 $('h-save').addEventListener('click',async()=>{
   const b={action:'hqNew',...hid(),unit:$('h-unit').value,date:$('h-date').value,cat:H.cat,amt:n($('h-amt').value),amt2:n($('h-amt2').value),why:val('h-why'),vendor:val('h-vendor'),doc:H.doc};
-  const bad=!b.id?'請填大禾登入名稱':API_URL&&!b.code?'請填個人碼':!b.date||b.date>ymd(new Date())?'日期不正確（不能是未來）':!b.cat?'請點支出分類':b.amt<=0?'請填金額':b.amt!==b.amt2?'兩次填的金額不一樣':!b.why?'請寫事由':!b.doc?'請點有沒有單據':'';
+  const bad=!b.id?'請填大禾登入代碼':API_URL&&!b.code?'請填個人碼':!b.date||b.date>ymd(new Date())?'日期不正確（不能是未來）':!b.cat?'請點支出分類':b.amt<=0?'請填金額':b.amt!==b.amt2?'兩次填的金額不一樣':!b.why?'請寫事由':!b.doc?'請點有沒有單據':'';
   if(bad){toast(bad);return;}
   const btn=$('h-save'); btn.disabled=true;
   try{
@@ -958,7 +958,7 @@ $('h-save').addEventListener('click',async()=>{
 async function loadSum(quiet){
   const month=$('h-month').value.trim(), a=hid();
   if(!/^\d{4}-\d{2}$/.test(month)){toast('請選月份（例：2026-11）');return;}
-  if(!a.id||(API_URL&&!a.code)){toast('請先填最上面的登入名稱和個人碼');return;}
+  if(!a.id||(API_URL&&!a.code)){toast('請先填最上面的登入代碼和個人碼');return;}
   try{HSUM=await expApi({action:'hqSum',...a,month});sumRender();}catch(err){if(!quiet)toast(err.message);}
 }
 /* 總表：直的是分類、橫的是單位。費用和非費用（現金進貨、退款、代墊）分開小計 */
@@ -1071,7 +1071,7 @@ function toast(m){const t=$('toast');t.textContent=m;t.hidden=false;clearTimeout
 function issues(pre){
   const r=readForm(), a=[], total=r.posBack+r.etuBack;
   if(!$('f-date').value) a.push('營業日還沒選');
-  if(!r.byId) a.push('填寫人的大禾登入名稱還沒填');
+  if(!r.byId) a.push('填寫人的大禾登入代碼還沒填');
   if(!r.weather) a.push('今天的天氣還沒點');
   if(r.crew.length<2) a.push(STAFF?'當天上班人員至少要點兩位':'上班人員還沒選（先帶出名單）');
   if(EXPDAY===null) a.push('今天的支出單還沒讀到：填好填寫人後，按「重新整理支出單」');
@@ -1199,7 +1199,7 @@ $('btn-review').addEventListener('click',()=>busy($('btn-review'),async()=>{
 }));
 $('m-ok').addEventListener('click',()=>busy($('m-ok'),async()=>{
   const id=$('m-id').value.trim(), code=$('m-code').value;
-  if(!id||!code) throw new Error('請主管輸入登入名稱和覆核碼');
+  if(!id||!code) throw new Error('請主管輸入登入代碼和覆核碼');
   if(id===$('f-byId').value.trim()) throw new Error('填寫人不能放行自己的報表，要請另一位主管');
   if(API_URL) await api({action:'review',id,code,reportId:FLOW.id,decision:'approve',note:''});
   FLOW.status='已覆核'; $('m-code').value=''; toast(API_URL?'🔑 主管已放行，可以正式送出':'示範模式：🔑 主管已放行');
@@ -1249,7 +1249,7 @@ function card(o){
    +'</div></div>';
 }
 async function loadPending(){
-  const a=rid(); if(!a.id||(API_URL&&!a.code)){toast('請輸入登入名稱和覆核碼');return;}
+  const a=rid(); if(!a.id||(API_URL&&!a.code)){toast('請輸入登入代碼和覆核碼');return;}
   const b=$('r-load'); b.disabled=true;
   try{
     /* 示範模式沒有名單可查：誰都能放行別人開的單（正式版：現金進貨只有代訂主管能放行） */
@@ -1285,7 +1285,7 @@ $('r-list').addEventListener('click',async e=>{
 $('c-save').addEventListener('click',async()=>{
   const id=$('c-id').value.trim(), nw=$('c-new').value;
   if(!API_URL){toast('示範模式：不用個人碼，直接試就可以');return;}
-  if(!id){toast('請輸入登入名稱');return;}
+  if(!id){toast('請輸入登入代碼');return;}
   if(nw.length<6){toast('個人碼至少 6 個字');return;}
   if(nw!==$('c-new2').value){toast('兩次輸入的新個人碼不一樣');return;}
   try{
