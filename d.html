@@ -327,6 +327,10 @@ table.pivot th{background:color-mix(in srgb,var(--pc) 14%,#fff);color:var(--fg)}
 .adm{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:8px 0;border-bottom:2px dashed color-mix(in srgb,var(--pc) 25%,#fff)}
 .adm b{min-width:6.5em;font-weight:900} .adm span{flex:1;font-weight:700} .adm.off{opacity:.55}
 .adm button{min-height:40px;padding:6px 14px;font-size:14px;background:#fff}
+#h-cats{display:grid;grid-template-columns:1fr 1fr;gap:12px;align-items:start}
+.catcol{border-radius:18px;padding:12px;background:#E8F1FD} .catcol.use{background:#FFF0E3}
+.cathd{font-size:17px;font-weight:900;margin-bottom:8px;color:#2D5FA8} .catcol.use .cathd{color:#C2560F}
+@media (max-width:420px){ .catcol{padding:10px 8px} .catcol .chip{font-size:15px;padding:8px 12px} }
 /* ---------- 列印：A4 橫式 ---------- */
 #print{display:none}
 @media print{#bow{display:none!important}}
@@ -597,11 +601,11 @@ table.pivot th{background:color-mix(in srgb,var(--pc) 14%,#fff);color:var(--fg)}
     </div></div>
   </section>
 
-  <details id="codebox" class="panel" style="padding:10px 14px"><summary>第一次使用／更改密碼（至少 6 位）</summary>
+  <details id="codebox" class="panel" style="padding:10px 14px"><summary>第一次使用／更改密碼（至少 6 個字）</summary>
     <div class="stack" style="margin-top:10px">
       <label class="field"><span>大禾登入代碼</span><input type="text" id="c-id" autocomplete="off"></label>
       <label class="field"><span>舊的密碼（第一次設定請留空）</span><input type="password" id="c-old" autocomplete="off"></label>
-      <label class="field"><span>新的密碼（至少 6 位，英文數字都可以）</span><input type="password" id="c-new" autocomplete="new-password"></label>
+      <label class="field"><span>新的密碼（至少 6 個字，建議跟大禾的密碼設一樣，好記）</span><input type="password" id="c-new" autocomplete="new-password"></label>
       <label class="field"><span>新的密碼再打一次</span><input type="password" id="c-new2" autocomplete="new-password"></label>
       <div class="actions"><button type="button" id="c-save">儲存密碼</button></div>
     </div>
@@ -656,7 +660,8 @@ const DOCS=['發票','收據','無'];
 const SPLIT=STORES.concat(['總部']);
 const UNITS=STORES.concat(['管理部']); /* 支出的所屬單位 */
 const NON=['現金進貨','退款','代墊']; /* 不算費用的支出 */
-const HQ_CATS=['水電費','租金','電話費','系統與軟體','修繕清潔','印刷文具','運費','水與雜支','員工福利','交際禮品','差旅','稅捐規費','保險費','其他費用'];
+const HQ_FIXED=['水電費','租金','電話費','系統與軟體','保險費','稅捐規費'], HQ_USUAL=['修繕清潔','印刷文具','運費','水與雜支','員工福利','交際禮品','差旅','其他費用'];
+const HQ_CATS=HQ_FIXED.concat(HQ_USUAL);
 const ORDER=CATS.concat(CUST_CATS,HQ_CATS);
 
 /* 小橘子教學：照畫面由上到下的順序。tag：c＝算現金、x＝不算現金、a＝自動計算 */
@@ -1085,7 +1090,7 @@ function hqUi(){
     $('h-filter').innerHTML='<option value="">全部單位</option>'+UNITS.map(u=>'<option>'+u+'</option>').join('');
     $('h-date').value=ymd(new Date()); $('h-month').value=ymd(new Date()).slice(0,7);
   }
-  $('h-cats').innerHTML=chipsOf(HQ_CATS,H.cat,'hcat'); $('h-doc').innerHTML=chipsOf(DOCS,H.doc,'hdoc');
+  $('h-cats').innerHTML='<div class="catcol fix"><div class="cathd">每月固定支出</div><div class="chips">'+chipsOf(HQ_FIXED,H.cat,'hcat')+'</div></div><div class="catcol use"><div class="cathd">常用支出</div><div class="chips">'+chipsOf(HQ_USUAL,H.cat,'hcat')+'</div></div>'; $('h-doc').innerHTML=chipsOf(DOCS,H.doc,'hdoc');
 }
 $('h-cats').addEventListener('click',e=>{const c=e.target.dataset.hcat;if(!c)return;H.cat=c;hqUi();});
 $('h-doc').addEventListener('click',e=>{const c=e.target.dataset.hdoc;if(!c)return;H.doc=c;hqUi();});
