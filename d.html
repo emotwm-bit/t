@@ -324,6 +324,9 @@ canvas.sig{border:2.5px dashed var(--pc);border-radius:16px}
 table.pivot th{background:color-mix(in srgb,var(--pc) 14%,#fff);color:var(--fg)}
 @media (max-width:420px){ h1{font-size:26px} .bud{width:32px;height:32px} .panel>header{font-size:20px;padding-right:66px} .panel>header::after{width:52px;height:52px;top:-12px} .tabs a{font-size:14px} .tile input{font-size:20px} .due .big{font-size:38px} }
 
+.adm{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:8px 0;border-bottom:2px dashed color-mix(in srgb,var(--pc) 25%,#fff)}
+.adm b{min-width:6.5em;font-weight:900} .adm span{flex:1;font-weight:700} .adm.off{opacity:.55}
+.adm button{min-height:40px;padding:6px 14px;font-size:14px;background:#fff}
 /* ---------- 列印：A4 橫式 ---------- */
 #print{display:none}
 @media print{#bow{display:none!important}}
@@ -567,6 +570,29 @@ table.pivot th{background:color-mix(in srgb,var(--pc) 14%,#fff);color:var(--fg)}
       </div>
       <div class="actions"><button type="button" class="primary" id="h-load">產生總表</button><button type="button" id="h-csv" disabled>下載明細檔</button><button type="button" id="h-print" disabled>列印總表</button></div>
       <div id="h-out" class="stack"></div>
+    </div></div>
+    <div class="panel pc2"><header>人員與權限</header><div class="body">
+      <p class="note">新增同仁、停用離職的人、設定誰是店長／秘書長／督導／管理部。先填最上面的登入代碼和個人碼。</p>
+      <div class="actions"><button type="button" class="primary" id="a-open">打開人員與權限</button></div>
+      <div id="a-out" class="stack" hidden>
+        <div class="blk"><div class="h">目前的職務</div><div id="a-roles"></div>
+          <div class="two">
+            <label class="field"><span>人員</span><select id="a-who"></select></label>
+            <label class="field"><span>職務</span><select id="a-role"><option>店長</option><option>秘書長</option><option>督導</option><option>管理部</option></select></label>
+          </div>
+          <label class="field" id="a-store-box"><span>哪一家店</span><select id="a-store"></select></label>
+          <div class="actions"><button type="button" class="primary" id="a-set">設定職務</button></div>
+        </div>
+        <div class="blk"><div class="h">新增同仁</div>
+          <div class="two">
+            <label class="field"><span>大禾登入代碼</span><input type="text" id="a-id" autocomplete="off" maxlength="20"></label>
+            <label class="field"><span>姓名</span><input type="text" id="a-name" autocomplete="off" maxlength="20"></label>
+          </div>
+          <label class="field"><span>員工編號（有就填）</span><input type="text" id="a-no" autocomplete="off" maxlength="20"></label>
+          <div class="actions"><button type="button" class="primary" id="a-add">新增同仁</button></div>
+        </div>
+        <div class="blk"><div class="h">全公司人員</div><div id="a-staff"></div></div>
+      </div>
     </div></div>
   </section>
 
@@ -1081,6 +1107,48 @@ async function loadSum(quiet){
   if(!a.id||(API_URL&&!a.code)){toast('請先填最上面的登入代碼和個人碼');return;}
   try{HSUM=await expApi({action:'hqSum',...a,month});sumRender();}catch(err){if(!quiet)toast(err.message);}
 }
+/* ---------- 人員與權限：管理部的人才能開。資料寫回「員工」「主管異動」 ---------- */
+let ADM=null;
+async function adm(b){
+  const a=hid();
+  if(!API_URL){toast('示範模式不能改人員與權限');return;}
+  if(!a.id||!a.code){toast('請先填最上面的登入代碼和個人碼');return;}
+  try{ADM=await api({...b,...a});admRender();return true;}catch(err){toast(err.message);}
+}
+function admRender(){
+  $('a-out').hidden=false;
+  const ord=r=>['店長','秘書長','督導','管理部'].indexOf(r.role)*10+STORES.indexOf(r.store);
+  $('a-roles').innerHTML=ADM.roles.slice().sort((x,y)=>ord(x)-ord(y)).map(r=>'<div class="adm"><b>'+esc((r.store==='全部'?'':r.store+' ')+r.role)+'</b><span>'+esc(r.name)+'</span><button type="button" data-rm="'+esc(r.role+'|'+r.store+'|'+r.name)+'">取消</button></div>').join('')||'<p class="note">還沒有設定任何職務。</p>';
+  const act=ADM.staff.filter(x=>!x.off), keep=$('a-who').value;
+  $('a-who').innerHTML=act.map(x=>'<option>'+esc(x.name)+'</option>').join(''); if(keep) $('a-who').value=keep;
+  if(!$('a-store').options.length) $('a-store').innerHTML=STORES.map(u=>'<option>'+u+'</option>').join('');
+  $('a-staff').innerHTML=ADM.staff.map(x=>'<div class="adm'+(x.off?' off':'')+'"><b>'+esc(x.name)+'</b><span class="num">'+esc(x.id)+(x.off?'　已停用':x.code?'':'　還沒設個人碼')+'</span>'
+    +(x.off?'<button type="button" data-st="on|'+esc(x.id)+'">恢復</button>':'<button type="button" data-st="reset|'+esc(x.id)+'">重設個人碼</button><button type="button" data-st="off|'+esc(x.id)+'">停用</button>')+'</div>').join('');
+}
+const admStore=()=>{$('a-store-box').hidden=['督導','管理部'].includes($('a-role').value);};
+$('a-role').addEventListener('change',admStore); admStore();
+$('a-open').addEventListener('click',()=>adm({action:'admList'}));
+$('a-set').addEventListener('click',async()=>{
+  const role=$('a-role').value, name=$('a-who').value, store=$('a-store').value;
+  if(!name){toast('請選人員');return;}
+  if(await adm({action:'admRole',op:'set',role,name,store})) toast('已設定：'+name+' 是 '+(['督導','管理部'].includes(role)?'':store)+role);
+});
+$('a-roles').addEventListener('click',async e=>{
+  const v=e.target.dataset.rm; if(!v) return; const [role,store,name]=v.split('|');
+  if(!confirm('要取消 '+name+' 的「'+(store==='全部'?'':store)+role+'」嗎？')) return;
+  if(await adm({action:'admRole',op:'remove',role,name,store})) toast('已取消');
+});
+$('a-add').addEventListener('click',async()=>{
+  const tid=val('a-id'), name=val('a-name'), no=val('a-no');
+  if(!tid||!name){toast('請填登入代碼和姓名');return;}
+  if(await adm({action:'admStaff',op:'add',tid,name,no})){toast('已新增 '+name);for(const k of ['a-id','a-name','a-no']) $(k).value='';}
+});
+$('a-staff').addEventListener('click',async e=>{
+  const v=e.target.dataset.st; if(!v) return; const [op,tid]=v.split('|'), x=ADM.staff.find(y=>y.id===tid)||{};
+  const say={off:'要停用 '+x.name+' 嗎？停用後他不能再填報表。',on:'要恢復 '+x.name+' 嗎？',reset:'要重設 '+x.name+' 的個人碼嗎？重設後請他自己到最下面再設一次。'}[op];
+  if(!confirm(say)) return;
+  if(await adm({action:'admStaff',op,tid})) toast({off:'已停用',on:'已恢復',reset:'已重設，請本人重新設定個人碼'}[op]);
+});
 /* 總表：直的是分類、橫的是單位。費用和非費用（現金進貨、退款、代墊）分開小計 */
 function sumTable(){
   const L=HSUM.list, sum=f=>L.filter(f).reduce((s,x)=>s+n(x.amt),0);
