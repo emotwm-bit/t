@@ -476,6 +476,7 @@ table.pivot th{background:color-mix(in srgb,var(--pc) 14%,#fff);color:var(--fg)}
       </div></div>
       <div class="step" id="st2"><span class="n">2</span><div>
         <b>主管二次覆核確認</b>
+        <label class="field" style="max-width:320px;margin-top:8px"><span>填寫人的個人碼（確認是本人送出）</span><input type="password" id="by-code" autocomplete="off"></label>
         <div class="actions"><button type="button" id="btn-review">送主管覆核</button><span class="st" id="st2-s"></span></div>
         <div id="st2-in" class="stack" style="gap:8px" hidden>
           <div class="blk k-top"><div class="h"><span class="keytag">🔑 主管放行</span></div>
@@ -715,7 +716,7 @@ const GUIDE=[
   ['燈號','綠燈＝相符；黃燈＝待確認；紅燈＝不符。有黃燈或紅燈時，備註一定要寫原因。'],
   ['第 1 步　先列印','印出來簽名，連同存款單和憑證用迴紋針整理好送回總部。不可用訂書機。支出單和兩個簽名會一起印在報表上。'],
   ['還沒完成的清單','送出區上面的紅框會列出所有還沒完成的項目，全部處理完才能列印。'],
-  ['第 2 步　🔑 主管放行','按「送主管覆核」。主管在店裡就直接在這台輸入登入代碼和覆核碼按「主管放行」；不在店裡就用自己的手機開這個網頁，點最上面的「🔑 主管覆核」，之後按「看主管放行了沒」。填寫人不能放行自己。'],
+  ['第 2 步　🔑 主管放行','填寫人先輸入自己的個人碼，按「送主管覆核」。主管在店裡就直接在這台輸入登入代碼和覆核碼按「主管放行」；不在店裡就用自己的手機開這個網頁，點最上面的「🔑 主管覆核」，之後按「看主管放行了沒」。填寫人不能放行自己。'],
   ['第 3 步　正式送出','主管覆核通過後，這顆按鈕才能按。按了才算完成。'],
   ['清空重填','最上面和最下面各有一顆，要連按兩次才會清空。']]]
 ];
@@ -1382,8 +1383,9 @@ $('btn-review').addEventListener('click',()=>busy($('btn-review'),async()=>{
   const err=validate(); if(err) throw new Error(err);
   const r=readForm();
   if(!API_URL){FLOW.id='示範-0001';FLOW.status='待覆核';toast('示範模式：已送主管覆核（資料沒有儲存）');return;}
-  const j=await api({action:'submit',store:$('f-store').value,date:$('f-date').value,...r});
-  FLOW.id=j.id; FLOW.status='待覆核'; NAMES={by:j.by}; toast('已送主管覆核，報表編號 '+j.id);
+  const code=$('by-code').value; if(!code) throw new Error('請填寫人輸入自己的個人碼');
+  const j=await api({action:'submit',store:$('f-store').value,date:$('f-date').value,...r,code});
+  $('by-code').value=''; FLOW.id=j.id; FLOW.status='待覆核'; NAMES={by:j.by}; toast('已送主管覆核，報表編號 '+j.id);
 }));
 $('m-ok').addEventListener('click',()=>busy($('m-ok'),async()=>{
   const id=$('m-id').value.trim(), code=$('m-code').value;
