@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex">
 <title>門市日結檢核</title>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&family=IBM+Plex+Mono:wght@500;600&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&family=LXGW+WenKai+TC:wght@400;700&family=IBM+Plex+Mono:wght@500;600&display=swap">
 <style>
 :root{
   --bg:#f3f5f4; --surface:#ffffff; --line:#d5dbd8; --fg:#17211d; --muted:#5d6b65;
@@ -208,6 +208,96 @@ table.pivot th{background:var(--accent-soft);color:var(--accent-deep)}
 input[type=month]{width:100%;min-width:0;font:inherit;color:inherit;background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:9px 11px}
 body[data-view="exp"] .tile.exp input,body[data-view="hq"] .tile.exp input{border-color:var(--accent);color:var(--fg);background:var(--surface)}
 
+/* ---------- v10：手寫日記感。台哥大橘當框架、粉色系色塊、字放大、現金用螢光筆底色 ---------- */
+:root{
+  --bg:#FFF8F2; --surface:#FFFFFF; --line:#F2DCCB; --fg:#3B2A20; --muted:#8A7364;
+  --brand:#F26A1B; --brand-ink:#FFFFFF; --brand-deep:#B8480A; --brand-soft:#FFE8D8;
+  --head:#4A3528; --head-ink:#FFF8F2; --none-bg:#FBEFE6;
+  --ok:#1F7A54; --ok-bg:#DDF3E8; --warn:#8A5A00; --warn-bg:#FFF0BF; --bad:#C0304F; --bad-bg:#FDE4EA;
+  --k-biz:#4F8FCC; --k-pre:#8B78C6; --k-top:#E08A3C; --k-dep:#38A18A; --k-swap:#B6788C;
+  --a-fill:#F26A1B; --a-exp:#D9477B; --a-hq:#5E72D6;
+  --accent:var(--a-fill); --accent-ink:#FFFFFF; --cash:#FFF1A6;
+  --hand:"LXGW WenKai TC","DFKai-SB","BiauKai","KaiTi",var(--sans);
+  color-scheme:light;
+}
+@media (prefers-color-scheme: dark){ :root{
+  --bg:#FFF8F2; --surface:#FFFFFF; --line:#F2DCCB; --fg:#3B2A20; --muted:#8A7364;
+  --brand:#F26A1B; --brand-ink:#FFFFFF; --head:#4A3528; --head-ink:#FFF8F2; --none-bg:#FBEFE6;
+  --ok:#1F7A54; --ok-bg:#DDF3E8; --warn:#8A5A00; --warn-bg:#FFF0BF; --bad:#C0304F; --bad-bg:#FDE4EA;
+  --k-biz:#4F8FCC; --k-pre:#8B78C6; --k-top:#E08A3C; --k-dep:#38A18A; --k-swap:#B6788C;
+  --a-fill:#F26A1B; --a-exp:#D9477B; --a-hq:#5E72D6; --accent-ink:#FFFFFF; color-scheme:light;
+} }
+body{font-size:17px;line-height:1.6;background:var(--bg) radial-gradient(circle,rgba(242,106,27,.13) 1.2px,transparent 1.4px) 0 0/24px 24px;
+  --accent-soft:color-mix(in srgb,var(--accent) 13%,var(--surface));--accent-deep:color-mix(in srgb,var(--accent) 70%,var(--fg))}
+.wrap{max-width:760px;gap:20px;padding-block:0 64px}
+/* 橘色大框：頁首 */
+.top{margin-inline:calc(-1 * max(16px,env(safe-area-inset-left,0px)));padding:22px 20px 20px;background:var(--brand);border-radius:0 0 28px 28px;align-items:center}
+h1{font-family:var(--hand);font-weight:700;font-size:34px;letter-spacing:.06em;color:#fff}
+h1::after{display:none}
+#orange{color:#fff;font-size:14px;gap:2px}
+#orange .o{width:56px;height:56px;font-size:34px;background:#fff;border:0}
+/* 分頁 */
+.tabs{padding:5px;border:2px solid var(--line);gap:4px}
+.tabs a{font-size:16px;font-weight:700;padding:12px 4px}
+/* 區塊：手寫標題＋數字引導 */
+.stack{gap:20px} #form{gap:20px!important}
+#form,#view-exp,#view-hq{counter-reset:pstep}
+.panel{border:2px solid var(--line);border-radius:22px}
+.panel>header{font-family:var(--hand);font-size:24px;font-weight:700;letter-spacing:.08em;padding:12px 16px;background:var(--accent-soft);color:var(--accent-deep);border-bottom:2px solid var(--line);justify-content:flex-start;gap:12px}
+#form>.panel>header::before,#view-exp>.panel>header::before,#view-hq>.panel>header::before{counter-increment:pstep;content:counter(pstep);flex:none;width:40px;height:40px;border-radius:50%;background:var(--accent);color:#fff;display:grid;place-items:center;font-family:var(--sans);font-size:22px;font-weight:700;letter-spacing:0}
+.panel>header button{margin-left:auto;font-family:var(--sans);font-size:14px;font-weight:500;border-width:1.5px;border-radius:999px;padding:4px 12px}
+.panel .body{padding:16px;gap:14px}
+details.panel>summary{font-size:17px}
+/* 欄位：字大、框粗、好點 */
+.field>span{font-size:15px;font-weight:500;color:var(--muted)}
+.tile>span{font-size:16px;font-weight:700;color:var(--fg)}
+input[type=text],input[type=password],input[type=date],input[type=month],select,textarea{font-size:18px;border:2px solid var(--line);border-radius:12px;padding:11px 12px;min-height:50px}
+.tile input{font-size:22px;padding:9px 12px}
+input:focus,select:focus,textarea:focus{border-color:var(--accent);outline:3px solid color-mix(in srgb,var(--accent) 25%,transparent);outline-offset:0}
+button{font-size:16px;border:2px solid var(--line);border-radius:14px;padding:11px 16px;min-height:48px}
+button.primary{font-size:18px;min-height:54px;padding:12px 22px}
+.chip{font-size:17px;padding:9px 18px;min-height:46px;border:2px solid var(--line)}
+.me{font-size:18px;min-height:50px;border-radius:12px;padding:11px 12px;background:var(--accent-soft)}
+/* 粉色系色塊 */
+.blk{border:0;border-radius:16px;padding:12px 14px;gap:8px;background:color-mix(in srgb,var(--k) 15%,var(--surface))}
+.blk>.h{font-family:var(--hand);font-size:22px;font-weight:700;color:color-mix(in srgb,var(--k) 62%,var(--fg))}
+.k-exp{--k:#E0527A} .k-cash{--k:#E0A21A} .k-sum{--k:var(--accent)}
+.k-sum>.h{color:var(--accent-deep)}
+/* 現金：一律螢光筆底色 */
+.pair>.tile,.blk>div>.tile{padding:8px 10px 10px}
+.tile.cashk{background:var(--cash);border-radius:14px;padding:8px 10px 10px}
+.blk:not([class*="k-"]){--k:#C99A6B}
+.actions a{color:var(--accent-deep);font-weight:700;text-underline-offset:4px}
+.tile.cashk input{background:#fff;border-color:#E9C84B}
+.tile.hi input{border:2px solid var(--accent)}
+.tile.cashk.hi input{border-color:#D9A400}
+.blk.k-cash{background:var(--cash)}
+.sumline{font-size:17px} .sumline .v{font-size:24px}
+.due{background:var(--cash);border:2px dashed #E3B93A;border-radius:18px;padding:14px 16px}
+.due .sub{font-family:var(--hand);font-size:18px;color:var(--fg)} .due .big{font-size:44px;color:var(--fg)}
+/* 三步驟、提示 */
+.step{grid-template-columns:48px 1fr;gap:12px;padding:12px 0}
+.step>.n{width:42px;height:42px;font-size:22px;font-family:var(--sans)}
+.step b{font-family:var(--hand);font-size:22px}
+.note{font-size:15px;border-radius:14px} .note.ok{font-family:var(--hand);font-size:19px}
+.agree{border-radius:14px;font-size:15px} .chk{font-size:18px} .chk input{width:26px;height:26px}
+.st{font-size:15px} .pill{font-size:15px;padding:4px 12px}
+ul.checks.mini .t{font-size:15px}
+.keytag{font-size:15px;padding:3px 12px}
+.slip{border:2px solid var(--line);border-radius:14px;padding:10px}
+.slip>input.amt{font-size:22px}
+/* 支出單、總管理部：欄位前面的步驟數字 */
+#view-exp .panel .body{counter-reset:fstep}
+.stp{counter-increment:fstep}
+.stp>span:first-child::before,.stp>.tile:first-child>span::before{content:counter(fstep);display:inline-grid;place-items:center;width:26px;height:26px;margin-right:8px;border-radius:50%;background:var(--accent);color:#fff;font-size:15px;font-weight:700;vertical-align:1px}
+.stp>span:first-child{font-size:17px;font-weight:700;color:var(--fg)}
+canvas.sig{border-width:2.5px;border-radius:14px}
+#toast{font-size:16px;border-radius:14px;padding:12px 16px}
+#guide .g-head{font-family:var(--hand);font-size:22px} #guide h2{font-family:var(--hand);font-size:19px;background:var(--brand-soft);color:var(--brand-deep)}
+#guide .k{font-size:17px} #guide .v{font-size:15px}
+#bow .say{font-family:var(--hand);font-size:24px}
+@media (max-width:420px){ h1{font-size:28px} .panel>header{font-size:21px} .tabs a{font-size:14px} .tile input{font-size:20px} }
+
 /* ---------- 列印：A4 橫式 ---------- */
 #print{display:none}
 @media print{#bow{display:none!important}}
@@ -255,7 +345,7 @@ body[data-view="exp"] .tile.exp input,body[data-view="hq"] .tile.exp input{borde
     <div class="stack" style="margin-top:10px">
       <div class="two">
         <label class="field"><span>大禾登入代碼</span><input type="text" id="r-id" autocomplete="off"></label>
-        <label class="field"><span>覆核碼</span><input type="password" id="r-code" autocomplete="off"></label>
+        <label class="field"><span>覆核碼（就是自己的個人碼）</span><input type="password" id="r-code" autocomplete="off"></label>
       </div>
       <div class="actions"><button type="button" class="primary" id="r-load">讀取待放行的單據與報表</button></div>
       <div id="r-sum"></div>
@@ -263,6 +353,7 @@ body[data-view="exp"] .tile.exp input,body[data-view="hq"] .tile.exp input{borde
     </div>
   </details>
   <form id="form" style="display:flex;flex-direction:column;gap:14px" novalidate>
+    <div class="panel"><header>開　頭</header><div class="body">
     <div class="two">
       <label class="field"><span>營業日<b id="c-dow"></b></span><input type="date" id="f-date" required></label>
       <label class="field"><span>門市</span><select id="f-store"></select></label>
@@ -270,6 +361,7 @@ body[data-view="exp"] .tile.exp input,body[data-view="hq"] .tile.exp input{borde
       <div class="field"><span>填寫人姓名（自動帶出）</span><div class="me" id="c-me"></div></div>
     </div>
     <div class="field"><span>今天的天氣（點一個）</span><div class="chips" id="wx" role="group" aria-label="今天的天氣"></div></div>
+    </div></div>
     <div class="panel"><header>上班人員與輪值</header><div class="body">
       <p class="sub" id="crew-hint"></p>
       <div class="chips" id="crew" role="group" aria-label="當天上班人員"></div>
@@ -359,7 +451,7 @@ body[data-view="exp"] .tile.exp input,body[data-view="hq"] .tile.exp input{borde
           <div class="blk k-top"><div class="h"><span class="keytag">🔑 主管放行</span></div>
             <div class="pair">
               <label class="tile"><span>主管登入代碼</span><input type="text" id="m-id" autocomplete="off"></label>
-              <label class="tile"><span>主管覆核碼</span><input type="password" id="m-code" autocomplete="off"></label>
+              <label class="tile"><span>主管覆核碼（個人碼）</span><input type="password" id="m-code" autocomplete="off"></label>
             </div>
             <div class="actions"><button type="button" id="m-ok">🔑 主管放行</button></div>
           </div>
@@ -386,8 +478,8 @@ body[data-view="exp"] .tile.exp input,body[data-view="hq"] .tile.exp input{borde
         <label class="field"><span>開單人（大禾登入代碼）</span><input type="text" id="e-id" autocomplete="off"></label>
         <label class="field"><span>個人碼</span><input type="password" id="e-code" autocomplete="off"></label>
       </div>
-      <div class="field"><span>哪一種支出</span><div class="chips" id="e-mode" role="group" aria-label="哪一種支出"></div></div>
-      <div class="field"><span>支出分類（點一個）</span><div class="chips" id="e-cats" role="group" aria-label="支出分類"></div></div>
+      <div class="field stp"><span>哪一種支出</span><div class="chips" id="e-mode" role="group" aria-label="哪一種支出"></div></div>
+      <div class="field stp"><span>支出分類（點一個）</span><div class="chips" id="e-cats" role="group" aria-label="支出分類"></div></div>
       <div class="blk k-pre" id="e-cust" hidden><div class="h">👤 客戶資料</div>
         <div class="pair">
           <label class="tile"><span>客戶門號</span><input type="text" inputmode="numeric" id="e-phone" maxlength="10" placeholder="09 開頭 10 碼" autocomplete="off"></label>
@@ -395,22 +487,22 @@ body[data-view="exp"] .tile.exp input,body[data-view="hq"] .tile.exp input{borde
         </div>
       </div>
       <div id="e-extra" class="stack" style="gap:8px"></div>
-      <div class="pair">
+      <div class="pair stp">
         <label class="tile exp"><span>金額</span><input class="amt" type="text" inputmode="numeric" id="e-amt" autocomplete="off"></label>
         <label class="tile exp"><span>金額再填一次</span><input class="amt" type="text" inputmode="numeric" id="e-amt2" autocomplete="off"></label>
       </div>
-      <label class="field"><span>事由（一句話寫清楚）</span><input type="text" id="e-why" maxlength="200" autocomplete="off"></label>
-      <div class="field" id="e-for-box"><span>替誰付</span><div class="chips" id="e-for" role="group" aria-label="替誰付"></div></div>
+      <label class="field stp"><span>事由（一句話寫清楚）</span><input type="text" id="e-why" maxlength="200" autocomplete="off"></label>
+      <div class="field stp" id="e-for-box"><span>替誰付</span><div class="chips" id="e-for" role="group" aria-label="替誰付"></div></div>
       <div id="e-split-box" class="stack" style="gap:6px" hidden>
         <div class="pair" id="e-split"></div>
         <div class="st" id="e-split-st"></div>
       </div>
-      <div class="field"><span>單據</span><div class="chips" id="e-doc" role="group" aria-label="單據"></div></div>
+      <div class="field stp"><span>單據</span><div class="chips" id="e-doc" role="group" aria-label="單據"></div></div>
       <div class="blk k-pre" id="e-csig-box" hidden><div class="h">✍️ 客人簽收</div>
         <div class="sumline"><span>本人已收到現金</span><span class="v" id="e-crecv">0 元</span></div>
         <div class="sigbox"><canvas class="sig" id="e-csig" aria-label="客人簽名"></canvas><button type="button" class="sig-clear">重簽</button></div>
       </div>
-      <div class="field"><span>承辦人簽名（開單人，用手指或筆簽在框裡）</span>
+      <div class="field stp"><span>承辦人簽名（開單人，用手指或筆簽在框裡）</span>
         <div class="sigbox"><canvas class="sig" id="e-sig" aria-label="開單人簽名"></canvas><button type="button" class="sig-clear">重簽</button></div></div>
       <div class="actions"><button type="button" class="primary" id="e-save">存檔開單</button></div>
       <p class="note ok" id="e-ok" hidden></p>
@@ -558,13 +650,13 @@ const GUIDE=[
   ['信用卡結帳單','填結帳單上的總額，和今天總共刷了幾筆。總額要等於收銀的刷卡合計（營業＋預繳＋訂金）。'],
   ['發票副聯','填今天發票加起來的金額和張數。金額要等於營業合計（現金＋刷卡）。少開了不能送出，要自己當場補開；發票比營業多（例如之前收訂金、今天取貨才開票）要在備註說明。']]],
  ['存款',[
-  ['今天要存入銀行的金額','收銀實回現金 ＋ 電資實回現金 − 留店零頭。照這個數字去存。','a'],
+  ['今天要存入銀行的金額','收銀實回現金 ＋ 電資實回現金 − 留店現金。照這個數字去存。','a'],
   ['匯款','實際存進銀行的金額。'],
   ['留店現金','存不進去、要留在店裡的零頭。100 元以上應該存得進去，留太多會亮黃燈。'],
   ['存款單','金額再填一次，再按「今天」；不是今天存的，點旁邊的小日曆 📅 選日期。分兩次存就再加一張。'],
   ['總共多少錢','所有存款單加起來，要等於匯款。','a'],
   ['已存入完成','錢真的存進去之後才打勾。上面有沒填好或對不起來的，勾不起來，畫面會告訴您是哪一項。'],
-  ['陽明店：明日預計','陽明店是隔天上班臨櫃存，一筆全部匯款、沒有留店零頭。晚上金額再填一次，日期自動帶下一個銀行營業日，確認後勾「明日預計」。'],
+  ['陽明店：明日預計','陽明店是隔天上班臨櫃存，一筆全部匯款、沒有留店現金。晚上金額再填一次，日期自動帶下一個銀行營業日，確認後勾「明日預計」。'],
   ['陽明店：早上補登','隔天存完錢，打開網頁，最上面「早上先做」會出現前一天那一筆：填金額、按「今天」、勾「已存入完成」、按「補登存款」。前面的沒補登，當天的報表不能送。']]],
  ['檢核、列印與送出',[
   ['燈號','綠燈＝相符；黃燈＝待確認；紅燈＝不符。有黃燈或紅燈時，備註一定要寫原因。'],
@@ -627,7 +719,8 @@ async function api(body){
 }
 
 /* ---------- 表單：每一格的名稱就在格子正上方 ---------- */
-const T=(k,l,cls)=>'<label class="tile '+(cls||'')+'"><span>'+l+'</span><input class="amt" type="text" inputmode="numeric" id="f-'+k+'" autocomplete="off"></label>';
+const CASHK=['bizCash','preCash','topup','swap','depCash','posBack','cash','etuBack'];
+const T=(k,l,cls)=>'<label class="tile '+(cls||'')+(CASHK.includes(k)?' cashk':'')+'"><span>'+l+'</span><input class="amt" type="text" inputmode="numeric" id="f-'+k+'" autocomplete="off"></label>';
 $('b-biz').innerHTML=T('bizCash',CASH)+T('bizCard',CARD);
 $('b-pre').innerHTML=T('preCash',CASH)+T('preCard',CARD);
 $('b-top').innerHTML=T('topup',CASH);
@@ -641,7 +734,7 @@ $('f-exp').readOnly=true; $('f-exp').tabIndex=-1;
 $('b-etuBack').innerHTML=T('etuBack','💵 實回現金（實際點到的）','hi');
 $('b-nccc').innerHTML=T('nccc','結帳單總額')+T('ncccCnt','今天總共刷了幾筆');
 $('b-inv').innerHTML=T('inv','發票合計金額')+T('invCnt','發票張數');
-$('b-settle').innerHTML=T('remit','<span class="bank-l"></span>','hi')+T('keep','留店零頭');
+$('b-settle').innerHTML=T('remit','<span class="bank-l"></span>','hi')+T('keep','留店現金');
 $('f-store').innerHTML=$('e-store').innerHTML=STORES.map(s=>'<option>'+s+'</option>').join('');
 
 /* ---------- 天氣、上班人員、輪值 ---------- */
@@ -1019,7 +1112,7 @@ function readForm(){
   const r={byId:$('f-byId').value.trim(),weather:WX,memo:$('f-memo').value.trim(),deferred:NEXT_DAY.includes(s)};
   r.crew=STAFF?STAFF.list.filter(x=>x in CREW).map(x=>({name:x,turns:Math.max(0,n(CREW[x]))})):[];
   for(const k of ALL) r[k]=Math.max(0,n($('f-'+k).value));
-  if(r.deferred) r.keep=0; /* 一筆全部匯款，沒有留店零頭 */
+  if(r.deferred) r.keep=0; /* 一筆全部匯款，沒有留店現金 */
   r.due=r.deferred?nextBiz($('f-date').value||ymd(new Date())):'';
   r.done=r.deferred?$('f-dDone').checked:$('f-done').checked;
   r.slips=r.deferred?(n($('f-dAmt').value)>0?[{amt:n($('f-dAmt').value),at:r.due}]:[]):[...$('slips').children].map(d=>({amt:Math.max(0,n(d.children[0].value)),at:d.querySelector('input[type=date]').value.slice(0,10)})).filter(x=>x.amt||x.at);
@@ -1047,7 +1140,7 @@ function live(){
   const total=r.posBack+r.etuBack;
   $('c-due-t').textContent=(r.deferred?'明日預計匯款：'+when(r.due)+' '+dowOf(r.due)+' 要存入':'今天要存入')+bank+'的金額（自動計算）';
   $('c-due').textContent=fmt(total-r.keep);
-  $('c-due-how').textContent='收銀現金 '+fmt(r.posBack)+' ＋ 電資現金 '+fmt(r.etuBack)+' ＝ 今日總現金 '+fmt(total)+(r.keep?'，扣留店零頭 '+fmt(r.keep):'');
+  $('c-due-how').textContent='收銀現金 '+fmt(r.posBack)+' ＋ 電資現金 '+fmt(r.etuBack)+' ＝ 今日總現金 '+fmt(total)+(r.keep?'，扣留店現金 '+fmt(r.keep):'');
   $('slip-box').hidden=r.deferred; $('defer-box').hidden=!r.deferred; $('carry').hidden=!r.deferred;
   $('f-keep').closest('.tile').hidden=r.deferred;
   $('c-dDue').textContent='預計存入日：'+when(r.due)+' '+dowOf(r.due)+'（自動帶入）';
@@ -1081,7 +1174,7 @@ function issues(pre){
   if(r.e2!==0&&!r.etuAgree) a.push('電資現金有誤差 '+diff(r.e2)+'：重新點算，或勾「同意誤差金額」');
   if(r.inv<r.bizCash+r.bizCard) a.push('發票少開了 '+fmt(r.bizCash+r.bizCard-r.inv)+' 元：補開發票後，把發票金額和張數改正確');
   if(total===0) a.push('收銀和電資的實回現金都還沒填');
-  if(r.remit+r.keep!==total) a.push('匯款 '+fmt(r.remit)+' ＋ 留店零頭 '+fmt(r.keep)+' 要等於今日總現金 '+fmt(total));
+  if(r.remit+r.keep!==total) a.push('匯款 '+fmt(r.remit)+' ＋ 留店現金 '+fmt(r.keep)+' 要等於今日總現金 '+fmt(total));
   const sum=r.slips.reduce((s,x)=>s+x.amt,0);
   if(!r.slips.length) a.push(r.deferred?'明日預計的金額還沒再填一次':'存款單還沒填');
   else if(r.slips.some(x=>!x.at||!x.amt)) a.push('每張存款單都要有金額和日期');
