@@ -375,7 +375,7 @@ table.pivot th{background:color-mix(in srgb,var(--pc) 14%,#fff);color:var(--fg)}
     <div class="stack" style="margin-top:10px">
       <div class="two">
         <label class="field"><span>大禾登入代碼</span><input type="text" id="r-id" autocomplete="off"></label>
-        <label class="field"><span>覆核碼（就是自己的個人碼）</span><input type="password" id="r-code" autocomplete="off"></label>
+        <label class="field"><span>主管自己的密碼</span><input type="password" id="r-code" autocomplete="off"></label>
       </div>
       <div class="actions"><button type="button" class="primary" id="r-load">讀取待放行的單據與報表</button></div>
       <div id="r-sum"></div>
@@ -476,13 +476,13 @@ table.pivot th{background:color-mix(in srgb,var(--pc) 14%,#fff);color:var(--fg)}
       </div></div>
       <div class="step" id="st2"><span class="n">2</span><div>
         <b>主管二次覆核確認</b>
-        <label class="field" style="max-width:320px;margin-top:8px"><span>填寫人的個人碼（確認是本人送出）</span><input type="password" id="by-code" autocomplete="off"></label>
+        <label class="field" style="max-width:320px;margin-top:8px"><span>填寫人的密碼（確認是本人送出）</span><input type="password" id="by-code" autocomplete="off"></label>
         <div class="actions"><button type="button" id="btn-review">送主管覆核</button><span class="st" id="st2-s"></span></div>
         <div id="st2-in" class="stack" style="gap:8px" hidden>
           <div class="blk k-top"><div class="h"><span class="keytag">🔑 主管放行</span></div>
             <div class="pair">
               <label class="tile"><span>主管登入代碼</span><input type="text" id="m-id" autocomplete="off"></label>
-              <label class="tile"><span>主管覆核碼（個人碼）</span><input type="password" id="m-code" autocomplete="off"></label>
+              <label class="tile"><span>主管的密碼</span><input type="password" id="m-code" autocomplete="off"></label>
             </div>
             <div class="actions"><button type="button" id="m-ok">🔑 主管放行</button></div>
           </div>
@@ -507,7 +507,7 @@ table.pivot th{background:color-mix(in srgb,var(--pc) 14%,#fff);color:var(--fg)}
         <label class="field"><span>營業日</span><input type="date" id="e-date"></label>
         <label class="field"><span>所屬單位（哪一家店的現金）</span><select id="e-store"></select></label>
         <label class="field"><span>開單人（大禾登入代碼）</span><input type="text" id="e-id" autocomplete="off"></label>
-        <label class="field"><span>個人碼</span><input type="password" id="e-code" autocomplete="off"></label>
+        <label class="field"><span>密碼</span><input type="password" id="e-code" autocomplete="off"></label>
       </div>
       <div class="field stp"><span>哪一種支出</span><div class="chips" id="e-mode" role="group" aria-label="哪一種支出"></div></div>
       <div class="field stp"><span>支出分類（點一個）</span><div class="chips" id="e-cats" role="group" aria-label="支出分類"></div></div>
@@ -545,7 +545,7 @@ table.pivot th{background:color-mix(in srgb,var(--pc) 14%,#fff);color:var(--fg)}
     <div class="panel pc9"><header>總管理部</header><div class="body">
       <div class="two">
         <label class="field"><span>大禾登入代碼</span><input type="text" id="h-id" autocomplete="off"></label>
-        <label class="field"><span>個人碼</span><input type="password" id="h-code" autocomplete="off"></label>
+        <label class="field"><span>密碼</span><input type="password" id="h-code" autocomplete="off"></label>
       </div>
     </div></div>
     <div class="panel pc5"><header>登打費用（水電、電話費、帳單…）</header><div class="body">
@@ -573,7 +573,7 @@ table.pivot th{background:color-mix(in srgb,var(--pc) 14%,#fff);color:var(--fg)}
       <div id="h-out" class="stack"></div>
     </div></div>
     <div class="panel pc2"><header>人員與權限</header><div class="body">
-      <p class="note">新增同仁、停用離職的人、設定誰是店長／秘書長／督導／管理部。先填最上面的登入代碼和個人碼。</p>
+      <p class="note">新增同仁、停用離職的人、設定誰是店長／秘書長／督導／管理部。先填最上面的登入代碼和密碼。</p>
       <div class="actions"><button type="button" class="primary" id="a-open">打開人員與權限</button></div>
       <div id="a-out" class="stack" hidden>
         <div class="blk"><div class="h">目前的職務</div><div id="a-roles"></div>
@@ -597,13 +597,13 @@ table.pivot th{background:color-mix(in srgb,var(--pc) 14%,#fff);color:var(--fg)}
     </div></div>
   </section>
 
-  <details id="codebox" class="panel" style="padding:10px 14px"><summary>第一次使用／更改個人碼</summary>
+  <details id="codebox" class="panel" style="padding:10px 14px"><summary>第一次使用／更改密碼（至少 6 位）</summary>
     <div class="stack" style="margin-top:10px">
       <label class="field"><span>大禾登入代碼</span><input type="text" id="c-id" autocomplete="off"></label>
-      <label class="field"><span>舊的個人碼</span><input type="password" id="c-old" autocomplete="off"></label>
-      <label class="field"><span>新的個人碼</span><input type="password" id="c-new" autocomplete="new-password"></label>
-      <label class="field"><span>新的個人碼再打一次</span><input type="password" id="c-new2" autocomplete="new-password"></label>
-      <div class="actions"><button type="button" id="c-save">儲存個人碼</button></div>
+      <label class="field"><span>舊的密碼（第一次設定請留空）</span><input type="password" id="c-old" autocomplete="off"></label>
+      <label class="field"><span>新的密碼（至少 6 位，英文數字都可以）</span><input type="password" id="c-new" autocomplete="new-password"></label>
+      <label class="field"><span>新的密碼再打一次</span><input type="password" id="c-new2" autocomplete="new-password"></label>
+      <div class="actions"><button type="button" id="c-save">儲存密碼</button></div>
     </div>
   </details>
   <div id="toast" role="status" aria-live="polite" hidden></div>
@@ -670,7 +670,7 @@ const GUIDE=[
   ['接洽未成交組數','每位同仁今天接了幾組「有接洽但沒成交」的客人。沒有就留空白。']]],
  ['🧾 開支出單（從店裡現金拿錢出去時）',[
   ['什麼時候開','只要從店裡的現金拿錢出去（運費、門號補貼、現金進貨、退款…），當下就到「開立支出單」分頁開一張，不用再手寫傳票。'],
-  ['開單人和個人碼','打自己的大禾登入代碼和個人碼。第一次用，先到頁面最下面「第一次使用／更改個人碼」設定：自己設、自己記，至少 6 個字，第一次「舊的個人碼」留空白。開支出單和主管放行用同一組，系統只存加密結果，總部也看不到。'],
+  ['開單人和密碼','打自己的大禾登入代碼和密碼。第一次用，先到頁面最下面「第一次使用／更改密碼」設定：自己設、自己記，至少 6 個字，第一次「舊的密碼」留空白。開支出單和主管放行用同一組，系統只存加密結果，總部也看不到。'],
   ['👤 客戶支出','錢是交到客人手上的（門號補貼、退款、其他要給客人的錢），先點「客戶支出」。要填客戶門號、客戶姓名、事由，客人在平板上簽收（畫面會顯示收到多少錢），承辦人再簽名。沒有客人簽名不能存檔。'],
   ['分類','點一個分類。門號補貼要點補貼種類；現金進貨要填廠商、機型和「代訂主管」；退款要填原銷貨單號；運費要寫從哪到哪。上面都不是的，點「其他費用」，自己打費用項目名稱。'],
   ['金額填兩次','兩次要一樣，避免打錯。'],
@@ -716,7 +716,7 @@ const GUIDE=[
   ['燈號','綠燈＝相符；黃燈＝待確認；紅燈＝不符。有黃燈或紅燈時，備註一定要寫原因。'],
   ['第 1 步　先列印','印出來簽名，連同存款單和憑證用迴紋針整理好送回總部。不可用訂書機。支出單和兩個簽名會一起印在報表上。'],
   ['還沒完成的清單','送出區上面的紅框會列出所有還沒完成的項目，全部處理完才能列印。'],
-  ['第 2 步　🔑 主管放行','填寫人先輸入自己的個人碼，按「送主管覆核」。主管在店裡就直接在這台輸入登入代碼和覆核碼按「主管放行」；不在店裡就用自己的手機開這個網頁，點最上面的「🔑 主管覆核」，之後按「看主管放行了沒」。填寫人不能放行自己。'],
+  ['第 2 步　🔑 主管放行','填寫人先輸入自己的密碼，按「送主管覆核」。主管在店裡就直接在這台輸入登入代碼和密碼按「主管放行」；不在店裡就用自己的手機開這個網頁，點最上面的「🔑 主管覆核」，之後按「看主管放行了沒」。填寫人不能放行自己。'],
   ['第 3 步　正式送出','主管覆核通過後，這顆按鈕才能按。按了才算完成。'],
   ['清空重填','最上面和最下面各有一顆，要連按兩次才會清空。']]]
 ];
@@ -992,7 +992,7 @@ function slipOf(){
     why:val('e-why'),forWho:E.cat==='代墊'?'代墊':E.forWho,doc:E.doc,sig:padData($('e-sig'))};
   if(!b.date||b.date>ymd(new Date())) return '營業日不正確（不能是未來）';
   if(!b.id) return '請填開單人的大禾登入代碼';
-  if(API_URL&&!b.code) return '請填個人碼';
+  if(API_URL&&!b.code) return '請填密碼';
   if(!b.cat) return '請點支出分類';
   if(CUST_CATS.includes(b.cat)){b.phone=val('e-phone');b.custName=val('e-cname');b.forWho='本店';
     if(!/^09\d{8}$/.test(b.phone)) return '客戶門號要填 09 開頭的 10 碼'; if(!b.custName) return '請填客戶姓名';}
@@ -1054,7 +1054,7 @@ $('e-list').addEventListener('click',async e=>{
   if(e.target.dataset.void===undefined) return;
   const card=e.target.closest('.vch'), reason=card.querySelector('[data-vr]').value.trim(), id=val('e-id'), code=$('e-code').value;
   if(!reason){toast('請寫作廢原因');return;}
-  if(!id||(API_URL&&!code)){toast('先在上面填開單人登入代碼和個人碼');return;}
+  if(!id||(API_URL&&!code)){toast('先在上面填開單人登入代碼和密碼');return;}
   e.target.disabled=true;
   try{await expApi({action:'expVoid',id,code,no:card.dataset.no,reason});toast('已作廢 '+card.dataset.no);await loadExpList(true);loadExpDay(true);}
   catch(err){toast(err.message);e.target.disabled=false;}
@@ -1091,7 +1091,7 @@ $('h-cats').addEventListener('click',e=>{const c=e.target.dataset.hcat;if(!c)ret
 $('h-doc').addEventListener('click',e=>{const c=e.target.dataset.hdoc;if(!c)return;H.doc=c;hqUi();});
 $('h-save').addEventListener('click',async()=>{
   const b={action:'hqNew',...hid(),unit:$('h-unit').value,date:$('h-date').value,cat:H.cat,amt:n($('h-amt').value),amt2:n($('h-amt2').value),why:val('h-why'),vendor:val('h-vendor'),doc:H.doc};
-  const bad=!b.id?'請填大禾登入代碼':API_URL&&!b.code?'請填個人碼':!b.date||b.date>ymd(new Date())?'日期不正確（不能是未來）':!b.cat?'請點支出分類':b.amt<=0?'請填金額':b.amt!==b.amt2?'兩次填的金額不一樣':!b.why?'請寫事由':!b.doc?'請點有沒有單據':'';
+  const bad=!b.id?'請填大禾登入代碼':API_URL&&!b.code?'請填密碼':!b.date||b.date>ymd(new Date())?'日期不正確（不能是未來）':!b.cat?'請點支出分類':b.amt<=0?'請填金額':b.amt!==b.amt2?'兩次填的金額不一樣':!b.why?'請寫事由':!b.doc?'請點有沒有單據':'';
   if(bad){toast(bad);return;}
   const btn=$('h-save'); btn.disabled=true;
   try{
@@ -1105,7 +1105,7 @@ $('h-save').addEventListener('click',async()=>{
 async function loadSum(quiet){
   const month=$('h-month').value.trim(), a=hid();
   if(!/^\d{4}-\d{2}$/.test(month)){toast('請選月份（例：2026-11）');return;}
-  if(!a.id||(API_URL&&!a.code)){toast('請先填最上面的登入代碼和個人碼');return;}
+  if(!a.id||(API_URL&&!a.code)){toast('請先填最上面的登入代碼和密碼');return;}
   try{HSUM=await expApi({action:'hqSum',...a,month});sumRender();}catch(err){if(!quiet)toast(err.message);}
 }
 /* ---------- 人員與權限：管理部的人才能開。資料寫回「員工」「主管異動」 ---------- */
@@ -1113,7 +1113,7 @@ let ADM=null;
 async function adm(b){
   const a=hid();
   if(!API_URL){toast('示範模式不能改人員與權限');return;}
-  if(!a.id||!a.code){toast('請先填最上面的登入代碼和個人碼');return;}
+  if(!a.id||!a.code){toast('請先填最上面的登入代碼和密碼');return;}
   try{ADM=await api({...b,...a});admRender();return true;}catch(err){toast(err.message);}
 }
 function admRender(){
@@ -1123,8 +1123,8 @@ function admRender(){
   const act=ADM.staff.filter(x=>!x.off), keep=$('a-who').value;
   $('a-who').innerHTML=act.map(x=>'<option>'+esc(x.name)+'</option>').join(''); if(keep) $('a-who').value=keep;
   if(!$('a-store').options.length) $('a-store').innerHTML=STORES.map(u=>'<option>'+u+'</option>').join('');
-  $('a-staff').innerHTML=ADM.staff.map(x=>'<div class="adm'+(x.off?' off':'')+'"><b>'+esc(x.name)+'</b><span class="num">'+esc(x.id)+(x.off?'　已停用':x.code?'':'　還沒設個人碼')+'</span>'
-    +(x.off?'<button type="button" data-st="on|'+esc(x.id)+'">恢復</button>':'<button type="button" data-st="reset|'+esc(x.id)+'">重設個人碼</button><button type="button" data-st="off|'+esc(x.id)+'">停用</button>')+'</div>').join('');
+  $('a-staff').innerHTML=ADM.staff.map(x=>'<div class="adm'+(x.off?' off':'')+'"><b>'+esc(x.name)+'</b><span class="num">'+esc(x.id)+(x.off?'　已停用':x.code?'':'　還沒設密碼')+'</span>'
+    +(x.off?'<button type="button" data-st="on|'+esc(x.id)+'">恢復</button>':'<button type="button" data-st="reset|'+esc(x.id)+'">重設密碼</button><button type="button" data-st="off|'+esc(x.id)+'">停用</button>')+'</div>').join('');
 }
 const admStore=()=>{$('a-store-box').hidden=['督導','管理部'].includes($('a-role').value);};
 $('a-role').addEventListener('change',admStore); admStore();
@@ -1146,9 +1146,9 @@ $('a-add').addEventListener('click',async()=>{
 });
 $('a-staff').addEventListener('click',async e=>{
   const v=e.target.dataset.st; if(!v) return; const [op,tid]=v.split('|'), x=ADM.staff.find(y=>y.id===tid)||{};
-  const say={off:'要停用 '+x.name+' 嗎？停用後他不能再填報表。',on:'要恢復 '+x.name+' 嗎？',reset:'要重設 '+x.name+' 的個人碼嗎？重設後請他自己到最下面再設一次。'}[op];
+  const say={off:'要停用 '+x.name+' 嗎？停用後他不能再填報表。',on:'要恢復 '+x.name+' 嗎？',reset:'要重設 '+x.name+' 的密碼嗎？重設後請他自己到最下面再設一次。'}[op];
   if(!confirm(say)) return;
-  if(await adm({action:'admStaff',op,tid})) toast({off:'已停用',on:'已恢復',reset:'已重設，請本人重新設定個人碼'}[op]);
+  if(await adm({action:'admStaff',op,tid})) toast({off:'已停用',on:'已恢復',reset:'已重設，請本人重新設定密碼'}[op]);
 });
 /* 總表：直的是分類、橫的是單位。費用和非費用（現金進貨、退款、代墊）分開小計 */
 function sumTable(){
@@ -1346,7 +1346,7 @@ document.querySelectorAll('.clear').forEach(b=>b.addEventListener('click',()=>{
 const changed=()=>{resetFlow();live();saveDraft();};
 $('form').addEventListener('submit',e=>e.preventDefault());
 $('form').addEventListener('input',e=>{
-  const t=e.target; if(t.closest('#st2-in,#carry')) return; /* 主管輸入覆核碼、早上補登存款，不算修改今天的報表 */
+  const t=e.target; if(t.closest('#st2-in,#carry')) return; /* 主管輸入密碼、早上補登存款，不算修改今天的報表 */
   if(t.dataset.turn!==undefined) CREW[t.dataset.turn]=t.value;
   if(t.id==='f-byId'&&STAFF&&STAFF.id!==t.value.trim()){STAFF=null;CREW={};renderCrew();}
   if((t.id==='f-done'||t.id==='f-dDone')&&t.checked){ /* 上面沒弄對，不能打勾 */
@@ -1383,13 +1383,13 @@ $('btn-review').addEventListener('click',()=>busy($('btn-review'),async()=>{
   const err=validate(); if(err) throw new Error(err);
   const r=readForm();
   if(!API_URL){FLOW.id='示範-0001';FLOW.status='待覆核';toast('示範模式：已送主管覆核（資料沒有儲存）');return;}
-  const code=$('by-code').value; if(!code) throw new Error('請填寫人輸入自己的個人碼');
+  const code=$('by-code').value; if(!code) throw new Error('請填寫人輸入自己的密碼');
   const j=await api({action:'submit',store:$('f-store').value,date:$('f-date').value,...r,code});
   $('by-code').value=''; FLOW.id=j.id; FLOW.status='待覆核'; NAMES={by:j.by}; toast('已送主管覆核，報表編號 '+j.id);
 }));
 $('m-ok').addEventListener('click',()=>busy($('m-ok'),async()=>{
   const id=$('m-id').value.trim(), code=$('m-code').value;
-  if(!id||!code) throw new Error('請主管輸入登入代碼和覆核碼');
+  if(!id||!code) throw new Error('請主管輸入登入代碼和密碼');
   if(id===$('f-byId').value.trim()) throw new Error('填寫人不能放行自己的報表，要請另一位主管');
   if(API_URL) await api({action:'review',id,code,reportId:FLOW.id,decision:'approve',note:''});
   FLOW.status='已覆核'; $('m-code').value=''; toast(API_URL?'🔑 主管已放行，可以正式送出':'示範模式：🔑 主管已放行');
@@ -1439,7 +1439,7 @@ function card(o){
    +'</div></div>';
 }
 async function loadPending(){
-  const a=rid(); if(!a.id||(API_URL&&!a.code)){toast('請輸入登入代碼和覆核碼');return;}
+  const a=rid(); if(!a.id||(API_URL&&!a.code)){toast('請輸入登入代碼和密碼');return;}
   const b=$('r-load'); b.disabled=true;
   try{
     /* 示範模式沒有名單可查：誰都能放行別人開的單（正式版：現金進貨只有代訂主管能放行） */
@@ -1474,14 +1474,14 @@ $('r-list').addEventListener('click',async e=>{
 });
 $('c-save').addEventListener('click',async()=>{
   const id=$('c-id').value.trim(), nw=$('c-new').value;
-  if(!API_URL){toast('示範模式：不用個人碼，直接試就可以');return;}
+  if(!API_URL){toast('示範模式：不用密碼，直接試就可以');return;}
   if(!id){toast('請輸入登入代碼');return;}
-  if(nw.length<6){toast('個人碼至少 6 個字');return;}
-  if(nw!==$('c-new2').value){toast('兩次輸入的新個人碼不一樣');return;}
+  if(nw.length<6){toast('密碼至少 6 個字');return;}
+  if(nw!==$('c-new2').value){toast('兩次輸入的新密碼不一樣');return;}
   try{
     const j=await api({action:'setcode',id,oldCode:$('c-old').value,newCode:nw});
     for(const k of ['c-old','c-new','c-new2']) $(k).value='';
-    toast(j.name+' 的個人碼已設定');
+    toast(j.name+' 的密碼已設定');
   }catch(err){toast(err.message);}
 });
 
