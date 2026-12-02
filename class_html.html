@@ -1,0 +1,1032 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>倚盟電訊 班表查詢</title>
+<style>
+  :root {
+    --header-green: #2e7d4f;
+    --header-green-dark: #1b5e3a;
+    --mint-bg: #f4f1e8;
+    --header-banner: #fdf3c7;
+    --accent-coral: #ffcf7a;
+    --accent-coral-dark: #6b4a00;
+    --border-c: #c9c2a0;
+  }
+  * { box-sizing: border-box; }
+  body {
+    font-family: "Microsoft JhengHei", "PingFang TC", "Noto Sans TC", sans-serif;
+    background: var(--mint-bg);
+    margin: 0;
+    padding: 16px;
+    color: #223229;
+  }
+  .wrap { max-width: 720px; margin: 0 auto; }
+  h1 {
+    text-align: center;
+    font-size: 20px;
+    color: var(--header-green-dark);
+    margin: 4px 0 16px;
+  }
+  .controls {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 14px;
+    flex-wrap: wrap;
+  }
+  .controls button {
+    background: var(--header-green);
+    color: white;
+    border: none;
+    border-radius: 8px;
+    padding: 8px 14px;
+    font-size: 15px;
+    cursor: pointer;
+  }
+  .controls button:active { opacity: 0.8; }
+  .controls select {
+    padding: 8px 10px;
+    border-radius: 8px;
+    border: 1px solid var(--border-c);
+    font-size: 15px;
+    background: white;
+    min-width: 150px;
+    flex-shrink: 0;
+    box-sizing: border-box;
+  }
+  /* 日期欄：自己畫文字，原生日期選擇器透明疊在上面，
+     這樣各家手機／瀏覽器看到的都是同一段完整日期，不會被截掉 */
+  .date-field {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    padding: 8px 12px;
+    border: 1px solid var(--border-c);
+    border-radius: 8px;
+    background: white;
+    font-size: 15px;
+    font-variant-numeric: tabular-nums;
+    color: #223229;
+    cursor: pointer;
+    white-space: nowrap;
+    flex-shrink: 0;
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: rgba(46,125,79,.15);
+  }
+  .date-field > span { pointer-events: none; }
+  .date-field::after { content: "📅"; font-size: 14px; line-height: 1; pointer-events: none; }
+  .date-field input[type=date] {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    opacity: 0;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    cursor: pointer;
+    font-size: 16px;            /* 低於 16px 時 iOS 會自動放大畫面 */
+    -webkit-appearance: none;
+    appearance: none;
+    touch-action: manipulation;
+  }
+  @media (max-width: 420px) {
+    .date-field { flex: 1 1 100%; order: -1; width: 100%; }
+  }
+  .date-banner {
+    background: var(--header-banner);
+    text-align: center;
+    font-size: 22px;
+    font-weight: bold;
+    padding: 12px;
+    border-radius: 10px 10px 0 0;
+    color: #d32f2f;
+    letter-spacing: 1px;
+  }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    background: white;
+    border-radius: 0 0 10px 10px;
+    overflow: hidden;
+    box-shadow: 0 2px 8px rgba(47,107,79,0.12);
+  }
+  th {
+    background: var(--header-green);
+    color: white;
+    padding: 10px 4px;
+    font-size: 15px;
+    border: 1px solid var(--header-green-dark);
+  }
+  td {
+    text-align: center;
+    padding: 10px 4px;
+    border: 1px solid var(--border-c);
+    font-size: 15px;
+    vertical-align: top;
+    background: #fbfdfc;
+  }
+  .empty-day { text-align: center; color: #8a9a91; padding: 30px 0; font-size: 15px; }
+  td.mgr-cell {
+    background: #ffe6a3;
+    font-weight: bold;
+    color: #6b4a00;
+  }
+  tr.coef-row td {
+    background: #d7ecc4;
+    color: #2e5c1f;
+    font-weight: bold;
+    font-size: 14px;
+  }
+  .quote {
+    display: block;
+    padding: 15px 14px 14px;
+    margin: 0;
+    text-align: left;
+    line-height: 1.75;
+  }
+  .quote .q-ico { display: inline-block; font-size: 16px; line-height: 1;
+    margin-right: 6px; vertical-align: -1px;
+    -webkit-text-fill-color: initial;   /* 不被文字漸層吃掉顏色 */
+    animation: qbob 3.6s ease-in-out infinite; }
+  .quote .q-txt { display: block; }
+  .quote .q-lbl {
+    display: block; font-size: 11.5px; letter-spacing: .14em; font-weight: bold;
+    color: #4e7a5e; margin-bottom: 3px; white-space: nowrap;
+  }
+  .quote .q-line {
+    display: block;
+    font-size: 15.5px; font-weight: bold; line-height: 1.65; color: #223229;
+    background: linear-gradient(100deg,#223229 34%,#7fb894 50%,#223229 66%);
+    background-size: 260% 100%;
+    -webkit-background-clip: text; background-clip: text;
+    -webkit-text-fill-color: transparent;
+    animation: shine 7s ease-in-out infinite;
+    transition: opacity .45s ease;
+  }
+  .quote .q-line.fade { opacity: 0; }
+  @keyframes shine { 0%,62% { background-position: 160% 0 } 100% { background-position: -60% 0 } }
+  @keyframes qbob { 0%,100% { transform: translateY(0) rotate(0) }
+                    50% { transform: translateY(-3px) rotate(-6deg) } }
+  @media (prefers-reduced-motion: reduce) {
+    .quote .q-ico { animation: none }
+    .quote .q-line { animation: none; background: none;
+      -webkit-text-fill-color: #223229 }
+  }
+
+
+  /* ===== 頁首：五店色條＋綠色漸層橫幅＋浮起的操作卡 ===== */
+  .hero { margin: 0 0 14px; }
+  .hero-stripe { display:flex; height:7px; overflow:hidden; border-radius:14px 14px 0 0; }
+  .hero-stripe i { flex:1; }
+  .hero-stripe i:nth-child(1){background:#B5D4F4} .hero-stripe i:nth-child(2){background:#C0DD97}
+  .hero-stripe i:nth-child(3){background:#FAC775} .hero-stripe i:nth-child(4){background:#CECBF6}
+  .hero-stripe i:nth-child(5){background:#F4C0D1}
+  .hero-ban { position:relative; overflow:hidden; color:#fff; padding:15px 18px 40px;
+    border-radius:0 0 16px 16px;
+    background:linear-gradient(135deg,#2e7d4f,#4ea073 58%,#7fb894); }
+  .hero-ban::after { content:""; position:absolute; right:-28px; top:-30px; width:118px; height:118px;
+    border-radius:50%; background:rgba(255,255,255,.13); }
+  .hero-ban::before { content:""; position:absolute; right:38px; bottom:-36px; width:70px; height:70px;
+    border-radius:50%; background:rgba(255,255,255,.10); }
+  .hero-t { position:relative; z-index:1; display:flex; align-items:center; gap:8px;
+    font-size:20px; font-weight:bold; letter-spacing:.02em; }
+  .hero-s { position:relative; z-index:1; font-size:12px; opacity:.92; margin-top:4px; letter-spacing:.1em; }
+  .hero-card { position:relative; z-index:2; margin:-24px 0 0; background:#fff; border-radius:0 0 16px 16px;
+    padding:14px 10px 15px; box-shadow:0 3px 12px rgba(27,94,58,.13); }
+  .hero-card .controls { margin-bottom:0; }
+  .controls[hidden] { display:none !important; }
+  @media (max-width: 420px) {
+    #monthCtl select { min-width:118px; font-size:14.5px; padding:8px 6px; }
+    #monthCtl button { padding:8px 10px; font-size:14.5px; }
+  }
+  .hero .date-hint { margin:9px 0 0; }
+  @media (max-width: 420px) {
+    .hero-ban { padding:14px 15px 38px; }
+    .hero-t { font-size:18px; }
+    .hero-card { margin:-22px 0 0; padding:12px 8px 13px; }
+  }
+
+  /* ===== 檢視切換（每日／整月） ===== */
+  .vtabs { display:flex; gap:8px; justify-content:center; margin:0 0 14px; }
+  .vtab { background:#fff; color:var(--header-green-dark); border:1.5px solid var(--header-green);
+    border-radius:999px; padding:7px 20px; font-size:15px; font-weight:bold; cursor:pointer;
+    font-family:inherit; }
+  .vtab.on { background:var(--header-green); color:#fff; }
+  .vtab:active { opacity:.85; }
+
+  /* ===== 整月班表 ===== */
+  .m-banner { background:var(--header-banner); text-align:center; font-size:20px; font-weight:bold;
+    padding:10px; border-radius:10px 10px 0 0; color:#d32f2f; letter-spacing:1px; }
+  .mscroll { overflow-x:auto; background:#fff; border-radius:0 0 10px 10px;
+    box-shadow:0 2px 8px rgba(47,107,79,.12); -webkit-overflow-scrolling:touch; }
+  table.mtable { width:auto; min-width:100%; border-collapse:separate; border-spacing:0;
+    background:#fff; border-radius:0; box-shadow:none; overflow:visible; }
+  table.mtable th, table.mtable td { border:1px solid var(--border-c); padding:0;
+    font-size:13px; text-align:center; vertical-align:middle; }
+  table.mtable th { background:var(--header-green); color:#fff; border-color:var(--header-green-dark);
+    font-size:12.5px; line-height:1.25; padding:5px 0; min-width:26px; }
+  table.mtable th .m-wk { display:block; font-size:10.5px; font-weight:normal; opacity:.9; }
+  table.mtable th.sat, table.mtable th.sun { background:#1b5e3a; }
+  /* 姓名欄固定在左邊，橫向滑動時不會跑掉 */
+  table.mtable .m-name { position:sticky; left:0; z-index:3; background:#f7faf7;
+    text-align:left; padding:6px 9px; font-size:13.5px; white-space:nowrap;
+    min-width:84px; box-shadow:2px 0 4px rgba(0,0,0,.05); }
+  table.mtable thead .m-name { z-index:5; background:var(--header-green); color:#fff; }
+  table.mtable td.m-day { min-width:26px; height:29px; background:#fbfdfc; }
+  table.mtable td.m-day.off { background:#eaf4ec; }
+  table.mtable td.m-day.wk  { background:#f7f6f1; }
+  table.mtable td.m-day.off.wk { background:#e1ede5; }
+  table.mtable td.m-day.na  { background:repeating-linear-gradient(45deg,#f3f3ef,#f3f3ef 3px,#e8e8e2 3px,#e8e8e2 6px); color:#b9b9b2; }
+  table.mtable td.m-day .off-dot { color:#2e7d4f; font-size:14px; font-weight:bold; }
+  table.mtable td.m-sup { font-size:12px; font-weight:bold; }
+  table.mtable td.m-tot { position:sticky; right:0; z-index:3; background:#f2f0e7; font-weight:bold;
+    color:#5b4a1f; min-width:34px; box-shadow:-2px 0 4px rgba(0,0,0,.05); }
+  table.mtable thead .m-tot { background:var(--header-green); color:#fff; z-index:5; }
+  table.mtable tr.m-grp td { background:#e7efe8; color:#1b5e3a; font-weight:bold; text-align:left;
+    padding:0; font-size:13px; letter-spacing:.06em; }
+  table.mtable tr.m-grp span { position:sticky; left:0; display:inline-block; padding:5px 9px; }
+  table.mtable tr.m-mgr .m-name { background:#fff3d6; font-weight:bold; color:#6b4a00; }
+  /* 電腦版：整月表格放寬，讓一整個月盡量一次看完 */
+  @media (min-width: 760px) {
+    body.month-mode #monthView { width: min(1060px, calc(100vw - 28px));
+      margin-left: 50%; transform: translateX(-50%); }
+  }
+  .mlegend { margin:10px 2px 0; font-size:12.5px; color:#4e6b58; line-height:2; }
+  .mlegend b { color:#223229; }
+  .mlegend .lg { display:inline-block; min-width:21px; text-align:center; border:1px solid var(--border-c);
+    border-radius:4px; margin-right:4px; font-weight:bold; }
+
+  /* 12星座運勢 */
+  .horo { background:#fff; border:1px solid var(--border-c); border-radius:12px;
+    margin-top:12px; box-shadow:0 2px 8px rgba(47,107,79,.12); overflow:hidden; }
+  .horo-head { padding:14px 16px 12px; text-align:center;
+    background:linear-gradient(180deg,#FFF6E9,#fffdf8); border-bottom:1px solid #F0E6D2; }
+  .horo-head .h-date { display:inline-block; font-size:12.5px; font-weight:bold; color:#B5733A;
+    background:#FFF0DC; border:1px solid #F2D9B4; border-radius:99px; padding:3px 12px; }
+  .horo-head h3 { margin:7px 0 0; font-size:21px; font-weight:900; letter-spacing:.02em;
+    color:#4A3524; }
+  .horo-head .h-sub { font-size:13px; color:#9A7A58; margin-top:5px; line-height:1.6; }
+  .zgrid { display:grid; grid-template-columns:repeat(3,1fr); gap:9px; padding:13px; }
+  @media (max-width:560px){
+    .zgrid{ grid-template-columns:repeat(2,1fr); gap:8px; padding:10px }
+    .z-top{ flex-wrap:wrap; }
+    .z-star{ margin-left:0; width:100%; margin-top:3px; }  /* 星等換到下一行，名字就不會被拆開 */
+    .z-nm{ font-size:13.5px; }
+  }
+  .z { background:#FFFDF9; border:1px solid #EFE7D8; border-radius:10px; padding:10px 10px 11px;
+    animation:zIn .42s ease both; }
+  .z:hover { background:#FFFBF2; }
+  @keyframes zIn { from{opacity:0;transform:translateY(7px)} to{opacity:1;transform:none} }
+  .z-top { display:flex; align-items:center; gap:5px; }
+  .z-no { font-size:11px; font-weight:bold; color:#fff; background:#C9BBA6;
+    width:17px; height:17px; border-radius:99px; display:grid; place-items:center; flex:none; }
+  .z.top1 .z-no{background:#E0A32B} .z.top2 .z-no{background:#A9B2BC} .z.top3 .z-no{background:#C58D5E}
+  .z-sym { font-size:16px; line-height:1; flex:none; }
+  .z-nm { font-size:14px; font-weight:bold; color:#2B2318; white-space:nowrap; }
+  .z-star { margin-left:auto; font-size:10px; letter-spacing:.5px; color:#E8A33D; flex:none; }
+  .z-star span { color:#E6DECF; }
+  .z-txt { font-size:12.5px; line-height:1.7; color:#5C5244; margin-top:6px; }
+  .z-luck { font-size:11px; color:#9A8F7C; margin-top:6px; display:flex; gap:6px; flex-wrap:wrap; }
+  .z-luck b { font-weight:bold; border-radius:99px; padding:1px 7px; }
+  .horo-foot { padding:2px 14px 15px; font-size:13.5px; font-weight:bold;
+    color:#7A6A4E; text-align:center; letter-spacing:.02em; }
+  /* 收合按鈕 */
+  .zbtn-wrap { text-align:center; margin-top:16px; }
+  #zBtn {
+    font: inherit; font-size:15px; font-weight:bold; cursor:pointer;
+    color:#6B4A8A; background:#F3EDF9; border:1px solid #DDD0EC;
+    border-radius:99px; padding:10px 22px; transition:.15s;
+  }
+  #zBtn:hover { background:#EBE2F5; }
+  #zBtn:focus-visible { outline:2px solid #9B7DBF; outline-offset:2px; }
+  #zBtn .arr { display:inline-block; margin-left:6px; transition:transform .25s; }
+  #zBtn.open .arr { transform:rotate(180deg); }
+  .horo { display:none; }
+  .horo.open { display:block; animation:horoIn .35s ease both; }
+  @keyframes horoIn { from{opacity:0;transform:translateY(8px)} to{opacity:1;transform:none} }
+  @media (prefers-reduced-motion:reduce){ .horo.open{animation:none} }
+  @media (prefers-reduced-motion:reduce){ .z{animation:none} }
+  .footer-note {
+    text-align: center;
+    font-size: 12px;
+    color: #7c9187;
+    margin-top: 14px;
+  }
+  .edit-panel {
+    background: white;
+    border-radius: 10px;
+    padding: 14px;
+    margin-top: 14px;
+    box-shadow: 0 2px 8px rgba(47,107,79,0.12);
+    display: none;
+  }
+  .edit-panel.open { display: block; }
+  .edit-panel h3 { margin-top: 0; font-size: 16px; color: var(--header-green); }
+  .edit-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+    gap: 10px;
+  }
+  .edit-store label {
+    font-weight: bold;
+    display: block;
+    margin-bottom: 4px;
+    color: var(--header-green-dark);
+    font-size: 14px;
+  }
+  .edit-store textarea {
+    width: 100%;
+    min-height: 90px;
+    border: 1px solid var(--border-c);
+    border-radius: 6px;
+    padding: 6px;
+    font-size: 14px;
+    font-family: inherit;
+    resize: vertical;
+  }
+  .save-row {
+    margin-top: 12px;
+    display: flex;
+    gap: 8px;
+    justify-content: flex-end;
+  }
+  .save-row button {
+    border: none;
+    border-radius: 8px;
+    padding: 8px 16px;
+    font-size: 14px;
+    cursor: pointer;
+  }
+  .btn-save { background: var(--header-green); color: white; }
+  .btn-cancel { background: #e2ede7; color: #3a4a42; }
+  .status-msg {
+    text-align: center;
+    font-size: 13px;
+    margin-top: 8px;
+    min-height: 18px;
+    color: var(--header-green);
+  }
+  .lock-msg {
+    text-align: center;
+    font-size: 13px;
+    color: var(--accent-coral-dark);
+    margin-top: 6px;
+  }
+  .date-hint {
+    text-align: center;
+    font-size: 12px;
+    color: #6a8a76;
+    margin: -6px 0 12px;
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="hero">
+    <div class="hero-stripe"><i></i><i></i><i></i><i></i><i></i></div>
+    <div class="hero-ban">
+      <div class="hero-t">🗓️ 倚盟電訊 班表查詢</div>
+      <div class="hero-s">E-MO TELECOM　五店人力一次看</div>
+    </div>
+    <div class="hero-card">
+      <div class="vtabs">
+        <button type="button" class="vtab on" id="tabDay">每日班表</button>
+        <button type="button" class="vtab" id="tabMonth">整月班表</button>
+      </div>
+      <div class="controls" id="dayCtl">
+        <button id="prevBtn">◀ 前一天</button>
+        <span class="date-field" id="dateField">
+          <span id="dateLabel">2026/08/02</span>
+          <input type="date" id="datePicker" min="2026-08-01" max="2026-12-31" value="2026-08-02">
+        </span>
+        <button id="todayBtn">今天</button>
+        <button id="nextBtn">後一天 ▶</button>
+      </div>
+      <div class="controls" id="monthCtl" hidden>
+        <button type="button" id="mPrev">◀ 上個月</button>
+        <select id="monthSel"></select>
+        <button type="button" id="mNext">下個月 ▶</button>
+      </div>
+    </div>
+    <div class="date-hint" id="dayHint">📅 點選上方日期欄可直接挑選日期</div>
+  </div>
+
+  <div id="dayView">
+  <div class="date-banner" id="dateBanner">2026/8/2 星期日</div>
+  <table>
+    <thead>
+      <tr id="headerRow"></tr>
+    </thead>
+    <tbody id="scheduleBody">
+      <tr id="bodyRow"></tr>
+    </tbody>
+  </table>
+  </div><!-- /dayView -->
+
+  <div id="monthView" hidden>
+    <div class="m-banner" id="mBanner"></div>
+    <div class="mscroll"><table class="mtable" id="mTable"></table></div>
+    <div class="mlegend">
+      <span class="lg" style="background:#eaf4ec;color:#2e7d4f">●</span>休假　
+      <span class="lg" style="background:#fff">　</span>本店上班　
+      <span class="lg" style="background:#B5D4F4;color:#0C447C">鼎</span><span class="lg" style="background:#C0DD97;color:#27500A">陽</span><span class="lg" style="background:#FAC775;color:#633806">後</span><span class="lg" style="background:#CECBF6;color:#3C3489">仁</span><span class="lg" style="background:#F4C0D1;color:#72243E">凱</span>支援該店<br>
+      橫向可左右滑動，姓名欄會固定在左邊。<b>休假</b>欄為該月休假天數。
+    </div>
+  </div><!-- /monthView -->
+
+  <div class="quote">
+    <span class="q-txt">
+      <span class="q-lbl">✨ 今日小語</span>
+      <span class="q-line"><span class="q-ico" id="qIco">🌿</span><span id="qLine"></span></span>
+    </span>
+  </div>
+
+  <div class="zbtn-wrap">
+    <button id="zBtn" type="button" aria-expanded="false" aria-controls="horoBox">
+      🔮 看看今天的小幸運<span class="arr">▾</span>
+    </button>
+  </div>
+
+  <div class="horo" id="horoBox">
+    <div class="horo-head">
+      <span class="h-date" id="zDate"></span>
+      <h3>12星座運勢</h3>
+      <div class="h-sub" id="zSub"></div>
+    </div>
+    <div class="zgrid" id="zGrid"></div>
+    <div class="horo-foot">祝福你有美好收穫的一天 🌼</div>
+  </div>
+
+  <div class="footer-note">資料如有異動請聯繫倚盟管理部更新</div>
+</div>
+
+<script>
+const STORES = ["鼎山","陽明","後昌","仁雄","凱旋","總部"];
+const MANAGER_SET = new Set(["劉家妘","黃庭鈞","郭家維","黃傑稜","陳宛姍"]);
+const NAME_COEF = {
+  "劉家妘":1.3, "陳亭安":1.1, "高琦茗":1.0, "凃彥州":0.85,
+  "黃庭鈞":1.3, "劉芳廷":1.1, "邱雨蔚":1.1, "林庭逸":0.85,
+  "郭家維":1.0, "黃閔聖":1.1, "秦曼芯":0.85,
+  "黃傑稜":1.2, "郭紳鴻":1.0, "石佳穎":1.1, "蔡冠廷":0.85,
+  "陳宛姍":1.3, "黃子珊":1.1, "林瑞献":0.85, "劉宗翰":0.8, "林文怡":0.6, "蔡冠廷":0.85
+};
+const NAME_BG = { "林文怡": "#D9E1F2" };
+
+/* 每日班表的欄內排序：
+   黃庭鈞 → 原店店經理 → 支援來的店經理 → 秘書長 → 一般人員 → 新人
+   人員異動只要改下面三行 */
+const SUPERVISOR = "黃庭鈞";
+const STORE_MANAGER = { "鼎山":"劉家妘", "後昌":"郭家維", "仁雄":"黃傑稜", "凱旋":"陳宛姍" };
+const SECRETARIES = new Set(["陳亭安","劉芳廷","黃閔聖","郭紳鴻","黃子珊"]);
+const NEWCOMERS   = new Set(["林文怡"]);
+const MANAGERS_ALL = new Set(Object.values(STORE_MANAGER));
+
+function rankOf(name, store) {
+  if (name === SUPERVISOR) return 0;
+  if (STORE_MANAGER[store] === name) return 1;   // 原店店經理
+  if (MANAGERS_ALL.has(name)) return 2;          // 他店調來支援的店經理
+  if (SECRETARIES.has(name)) return 3;
+  if (NEWCOMERS.has(name)) return 5;
+  return 4;                                      // 一般人員
+}
+const WEEKDAY_ZH = ["日","一","二","三","四","五","六"];
+
+const DEFAULT_SCHEDULE = {"2026-08-01":{"coef":{"仁雄":3.05,"凱旋":3.25,"後昌":2.1,"陽明":2.4,"鼎山":3.15},"stores":{"仁雄":["黃傑稜","郭紳鴻","蔡冠廷"],"凱旋":["陳宛姍","黃子珊","林瑞献"],"後昌":["郭家維","黃閔聖"],"總部":["姚東妍"],"陽明":["黃庭鈞","劉芳廷"],"鼎山":["劉家妘","高琦茗","凃彥州"]},"weekday":"六"},"2026-08-02":{"coef":{"仁雄":3.3,"凱旋":3.25,"後昌":2.1,"陽明":1.95,"鼎山":2.95},"stores":{"仁雄":["黃傑稜","郭紳鴻","石佳穎"],"凱旋":["陳宛姍","黃子珊","林瑞献"],"後昌":["郭家維","黃閔聖"],"總部":[],"陽明":["邱雨蔚","林庭逸"],"鼎山":["陳亭安","高琦茗","凃彥州"]},"weekday":"日"},"2026-08-03":{"coef":{"仁雄":2.95,"凱旋":3.1,"後昌":2.15,"陽明":2.2,"鼎山":2.95},"stores":{"仁雄":["郭紳鴻","石佳穎","蔡冠廷"],"凱旋":["黃子珊","方若帆","劉宗翰"],"後昌":["黃庭鈞","秦曼芯"],"總部":["姚東妍","廖宛如","曾芳新"],"陽明":["邱雨蔚","黃閔聖"],"鼎山":["陳亭安","高琦茗","凃彥州"]},"weekday":"一"},"2026-08-04":{"coef":{"仁雄":3.05,"凱旋":3.15,"後昌":1.85,"陽明":2.4,"鼎山":2.75},"stores":{"仁雄":["黃傑稜","郭紳鴻","蔡冠廷"],"凱旋":["黃子珊","方若帆","林瑞献"],"後昌":["郭家維","秦曼芯"],"總部":["姚東妍","廖宛如","曾芳新"],"陽明":["黃庭鈞","邱雨蔚"],"鼎山":["陳亭安","凃彥州","劉宗翰"]},"weekday":"二"},"2026-08-05":{"coef":{"仁雄":3.15,"凱旋":4.6,"後昌":2.95,"陽明":2.8,"鼎山":3.4},"stores":{"仁雄":["黃傑稜","石佳穎","蔡冠廷"],"凱旋":["黃庭鈞","陳宛姍","方若帆","劉宗翰"],"後昌":["郭家維","黃閔聖","秦曼芯"],"總部":["姚東妍","廖宛如","曾芳新"],"陽明":["劉芳廷","林庭逸","林瑞献"],"鼎山":["劉家妘","陳亭安","高琦茗"]},"weekday":"三"},"2026-08-06":{"coef":{"仁雄":2.3,"凱旋":3.35,"後昌":1.95,"陽明":1.95,"鼎山":3.15},"stores":{"仁雄":["黃傑稜","石佳穎"],"凱旋":["陳宛姍","方若帆","林瑞献"],"後昌":["黃閔聖","秦曼芯"],"總部":["姚東妍","廖宛如","曾芳新"],"陽明":["劉芳廷","林庭逸"],"鼎山":["劉家妘","高琦茗","凃彥州"]},"weekday":"四"},"2026-08-07":{"coef":{"仁雄":3.2,"凱旋":4.05,"後昌":2.1,"陽明":3.25,"鼎山":3.15},"stores":{"仁雄":["郭紳鴻","石佳穎","邱雨蔚"],"凱旋":["陳宛姍","黃子珊","林瑞献","劉宗翰"],"後昌":["郭家維","黃閔聖"],"總部":["姚東妍","廖宛如","曾芳新"],"陽明":["黃庭鈞","劉芳廷","林庭逸"],"鼎山":["劉家妘","高琦茗","凃彥州"]},"weekday":"五"},"2026-08-08":{"coef":{"仁雄":2.95,"凱旋":3.1,"後昌":3.15,"陽明":1.95,"鼎山":2.4},"stores":{"仁雄":["郭紳鴻","石佳穎","蔡冠廷"],"凱旋":["黃子珊","方若帆","劉宗翰"],"後昌":["黃庭鈞","郭家維","秦曼芯"],"總部":["曾芳新"],"陽明":["邱雨蔚","林庭逸"],"鼎山":["劉家妘","陳亭安"]},"weekday":"六"},"2026-08-09":{"coef":{"仁雄":3.05,"凱旋":3.6,"後昌":1.95,"陽明":2.2,"鼎山":2.75},"stores":{"仁雄":["黃傑稜","郭紳鴻","蔡冠廷"],"凱旋":["陳宛姍","黃子珊","方若帆"],"後昌":["黃閔聖","秦曼芯"],"總部":[],"陽明":["劉芳廷","邱雨蔚"],"鼎山":["陳亭安","凃彥州","劉宗翰"]},"weekday":"日"},"2026-08-10":{"coef":{"仁雄":3.3,"凱旋":3.35,"後昌":2.95,"陽明":3.25,"鼎山":3.15},"stores":{"仁雄":["黃傑稜","郭紳鴻","石佳穎"],"凱旋":["陳宛姍","方若帆","林瑞献"],"後昌":["郭家維","黃閔聖","秦曼芯"],"總部":["姚東妍","廖宛如","曾芳新"],"陽明":["黃庭鈞","劉芳廷","林庭逸"],"鼎山":["劉家妘","高琦茗","凃彥州"]},"weekday":"一"},"2026-08-11":{"coef":{"仁雄":3.4,"凱旋":4.05,"後昌":2.1,"陽明":2.4,"鼎山":3.4},"stores":{"仁雄":["黃傑稜","石佳穎","劉芳廷"],"凱旋":["陳宛姍","黃子珊","林瑞献","劉宗翰"],"後昌":["郭家維","黃閔聖"],"總部":["姚東妍","廖宛如","曾芳新"],"陽明":["黃庭鈞","邱雨蔚"],"鼎山":["劉家妘","陳亭安","高琦茗"]},"weekday":"二"},"2026-08-12":{"coef":{"仁雄":3.05,"凱旋":3.95,"後昌":3.25,"陽明":3.05,"鼎山":3.4},"stores":{"仁雄":["黃傑稜","郭紳鴻","蔡冠廷"],"凱旋":["黃子珊","方若帆","林瑞献","劉宗翰"],"後昌":["黃庭鈞","黃閔聖","秦曼芯"],"總部":["廖宛如","曾芳新"],"陽明":["劉芳廷","邱雨蔚","林庭逸"],"鼎山":["劉家妘","陳亭安","高琦茗"]},"weekday":"三"},"2026-08-13":{"coef":{"仁雄":2.95,"凱旋":3.15,"後昌":1.85,"陽明":1.95,"鼎山":2.95},"stores":{"仁雄":["郭紳鴻","石佳穎","蔡冠廷"],"凱旋":["黃子珊","方若帆","林瑞献"],"後昌":["郭家維","秦曼芯"],"總部":["姚東妍","廖宛如","曾芳新"],"陽明":["邱雨蔚","林庭逸"],"鼎山":["陳亭安","高琦茗","凃彥州"]},"weekday":"四"},"2026-08-14":{"coef":{"仁雄":3.15,"凱旋":4.6,"後昌":1.85,"陽明":3.05,"鼎山":3.25},"stores":{"仁雄":["黃傑稜","石佳穎","蔡冠廷"],"凱旋":["黃庭鈞","陳宛姍","方若帆","劉宗翰"],"後昌":["郭家維","秦曼芯"],"總部":["姚東妍","廖宛如","曾芳新"],"陽明":["劉芳廷","邱雨蔚","林庭逸"],"鼎山":["劉家妘","陳亭安","凃彥州"]},"weekday":"五"},"2026-08-15":{"coef":{"仁雄":3.3,"凱旋":4.05,"後昌":2.1,"陽明":2.4,"鼎山":3.0},"stores":{"仁雄":["黃傑稜","郭紳鴻","石佳穎"],"凱旋":["陳宛姍","黃子珊","林瑞献","劉宗翰"],"後昌":["郭家維","黃閔聖"],"總部":["廖宛如"],"陽明":["黃庭鈞","劉芳廷"],"鼎山":["劉家妘","凃彥州","林庭逸"]},"weekday":"六"},"2026-08-16":{"coef":{"仁雄":3.05,"凱旋":3.95,"後昌":1.95,"陽明":2.4,"鼎山":2.3},"stores":{"仁雄":["黃傑稜","郭紳鴻","蔡冠廷"],"凱旋":["黃子珊","方若帆","林瑞献","劉宗翰"],"後昌":["黃閔聖","秦曼芯"],"總部":[],"陽明":["黃庭鈞","劉芳廷"],"鼎山":["劉家妘","高琦茗"]},"weekday":"日"},"2026-08-17":{"coef":{"仁雄":3.05,"凱旋":3.3,"後昌":2.95,"陽明":3.05,"鼎山":2.95},"stores":{"仁雄":["黃傑稜","郭紳鴻","蔡冠廷"],"凱旋":["陳宛姍","方若帆","劉宗翰"],"後昌":["郭家維","黃閔聖","秦曼芯"],"總部":["姚東妍","廖宛如","曾芳新"],"陽明":["劉芳廷","邱雨蔚","林庭逸"],"鼎山":["陳亭安","高琦茗","凃彥州"]},"weekday":"一"},"2026-08-18":{"coef":{"仁雄":2.95,"凱旋":3.8,"後昌":1.85,"陽明":1.95,"鼎山":3.25},"stores":{"仁雄":["郭紳鴻","石佳穎","林瑞献"],"凱旋":["黃庭鈞","陳宛姍","方若帆"],"後昌":["郭家維","秦曼芯"],"總部":["姚東妍","廖宛如","曾芳新"],"陽明":["邱雨蔚","林庭逸"],"鼎山":["劉家妘","陳亭安","凃彥州"]},"weekday":"二"},"2026-08-19":{"coef":{"仁雄":3.15,"凱旋":4.05,"後昌":3.4,"陽明":1.95,"鼎山":3.15},"stores":{"仁雄":["黃傑稜","石佳穎","蔡冠廷"],"凱旋":["陳宛姍","黃子珊","林瑞献","劉宗翰"],"後昌":["黃庭鈞","郭家維","黃閔聖"],"總部":["姚東妍","廖宛如","曾芳新"],"陽明":["邱雨蔚","林庭逸"],"鼎山":["劉家妘","高琦茗","凃彥州"]},"weekday":"三"},"2026-08-20":{"coef":{"仁雄":3.05,"凱旋":3.2,"後昌":1.95,"陽明":3.25,"鼎山":3.4},"stores":{"仁雄":["黃傑稜","郭紳鴻","蔡冠廷"],"凱旋":["陳宛姍","黃子珊","劉宗翰"],"後昌":["黃閔聖","秦曼芯"],"總部":["姚東妍","廖宛如","曾芳新"],"陽明":["黃庭鈞","劉芳廷","林庭逸"],"鼎山":["劉家妘","陳亭安","高琦茗"]},"weekday":"四"},"2026-08-21":{"coef":{"仁雄":2.95,"凱旋":3.15,"後昌":2.4,"陽明":2.2,"鼎山":2.95},"stores":{"仁雄":["郭紳鴻","石佳穎","秦曼芯"],"凱旋":["黃子珊","方若帆","林瑞献"],"後昌":["黃庭鈞","黃閔聖"],"總部":["姚東妍","廖宛如","曾芳新"],"陽明":["劉芳廷","邱雨蔚"],"鼎山":["陳亭安","高琦茗","凃彥州"]},"weekday":"五"},"2026-08-22":{"coef":{"仁雄":3.15,"凱旋":3.35,"後昌":1.85,"陽明":2.2,"鼎山":3.25},"stores":{"仁雄":["黃傑稜","石佳穎","蔡冠廷"],"凱旋":["陳宛姍","方若帆","林瑞献"],"後昌":["郭家維","秦曼芯"],"總部":["姚東妍"],"陽明":["劉芳廷","邱雨蔚"],"鼎山":["劉家妘","陳亭安","凃彥州"]},"weekday":"六"},"2026-08-23":{"coef":{"仁雄":3.05,"凱旋":4.15,"後昌":2.1,"陽明":1.95,"鼎山":3.45},"stores":{"仁雄":["黃傑稜","郭紳鴻","蔡冠廷"],"凱旋":["陳宛姍","方若帆","林瑞献","劉宗翰"],"後昌":["郭家維","黃閔聖"],"總部":[],"陽明":["邱雨蔚","林庭逸"],"鼎山":["黃庭鈞","劉家妘","凃彥州"]},"weekday":"日"},"2026-08-24":{"coef":{"仁雄":3.3,"凱旋":3.2,"後昌":3.25,"陽明":1.95,"鼎山":1.85},"stores":{"仁雄":["黃傑稜","郭紳鴻","石佳穎"],"凱旋":["陳宛姍","黃子珊","劉宗翰"],"後昌":["黃庭鈞","黃閔聖","秦曼芯"],"總部":["姚東妍","廖宛如","曾芳新"],"陽明":["劉芳廷","林庭逸"],"鼎山":["高琦茗","凃彥州"]},"weekday":"一"},"2026-08-25":{"coef":{"仁雄":2.95,"凱旋":4.4,"後昌":1.85,"陽明":2.2,"鼎山":3.4},"stores":{"仁雄":["郭紳鴻","石佳穎","蔡冠廷"],"凱旋":["陳宛姍","黃子珊","方若帆","劉宗翰"],"後昌":["郭家維","秦曼芯"],"總部":["姚東妍","廖宛如","曾芳新"],"陽明":["劉芳廷","邱雨蔚"],"鼎山":["劉家妘","陳亭安","高琦茗"]},"weekday":"二"},"2026-08-26":{"coef":{"仁雄":3.15,"凱旋":3.35,"後昌":1.85,"陽明":2.2,"鼎山":3.4},"stores":{"仁雄":["黃傑稜","石佳穎","蔡冠廷"],"凱旋":["黃庭鈞","方若帆","林瑞献"],"後昌":["郭家維","秦曼芯"],"總部":["廖宛如","曾芳新"],"陽明":["劉芳廷","邱雨蔚"],"鼎山":["劉家妘","陳亭安","高琦茗"]},"weekday":"三"},"2026-08-27":{"coef":{"仁雄":3.15,"凱旋":3.2,"後昌":2.1,"陽明":1.95,"鼎山":3.25},"stores":{"仁雄":["黃傑稜","石佳穎","林瑞献"],"凱旋":["黃庭鈞","黃子珊","劉宗翰"],"後昌":["郭家維","黃閔聖"],"總部":["姚東妍","廖宛如","曾芳新"],"陽明":["邱雨蔚","林庭逸"],"鼎山":["劉家妘","陳亭安","凃彥州"]},"weekday":"四"},"2026-08-28":{"coef":{"仁雄":3.0,"凱旋":3.15,"後昌":2.1,"陽明":1.95,"鼎山":3.15},"stores":{"仁雄":["黃傑稜","郭紳鴻","劉宗翰"],"凱旋":["黃子珊","方若帆","林瑞献"],"後昌":["郭家維","黃閔聖"],"總部":["姚東妍","廖宛如","曾芳新"],"陽明":["劉芳廷","林庭逸"],"鼎山":["劉家妘","高琦茗","凃彥州"]},"weekday":"五"},"2026-08-29":{"coef":{"仁雄":2.95,"凱旋":4.4,"後昌":1.95,"陽明":2.2,"鼎山":2.95},"stores":{"仁雄":["郭紳鴻","石佳穎","蔡冠廷"],"凱旋":["陳宛姍","黃子珊","方若帆","劉宗翰"],"後昌":["黃閔聖","秦曼芯"],"總部":["廖宛如"],"陽明":["劉芳廷","邱雨蔚"],"鼎山":["陳亭安","高琦茗","凃彥州"]},"weekday":"六"},"2026-08-30":{"coef":{"仁雄":2.95,"凱旋":4.15,"後昌":1.85,"陽明":3.25,"鼎山":2.1},"stores":{"仁雄":["郭紳鴻","石佳穎","蔡冠廷"],"凱旋":["陳宛姍","方若帆","林瑞献","劉宗翰"],"後昌":["郭家維","秦曼芯"],"總部":[],"陽明":["黃庭鈞","邱雨蔚","林庭逸"],"鼎山":["陳亭安","高琦茗"]},"weekday":"日"},"2026-08-31":{"coef":{"仁雄":3.15,"凱旋":4.55,"後昌":2.95,"陽明":3.05,"鼎山":3.25},"stores":{"仁雄":["黃傑稜","石佳穎","蔡冠廷"],"凱旋":["黃庭鈞","陳宛姍","黃子珊","林瑞献"],"後昌":["郭家維","黃閔聖","秦曼芯"],"總部":["姚東妍","廖宛如","曾芳新"],"陽明":["劉芳廷","邱雨蔚","林庭逸"],"鼎山":["劉家妘","陳亭安","凃彥州"]},"weekday":"一"},"2026-09-01":{"coef":{"仁雄":3.05,"凱旋":3.25,"後昌":2.1,"陽明":2.2,"鼎山":2.15},"stores":{"仁雄":["黃傑稜","郭紳鴻","蔡冠廷"],"凱旋":["黃庭鈞","黃子珊","林瑞献"],"後昌":["郭家維","黃閔聖"],"總部":["姚東妍","廖宛如","曾芳新"],"陽明":["劉芳廷","邱雨蔚"],"鼎山":["劉家妘","凃彥州"]},"weekday":"二"},"2026-09-02":{"coef":{"仁雄":2.1,"凱旋":3.2,"後昌":1.95,"陽明":1.95,"鼎山":3.25},"stores":{"仁雄":["郭紳鴻","石佳穎"],"凱旋":["陳宛姍","黃子珊","劉宗翰"],"後昌":["黃閔聖","秦曼芯"],"總部":["姚東妍","廖宛如","曾芳新"],"陽明":["劉芳廷","林庭逸"],"鼎山":["劉家妘","陳亭安","凃彥州"]},"weekday":"三"},"2026-09-03":{"coef":{"仁雄":3.3,"凱旋":2.95,"後昌":3.15,"陽明":1.95,"鼎山":2.1},"stores":{"仁雄":["黃傑稜","郭紳鴻","石佳穎"],"凱旋":["陳宛姍","林瑞献","劉宗翰"],"後昌":["黃庭鈞","郭家維","秦曼芯"],"總部":["姚東妍","廖宛如","曾芳新"],"陽明":["劉芳廷","林庭逸"],"鼎山":["陳亭安","高琦茗"]},"weekday":"四"},"2026-09-04":{"coef":{"仁雄":2.9,"凱旋":2.95,"後昌":2.1,"陽明":2.4,"鼎山":2.95},"stores":{"仁雄":["黃傑稜","蔡冠廷","林庭逸"],"凱旋":["陳宛姍","林瑞献","劉宗翰"],"後昌":["郭家維","黃閔聖"],"總部":["姚東妍","廖宛如","曾芳新"],"陽明":["黃庭鈞","邱雨蔚"],"鼎山":["陳亭安","高琦茗","凃彥州"]},"weekday":"五"},"2026-09-05":{"coef":{"仁雄":3.15,"凱旋":4.05,"後昌":1.95,"陽明":2.2,"鼎山":3.15},"stores":{"仁雄":["黃傑稜","石佳穎","蔡冠廷"],"凱旋":["黃庭鈞","黃子珊","林瑞献","劉宗翰"],"後昌":["黃閔聖","秦曼芯"],"總部":[],"陽明":["劉芳廷","邱雨蔚"],"鼎山":["劉家妘","高琦茗","凃彥州"]},"weekday":"六"},"2026-09-06":{"coef":{"仁雄":2.95,"凱旋":3.7,"後昌":1.85,"陽明":1.95,"鼎山":2.15},"stores":{"仁雄":["郭紳鴻","石佳穎","蔡冠廷"],"凱旋":["黃庭鈞","陳宛姍","黃子珊"],"後昌":["郭家維","秦曼芯"],"總部":[],"陽明":["邱雨蔚","林庭逸"],"鼎山":["劉家妘","凃彥州"]},"weekday":"日"},"2026-09-07":{"coef":{"仁雄":3.05,"凱旋":3.2,"後昌":2.95,"陽明":1.95,"鼎山":3.4},"stores":{"仁雄":["黃傑稜","郭紳鴻","蔡冠廷"],"凱旋":["陳宛姍","黃子珊","劉宗翰"],"後昌":["郭家維","黃閔聖","秦曼芯"],"總部":["姚東妍","廖宛如","曾芳新"],"陽明":["邱雨蔚","林庭逸"],"鼎山":["劉家妘","陳亭安","高琦茗"]},"weekday":"一"},"2026-09-08":{"coef":{"仁雄":3.3,"凱旋":2.95,"後昌":2.1,"陽明":3.25,"鼎山":2.95},"stores":{"仁雄":["黃傑稜","郭紳鴻","石佳穎"],"凱旋":["陳宛姍","林瑞献","劉宗翰"],"後昌":["郭家維","黃閔聖"],"總部":["姚東妍","廖宛如","曾芳新"],"陽明":["黃庭鈞","劉芳廷","林庭逸"],"鼎山":["陳亭安","高琦茗","凃彥州"]},"weekday":"二"},"2026-09-09":{"coef":{"仁雄":2.95,"凱旋":3.25,"後昌":1.85,"陽明":2.2,"鼎山":3.25},"stores":{"仁雄":["郭紳鴻","石佳穎","蔡冠廷"],"凱旋":["黃庭鈞","黃子珊","林瑞献"],"後昌":["郭家維","秦曼芯"],"總部":["姚東妍","廖宛如","曾芳新"],"陽明":["劉芳廷","邱雨蔚"],"鼎山":["劉家妘","陳亭安","凃彥州"]},"weekday":"三"},"2026-09-10":{"coef":{"仁雄":3.15,"凱旋":2.75,"後昌":3.25,"陽明":1.95,"鼎山":3.15},"stores":{"仁雄":["黃傑稜","石佳穎","蔡冠廷"],"凱旋":["黃子珊","林瑞献","劉宗翰"],"後昌":["黃庭鈞","黃閔聖","秦曼芯"],"總部":["姚東妍","廖宛如","曾芳新"],"陽明":["邱雨蔚","林庭逸"],"鼎山":["劉家妘","高琦茗","凃彥州","林文怡"]},"weekday":"四"},"2026-09-11":{"coef":{"仁雄":3.15,"凱旋":3.2,"後昌":2.1,"陽明":1.95,"鼎山":3.4},"stores":{"仁雄":["黃傑稜","石佳穎","蔡冠廷"],"凱旋":["陳宛姍","黃子珊","劉宗翰"],"後昌":["郭家維","黃閔聖"],"總部":["廖宛如","曾芳新"],"陽明":["劉芳廷","林庭逸"],"鼎山":["劉家妘","陳亭安","高琦茗","林文怡"]},"weekday":"五"},"2026-09-12":{"coef":{"仁雄":3.0,"凱旋":3.45,"後昌":2.1,"陽明":2.2,"鼎山":2.95},"stores":{"仁雄":["黃傑稜","郭紳鴻","劉宗翰"],"凱旋":["黃庭鈞","陳宛姍","林瑞献"],"後昌":["郭家維","黃閔聖"],"總部":[],"陽明":["劉芳廷","邱雨蔚"],"鼎山":["陳亭安","高琦茗","凃彥州"]},"weekday":"六"},"2026-09-13":{"coef":{"仁雄":3.05,"凱旋":2.95,"後昌":1.95,"陽明":3.5,"鼎山":1.95},"stores":{"仁雄":["黃傑稜","郭紳鴻","蔡冠廷"],"凱旋":["陳宛姍","林瑞献","劉宗翰"],"後昌":["黃閔聖","秦曼芯"],"總部":[],"陽明":["黃庭鈞","劉芳廷","邱雨蔚"],"鼎山":["陳亭安","凃彥州","林文怡"]},"weekday":"日"},"2026-09-14":{"coef":{"仁雄":2.95,"凱旋":3.7,"後昌":1.85,"陽明":1.95,"鼎山":3.15},"stores":{"仁雄":["郭紳鴻","石佳穎","蔡冠廷"],"凱旋":["黃庭鈞","陳宛姍","黃子珊"],"後昌":["郭家維","秦曼芯"],"總部":["姚東妍","廖宛如","曾芳新"],"陽明":["邱雨蔚","林庭逸"],"鼎山":["劉家妘","高琦茗","凃彥州","林文怡"]},"weekday":"一"},"2026-09-15":{"coef":{"仁雄":3.15,"凱旋":2.75,"後昌":2.1,"陽明":1.95,"鼎山":3.4},"stores":{"仁雄":["黃傑稜","石佳穎","蔡冠廷"],"凱旋":["黃子珊","林瑞献","劉宗翰"],"後昌":["郭家維","黃閔聖"],"總部":["姚東妍","廖宛如","曾芳新"],"陽明":["劉芳廷","林庭逸"],"鼎山":["劉家妘","陳亭安","高琦茗","林文怡"]},"weekday":"二"},"2026-09-16":{"coef":{"仁雄":2.95,"凱旋":2.75,"後昌":1.95,"陽明":2.2,"鼎山":3.4},"stores":{"仁雄":["郭紳鴻","石佳穎","蔡冠廷"],"凱旋":["黃子珊","林瑞献","劉宗翰"],"後昌":["黃閔聖","秦曼芯"],"總部":["姚東妍","廖宛如","曾芳新"],"陽明":["劉芳廷","邱雨蔚"],"鼎山":["劉家妘","陳亭安","高琦茗"]},"weekday":"三"},"2026-09-17":{"coef":{"仁雄":2.95,"凱旋":3.4,"後昌":1.85,"陽明":1.95,"鼎山":1.95},"stores":{"仁雄":["郭紳鴻","石佳穎","林瑞献"],"凱旋":["黃庭鈞","陳宛姍","劉宗翰"],"後昌":["郭家維","秦曼芯"],"總部":["姚東妍","廖宛如","曾芳新"],"陽明":["邱雨蔚","林庭逸"],"鼎山":["陳亭安","凃彥州","林文怡"]},"weekday":"四"},"2026-09-18":{"coef":{"仁雄":3.05,"凱旋":3.2,"後昌":2.1,"陽明":3.25,"鼎山":3.15},"stores":{"仁雄":["黃傑稜","郭紳鴻","蔡冠廷"],"凱旋":["陳宛姍","黃子珊","劉宗翰"],"後昌":["郭家維","黃閔聖"],"總部":["姚東妍","廖宛如","曾芳新"],"陽明":["黃庭鈞","劉芳廷","林庭逸"],"鼎山":["劉家妘","高琦茗","凃彥州","林文怡"]},"weekday":"五"},"2026-09-19":{"coef":{"仁雄":3.15,"凱旋":4.55,"後昌":2.95,"陽明":3.05,"鼎山":3.4},"stores":{"仁雄":["黃傑稜","石佳穎","蔡冠廷"],"凱旋":["黃庭鈞","陳宛姍","黃子珊","林瑞献"],"後昌":["郭家維","黃閔聖","秦曼芯"],"總部":[],"陽明":["劉芳廷","邱雨蔚","林庭逸"],"鼎山":["劉家妘","陳亭安","高琦茗","林文怡"]},"weekday":"六"},"2026-09-20":{"coef":{"仁雄":3.3,"凱旋":2.95,"後昌":3.25,"陽明":2.2,"鼎山":3.25},"stores":{"仁雄":["黃傑稜","郭紳鴻","石佳穎"],"凱旋":["陳宛姍","林瑞献","劉宗翰"],"後昌":["黃庭鈞","黃閔聖","秦曼芯"],"總部":[],"陽明":["劉芳廷","邱雨蔚"],"鼎山":["劉家妘","陳亭安","凃彥州"]},"weekday":"日"},"2026-09-21":{"coef":{"仁雄":2.95,"凱旋":2.75,"後昌":1.85,"陽明":1.95,"鼎山":2.95},"stores":{"仁雄":["郭紳鴻","石佳穎","蔡冠廷"],"凱旋":["黃子珊","林瑞献","劉宗翰"],"後昌":["郭家維","秦曼芯"],"總部":["姚東妍","廖宛如","曾芳新"],"陽明":["邱雨蔚","林庭逸"],"鼎山":["陳亭安","高琦茗","凃彥州","林文怡"]},"weekday":"一"},"2026-09-22":{"coef":{"仁雄":3.05,"凱旋":3.25,"後昌":2.1,"陽明":1.95,"鼎山":2.3},"stores":{"仁雄":["黃傑稜","郭紳鴻","蔡冠廷"],"凱旋":["陳宛姍","黃子珊","林瑞献"],"後昌":["郭家維","黃閔聖"],"總部":["姚東妍","廖宛如","曾芳新"],"陽明":["劉芳廷","林庭逸"],"鼎山":["劉家妘","高琦茗","林文怡"]},"weekday":"二"},"2026-09-23":{"coef":{"仁雄":3.15,"凱旋":3.7,"後昌":1.95,"陽明":3.05,"鼎山":3.15},"stores":{"仁雄":["黃傑稜","石佳穎","蔡冠廷"],"凱旋":["黃庭鈞","陳宛姍","黃子珊"],"後昌":["黃閔聖","秦曼芯"],"總部":["姚東妍","廖宛如","曾芳新"],"陽明":["劉芳廷","邱雨蔚","林庭逸"],"鼎山":["劉家妘","高琦茗","凃彥州","林文怡"]},"weekday":"三"},"2026-09-24":{"coef":{"仁雄":3.3,"凱旋":2.95,"後昌":1.95,"陽明":3.25,"鼎山":3.25},"stores":{"仁雄":["黃傑稜","郭紳鴻","石佳穎"],"凱旋":["陳宛姍","林瑞献","劉宗翰"],"後昌":["黃閔聖","秦曼芯"],"總部":["姚東妍","廖宛如","曾芳新"],"陽明":["黃庭鈞","邱雨蔚","林庭逸"],"鼎山":["劉家妘","陳亭安","凃彥州"]},"weekday":"四"},"2026-09-25":{"coef":{"仁雄":2.95,"凱旋":3.4,"後昌":1.85,"陽明":2.2,"鼎山":2.95},"stores":{"仁雄":["郭紳鴻","石佳穎","林瑞献"],"凱旋":["黃庭鈞","陳宛姍","劉宗翰"],"後昌":["郭家維","秦曼芯"],"總部":[],"陽明":["劉芳廷","邱雨蔚"],"鼎山":["陳亭安","高琦茗","凃彥州","林文怡"]},"weekday":"五"},"2026-09-26":{"coef":{"仁雄":2.95,"凱旋":2.75,"後昌":2.1,"陽明":1.95,"鼎山":2.1},"stores":{"仁雄":["郭紳鴻","石佳穎","蔡冠廷"],"凱旋":["黃子珊","林瑞献","劉宗翰"],"後昌":["郭家維","黃閔聖"],"總部":[],"陽明":["劉芳廷","林庭逸"],"鼎山":["陳亭安","高琦茗","林文怡"]},"weekday":"六"},"2026-09-27":{"coef":{"仁雄":2.9,"凱旋":2.75,"後昌":2.1,"陽明":1.95,"鼎山":2.3},"stores":{"仁雄":["黃傑稜","蔡冠廷","凃彥州"],"凱旋":["黃子珊","林瑞献","劉宗翰"],"後昌":["郭家維","黃閔聖"],"總部":[],"陽明":["邱雨蔚","林庭逸"],"鼎山":["劉家妘","高琦茗"]},"weekday":"日"},"2026-09-28":{"coef":{"仁雄":3.05,"凱旋":3.7,"後昌":1.95,"陽明":2.2,"鼎山":3.25},"stores":{"仁雄":["黃傑稜","郭紳鴻","蔡冠廷"],"凱旋":["黃庭鈞","陳宛姍","黃子珊"],"後昌":["黃閔聖","秦曼芯"],"總部":[],"陽明":["劉芳廷","邱雨蔚"],"鼎山":["劉家妘","陳亭安","凃彥州"]},"weekday":"一"},"2026-09-29":{"coef":{"仁雄":2.95,"凱旋":3.5,"後昌":3.15,"陽明":1.95,"鼎山":3.4},"stores":{"仁雄":["郭紳鴻","石佳穎","蔡冠廷"],"凱旋":["陳宛姍","黃子珊","邱雨蔚"],"後昌":["黃庭鈞","郭家維","秦曼芯"],"總部":["姚東妍","廖宛如","曾芳新"],"陽明":["劉芳廷","林庭逸"],"鼎山":["劉家妘","陳亭安","高琦茗","林文怡"]},"weekday":"二"},"2026-09-30":{"coef":{"仁雄":3.15,"凱旋":2.95,"後昌":1.85,"陽明":3.25,"鼎山":2.1},"stores":{"仁雄":["黃傑稜","石佳穎","凃彥州"],"凱旋":["陳宛姍","林瑞献","劉宗翰"],"後昌":["郭家維","秦曼芯"],"總部":["姚東妍","廖宛如","曾芳新"],"陽明":["黃庭鈞","劉芳廷","林庭逸"],"鼎山":["陳亭安","高琦茗","林文怡"]},"weekday":"三"},"2026-10-01":{"coef":{"仁雄":2.8,"凱旋":3.25,"後昌":2.1,"陽明":1.95,"鼎山":3.0},"stores":{"仁雄":["郭紳鴻","高琦茗","劉宗翰"],"凱旋":["黃庭鈞","黃子珊","林瑞献","林文怡"],"後昌":["郭家維","黃閔聖"],"總部":["姚東妍","廖宛如","曾芳新"],"陽明":["劉芳廷","林庭逸"],"鼎山":["劉家妘","凃彥州","蔡冠廷"]},"weekday":"四"},"2026-10-02":{"coef":{"仁雄":3.2,"凱旋":3.25,"後昌":1.85,"陽明":1.95,"鼎山":3.25},"stores":{"仁雄":["黃傑稜","郭紳鴻","高琦茗"],"凱旋":["陳宛姍","黃子珊","林瑞献","林文怡"],"後昌":["郭家維","秦曼芯"],"總部":["姚東妍","廖宛如","曾芳新"],"陽明":["邱雨蔚","林庭逸"],"鼎山":["劉家妘","陳亭安","蔡冠廷"]},"weekday":"五"},"2026-10-03":{"coef":{"仁雄":3.3,"凱旋":2.95,"後昌":1.95,"陽明":2.4,"鼎山":1.95},"stores":{"仁雄":["黃傑稜","郭紳鴻","邱雨蔚"],"凱旋":["陳宛姍","劉宗翰","蔡冠廷"],"後昌":["黃閔聖","秦曼芯"],"總部":[],"陽明":["黃庭鈞","劉芳廷"],"鼎山":["陳亭安","凃彥州"]},"weekday":"六"},"2026-10-04":{"coef":{"仁雄":3.3,"凱旋":3.2,"後昌":2.1,"陽明":2.15,"鼎山":3.0},"stores":{"仁雄":["黃傑稜","高琦茗","邱雨蔚"],"凱旋":["陳宛姍","黃子珊","劉宗翰","林文怡"],"後昌":["郭家維","黃閔聖"],"總部":[],"陽明":["黃庭鈞","林庭逸"],"鼎山":["劉家妘","凃彥州","蔡冠廷"]},"weekday":"日"},"2026-10-05":{"coef":{"仁雄":2.85,"凱旋":2.75,"後昌":1.85,"陽明":2.2,"鼎山":2.15},"stores":{"仁雄":["郭紳鴻","高琦茗","林庭逸"],"凱旋":["黃子珊","林瑞献","劉宗翰"],"後昌":["郭家維","秦曼芯"],"總部":["姚東妍","廖宛如","曾芳新"],"陽明":["劉芳廷","邱雨蔚"],"鼎山":["劉家妘","凃彥州"]},"weekday":"一"},"2026-10-06":{"coef":{"仁雄":3.05,"凱旋":3.25,"後昌":2.1,"陽明":1.95,"鼎山":3.25},"stores":{"仁雄":["黃傑稜","郭紳鴻","林瑞献"],"凱旋":["黃庭鈞","黃子珊","秦曼芯"],"後昌":["郭家維","黃閔聖"],"總部":["姚東妍","廖宛如","曾芳新"],"陽明":["劉芳廷","林庭逸"],"鼎山":["劉家妘","陳亭安","蔡冠廷"]},"weekday":"二"},"2026-10-07":{"coef":{"仁雄":3.2,"凱旋":3.4,"後昌":1.95,"陽明":2.2,"鼎山":2.8},"stores":{"仁雄":["黃傑稜","郭紳鴻","高琦茗"],"凱旋":["黃庭鈞","陳宛姍","劉宗翰"],"後昌":["黃閔聖","秦曼芯"],"總部":["姚東妍","廖宛如","曾芳新"],"陽明":["劉芳廷","邱雨蔚"],"鼎山":["陳亭安","凃彥州","蔡冠廷"]},"weekday":"三"},"2026-10-08":{"coef":{"仁雄":3.05,"凱旋":2.95,"後昌":2.3,"陽明":1.95,"鼎山":3.0},"stores":{"仁雄":["黃傑稜","高琦茗","秦曼芯"],"凱旋":["陳宛姍","林瑞献","劉宗翰"],"後昌":["黃庭鈞","郭家維"],"總部":["姚東妍","廖宛如","曾芳新"],"陽明":["邱雨蔚","林庭逸"],"鼎山":["劉家妘","凃彥州","蔡冠廷"]},"weekday":"四"},"2026-10-09":{"coef":{"仁雄":3.05,"凱旋":3.05,"後昌":2.3,"陽明":1.95,"鼎山":2.4},"stores":{"仁雄":["黃傑稜","郭紳鴻","凃彥州"],"凱旋":["黃子珊","林瑞献","黃閔聖"],"後昌":["黃庭鈞","郭家維"],"總部":[],"陽明":["劉芳廷","林庭逸"],"鼎山":["劉家妘","陳亭安"]},"weekday":"五"},"2026-10-10":{"coef":{"仁雄":2.85,"凱旋":2.75,"後昌":2.1,"陽明":2.2,"鼎山":1.95},"stores":{"仁雄":["郭紳鴻","高琦茗","凃彥州"],"凱旋":["黃子珊","林瑞献","劉宗翰"],"後昌":["郭家維","黃閔聖"],"總部":[],"陽明":["劉芳廷","邱雨蔚"],"鼎山":["陳亭安","蔡冠廷","林文怡"]},"weekday":"六"},"2026-10-11":{"coef":{"仁雄":3.05,"凱旋":3.2,"後昌":2.1,"陽明":2.4,"鼎山":2.15},"stores":{"仁雄":["黃傑稜","高琦茗","林庭逸"],"凱旋":["陳宛姍","黃子珊","劉宗翰"],"後昌":["郭家維","黃閔聖"],"總部":[],"陽明":["黃庭鈞","邱雨蔚"],"鼎山":["劉家妘","蔡冠廷","林文怡"]},"weekday":"日"},"2026-10-12":{"coef":{"仁雄":3.05,"凱旋":2.95,"後昌":1.95,"陽明":2.4,"鼎山":3.25},"stores":{"仁雄":["黃傑稜","高琦茗","林庭逸"],"凱旋":["陳宛姍","林瑞献","劉宗翰","林文怡"],"後昌":["黃閔聖","秦曼芯"],"總部":["姚東妍","廖宛如","曾芳新"],"陽明":["黃庭鈞","邱雨蔚"],"鼎山":["劉家妘","陳亭安","蔡冠廷"]},"weekday":"一"},"2026-10-13":{"coef":{"仁雄":3.3,"凱旋":3.25,"後昌":1.85,"陽明":1.95,"鼎山":2.15},"stores":{"仁雄":["黃傑稜","郭紳鴻","陳亭安"],"凱旋":["陳宛姍","黃子珊","林瑞献"],"後昌":["郭家維","秦曼芯"],"總部":["姚東妍","廖宛如","曾芳新"],"陽明":["劉芳廷","林庭逸"],"鼎山":["劉家妘","凃彥州","林文怡"]},"weekday":"二"},"2026-10-14":{"coef":{"仁雄":3.1,"凱旋":2.75,"後昌":2.15,"陽明":2.2,"鼎山":2.8},"stores":{"仁雄":["郭紳鴻","高琦茗","黃閔聖"],"凱旋":["黃子珊","林瑞献","劉宗翰"],"後昌":["黃庭鈞","秦曼芯"],"總部":["姚東妍","廖宛如","曾芳新"],"陽明":["劉芳廷","邱雨蔚"],"鼎山":["陳亭安","凃彥州","蔡冠廷"]},"weekday":"三"},"2026-10-15":{"coef":{"仁雄":3.3,"凱旋":3.2,"後昌":2.4,"陽明":1.95,"鼎山":3.0},"stores":{"仁雄":["黃傑稜","高琦茗","劉芳廷"],"凱旋":["陳宛姍","黃子珊","劉宗翰","林文怡"],"後昌":["黃庭鈞","黃閔聖"],"總部":["姚東妍","廖宛如","曾芳新"],"陽明":["邱雨蔚","林庭逸"],"鼎山":["劉家妘","凃彥州","蔡冠廷"]},"weekday":"四"},"2026-10-16":{"coef":{"仁雄":3.05,"凱旋":3.4,"後昌":1.95,"陽明":1.95,"鼎山":2.4},"stores":{"仁雄":["黃傑稜","郭紳鴻","林瑞献"],"凱旋":["黃庭鈞","陳宛姍","劉宗翰","林文怡"],"後昌":["黃閔聖","秦曼芯"],"總部":["姚東妍","廖宛如","曾芳新"],"陽明":["劉芳廷","林庭逸"],"鼎山":["劉家妘","陳亭安"]},"weekday":"五"},"2026-10-17":{"coef":{"仁雄":2.85,"凱旋":3.25,"後昌":1.85,"陽明":1.95,"鼎山":2.4},"stores":{"仁雄":["郭紳鴻","高琦茗","蔡冠廷"],"凱旋":["黃庭鈞","黃子珊","林瑞献","林文怡"],"後昌":["郭家維","秦曼芯"],"總部":[],"陽明":["邱雨蔚","林庭逸"],"鼎山":["劉家妘","陳亭安"]},"weekday":"六"},"2026-10-18":{"coef":{"仁雄":2.85,"凱旋":3.2,"後昌":2.1,"陽明":1.95,"鼎山":1.95},"stores":{"仁雄":["郭紳鴻","高琦茗","蔡冠廷"],"凱旋":["陳宛姍","黃子珊","劉宗翰"],"後昌":["郭家維","黃閔聖"],"總部":[],"陽明":["邱雨蔚","林庭逸"],"鼎山":["陳亭安","凃彥州","林文怡"]},"weekday":"日"},"2026-10-19":{"coef":{"仁雄":3.0,"凱旋":3.0,"後昌":2.1,"陽明":2.2,"鼎山":3.0},"stores":{"仁雄":["黃傑稜","高琦茗","劉宗翰"],"凱旋":["陳宛姍","林瑞献","秦曼芯"],"後昌":["郭家維","黃閔聖"],"總部":["姚東妍","廖宛如","曾芳新"],"陽明":["劉芳廷","邱雨蔚"],"鼎山":["劉家妘","凃彥州","蔡冠廷"]},"weekday":"一"},"2026-10-20":{"coef":{"仁雄":3.05,"凱旋":2.95,"後昌":2.15,"陽明":2.2,"鼎山":2.4},"stores":{"仁雄":["黃傑稜","郭紳鴻","凃彥州"],"凱旋":["黃子珊","林瑞献","林文怡","郭家維"],"後昌":["黃庭鈞","秦曼芯"],"總部":["姚東妍","廖宛如","曾芳新"],"陽明":["劉芳廷","邱雨蔚"],"鼎山":["劉家妘","陳亭安"]},"weekday":"二"},"2026-10-21":{"coef":{"仁雄":3.1,"凱旋":3.25,"後昌":2.15,"陽明":1.95,"鼎山":2.8},"stores":{"仁雄":["郭紳鴻","高琦茗","黃閔聖"],"凱旋":["陳宛姍","黃子珊","林瑞献","林文怡"],"後昌":["黃庭鈞","秦曼芯"],"總部":["姚東妍","廖宛如","曾芳新"],"陽明":["劉芳廷","林庭逸"],"鼎山":["陳亭安","凃彥州","蔡冠廷"]},"weekday":"三"},"2026-10-22":{"coef":{"仁雄":3.2,"凱旋":3.4,"後昌":2.1,"陽明":1.95,"鼎山":3.25},"stores":{"仁雄":["黃傑稜","郭紳鴻","高琦茗"],"凱旋":["黃庭鈞","陳宛姍","劉宗翰","林文怡"],"後昌":["郭家維","黃閔聖"],"總部":["姚東妍","廖宛如","曾芳新"],"陽明":["邱雨蔚","林庭逸"],"鼎山":["劉家妘","陳亭安","蔡冠廷"]},"weekday":"四"},"2026-10-23":{"coef":{"仁雄":3.05,"凱旋":3.2,"後昌":1.85,"陽明":3.05,"鼎山":2.4},"stores":{"仁雄":["黃傑稜","高琦茗","林瑞献"],"凱旋":["陳宛姍","黃子珊","劉宗翰"],"後昌":["郭家維","秦曼芯"],"總部":["姚東妍","廖宛如","曾芳新"],"陽明":["劉芳廷","邱雨蔚","林庭逸"],"鼎山":["劉家妘","黃閔聖","林文怡"]},"weekday":"五"},"2026-10-24":{"coef":{"仁雄":3.2,"凱旋":2.75,"後昌":2.95,"陽明":3.05,"鼎山":2.8},"stores":{"仁雄":["黃傑稜","郭紳鴻","高琦茗"],"凱旋":["黃子珊","林瑞献","劉宗翰"],"後昌":["郭家維","黃閔聖","秦曼芯"],"總部":[],"陽明":["劉芳廷","邱雨蔚","林庭逸"],"鼎山":["陳亭安","凃彥州","蔡冠廷"]},"weekday":"六"},"2026-10-25":{"coef":{"仁雄":3.05,"凱旋":3.25,"後昌":1.85,"陽明":2.4,"鼎山":1.95},"stores":{"仁雄":["黃傑稜","郭紳鴻","蔡冠廷"],"凱旋":["陳宛姍","黃子珊","林瑞献"],"後昌":["郭家維","秦曼芯"],"總部":[],"陽明":["黃庭鈞","劉芳廷"],"鼎山":["陳亭安","凃彥州"]},"weekday":"日"},"2026-10-26":{"coef":{"仁雄":3.1,"凱旋":2.95,"後昌":1.95,"陽明":2.4,"鼎山":1.95},"stores":{"仁雄":["郭紳鴻","高琦茗","劉芳廷"],"凱旋":["陳宛姍","林瑞献","劉宗翰"],"後昌":["黃閔聖","秦曼芯"],"總部":[],"陽明":["黃庭鈞","邱雨蔚"],"鼎山":["陳亭安","凃彥州"]},"weekday":"一"},"2026-10-27":{"coef":{"仁雄":3.2,"凱旋":3.2,"後昌":2.1,"陽明":1.95,"鼎山":3.25},"stores":{"仁雄":["黃傑稜","郭紳鴻","高琦茗"],"凱旋":["陳宛姍","黃子珊","劉宗翰"],"後昌":["郭家維","黃閔聖"],"總部":["姚東妍","廖宛如","曾芳新"],"陽明":["邱雨蔚","林庭逸"],"鼎山":["劉家妘","陳亭安","蔡冠廷"]},"weekday":"二"},"2026-10-28":{"coef":{"仁雄":3.3,"凱旋":2.95,"後昌":1.85,"陽明":1.95,"鼎山":3.0},"stores":{"仁雄":["黃傑稜","高琦茗","黃子珊"],"凱旋":["黃庭鈞","林瑞献","劉宗翰"],"後昌":["郭家維","秦曼芯"],"總部":["姚東妍","廖宛如","曾芳新"],"陽明":["劉芳廷","林庭逸"],"鼎山":["劉家妘","凃彥州","蔡冠廷"]},"weekday":"三"},"2026-10-29":{"coef":{"仁雄":2.95,"凱旋":3.45,"後昌":2.1,"陽明":1.95,"鼎山":2.8},"stores":{"仁雄":["郭紳鴻","秦曼芯","黃子珊"],"凱旋":["黃庭鈞","陳宛姍","林瑞献"],"後昌":["郭家維","黃閔聖"],"總部":["姚東妍","廖宛如","曾芳新"],"陽明":["劉芳廷","林庭逸"],"鼎山":["陳亭安","凃彥州","蔡冠廷"]},"weekday":"四"},"2026-10-30":{"coef":{"仁雄":3.2,"凱旋":2.95,"後昌":1.95,"陽明":1.95,"鼎山":2.15},"stores":{"仁雄":["郭紳鴻","陳亭安","邱雨蔚"],"凱旋":["陳宛姍","林瑞献","劉宗翰","林文怡"],"後昌":["黃閔聖","秦曼芯"],"總部":["姚東妍","廖宛如","曾芳新"],"陽明":["劉芳廷","林庭逸"],"鼎山":["劉家妘","凃彥州"]},"weekday":"五"},"2026-10-31":{"coef":{"仁雄":3.2,"凱旋":3.2,"後昌":2.15,"陽明":2.2,"鼎山":2.4},"stores":{"仁雄":["黃傑稜","高琦茗","郭家維"],"凱旋":["陳宛姍","黃子珊","劉宗翰","林文怡"],"後昌":["黃庭鈞","秦曼芯"],"總部":[],"陽明":["劉芳廷","邱雨蔚"],"鼎山":["劉家妘","陳亭安"]},"weekday":"六"},"2026-11-01":{"coef":{"仁雄":3.2,"凱旋":4.95,"後昌":2.1,"陽明":2.15,"鼎山":3.0},"stores":{"仁雄":["黃傑稜","郭紳鴻","高琦茗"],"凱旋":["陳宛姍","黃子珊","林瑞献","林文怡","邱雨蔚"],"後昌":["郭家維","黃閔聖"],"總部":[],"陽明":["黃庭鈞","林庭逸"],"鼎山":["劉家妘","凃彥州","蔡冠廷"]},"weekday":"日"},"2026-11-02":{"coef":{"仁雄":2.85,"凱旋":2.75,"後昌":1.95,"陽明":2.4,"鼎山":3.25},"stores":{"仁雄":["郭紳鴻","高琦茗","林庭逸"],"凱旋":["黃子珊","林瑞献","劉宗翰"],"後昌":["黃閔聖","秦曼芯"],"總部":["姚東妍","廖宛如","曾芳新"],"陽明":["黃庭鈞","劉芳廷"],"鼎山":["劉家妘","陳亭安","蔡冠廷"]},"weekday":"一"},"2026-11-03":{"coef":{"仁雄":3.05,"凱旋":2.95,"後昌":2.1,"陽明":1.95,"鼎山":2.8},"stores":{"仁雄":["黃傑稜","郭紳鴻","秦曼芯"],"凱旋":["陳宛姍","林瑞献","劉宗翰"],"後昌":["郭家維","黃閔聖"],"總部":["姚東妍","廖宛如","曾芳新"],"陽明":["劉芳廷","林庭逸"],"鼎山":["陳亭安","凃彥州","蔡冠廷"]},"weekday":"二"},"2026-11-04":{"coef":{"仁雄":3.0,"凱旋":3.0,"後昌":2.1,"陽明":1.95,"鼎山":2.8},"stores":{"仁雄":["黃傑稜","高琦茗","劉宗翰"],"凱旋":["陳宛姍","黃子珊","林文怡"],"後昌":["郭家維","黃閔聖"],"總部":["姚東妍","廖宛如","曾芳新"],"陽明":["邱雨蔚","林庭逸"],"鼎山":["陳亭安","凃彥州","蔡冠廷"]},"weekday":"三"},"2026-11-05":{"coef":{"仁雄":3.1,"凱旋":4.05,"後昌":1.85,"陽明":2.2,"鼎山":3.25},"stores":{"仁雄":["郭紳鴻","高琦茗","黃子珊"],"凱旋":["黃庭鈞","陳宛姍","林瑞献","林文怡"],"後昌":["郭家維","秦曼芯"],"總部":["姚東妍","廖宛如","曾芳新"],"陽明":["劉芳廷","邱雨蔚"],"鼎山":["劉家妘","陳亭安","凃彥州"]},"weekday":"四"},"2026-11-06":{"coef":{"仁雄":2.95,"凱旋":3.2,"後昌":1.95,"陽明":2.2,"鼎山":3.0},"stores":{"仁雄":["郭紳鴻","黃子珊","林瑞献"],"凱旋":["黃庭鈞","陳宛姍","林文怡"],"後昌":["黃閔聖","秦曼芯"],"總部":["姚東妍","廖宛如","曾芳新"],"陽明":["劉芳廷","邱雨蔚"],"鼎山":["劉家妘","凃彥州","蔡冠廷"]},"weekday":"五"},"2026-11-07":{"coef":{"仁雄":2.8,"凱旋":2.55,"後昌":2.1,"陽明":1.95,"鼎山":2.4},"stores":{"仁雄":["郭紳鴻","高琦茗","劉宗翰"],"凱旋":["黃子珊","林瑞献","林文怡"],"後昌":["郭家維","黃閔聖"],"總部":[],"陽明":["邱雨蔚","林庭逸"],"鼎山":["劉家妘","陳亭安"]},"weekday":"六"},"2026-11-08":{"coef":{"仁雄":2.7,"凱旋":2.95,"後昌":2.1,"陽明":2.4,"鼎山":1.95},"stores":{"仁雄":["高琦茗","凃彥州","林庭逸"],"凱旋":["陳宛姍","林瑞献","劉宗翰"],"後昌":["郭家維","黃閔聖"],"總部":[],"陽明":["黃庭鈞","劉芳廷"],"鼎山":["陳亭安","蔡冠廷"]},"weekday":"日"},"2026-11-09":{"coef":{"仁雄":3.0,"凱旋":3.8,"後昌":2.15,"陽明":1.95,"鼎山":3.0},"stores":{"仁雄":["郭紳鴻","高琦茗","郭家維"],"凱旋":["陳宛姍","黃子珊","劉宗翰","林文怡"],"後昌":["黃庭鈞","秦曼芯"],"總部":["姚東妍","廖宛如","曾芳新"],"陽明":["劉芳廷","林庭逸"],"鼎山":["劉家妘","凃彥州","蔡冠廷"]},"weekday":"一"},"2026-11-10":{"coef":{"仁雄":3.3,"凱旋":3.0,"後昌":2.15,"陽明":2.2,"鼎山":2.8},"stores":{"仁雄":["黃傑稜","郭紳鴻","黃閔聖"],"凱旋":["陳宛姍","黃子珊","林文怡"],"後昌":["黃庭鈞","秦曼芯"],"總部":["姚東妍","廖宛如","曾芳新"],"陽明":["劉芳廷","邱雨蔚"],"鼎山":["陳亭安","凃彥州","蔡冠廷"]},"weekday":"二"},"2026-11-11":{"coef":{"仁雄":3.2,"凱旋":4.05,"後昌":2.1,"陽明":1.95,"鼎山":2.8},"stores":{"仁雄":["黃傑稜","郭紳鴻","高琦茗"],"凱旋":["黃庭鈞","陳宛姍","林瑞献","林文怡"],"後昌":["郭家維","黃閔聖"],"總部":["姚東妍","廖宛如","曾芳新"],"陽明":["邱雨蔚","林庭逸"],"鼎山":["陳亭安","凃彥州","蔡冠廷"]},"weekday":"三"},"2026-11-12":{"coef":{"仁雄":3.05,"凱旋":2.75,"後昌":1.85,"陽明":2.2,"鼎山":2.4},"stores":{"仁雄":["黃傑稜","高琦茗","林庭逸"],"凱旋":["黃子珊","林瑞献","劉宗翰"],"後昌":["郭家維","秦曼芯"],"總部":["廖宛如","曾芳新"],"陽明":["劉芳廷","邱雨蔚"],"鼎山":["劉家妘","陳亭安"]},"weekday":"四"},"2026-11-13":{"coef":{"仁雄":3.0,"凱旋":3.8,"後昌":2.15,"陽明":1.95,"鼎山":2.15},"stores":{"仁雄":["郭紳鴻","高琦茗","郭家維"],"凱旋":["陳宛姍","黃子珊","劉宗翰","林文怡"],"後昌":["黃庭鈞","秦曼芯"],"總部":["姚東妍","廖宛如","曾芳新"],"陽明":["劉芳廷","林庭逸"],"鼎山":["劉家妘","凃彥州"]},"weekday":"五"},"2026-11-14":{"coef":{"仁雄":3.05,"凱旋":3.55,"後昌":3.25,"陽明":1.95,"鼎山":2.4},"stores":{"仁雄":["黃傑稜","郭紳鴻","蔡冠廷"],"凱旋":["陳宛姍","林瑞献","劉宗翰","林文怡"],"後昌":["黃庭鈞","黃閔聖","秦曼芯"],"總部":[],"陽明":["邱雨蔚","林庭逸"],"鼎山":["劉家妘","陳亭安"]},"weekday":"六"},"2026-11-15":{"coef":{"仁雄":3.05,"凱旋":3.45,"後昌":2.1,"陽明":2.2,"鼎山":1.95},"stores":{"仁雄":["黃傑稜","高琦茗","蔡冠廷"],"凱旋":["黃庭鈞","陳宛姍","林瑞献"],"後昌":["郭家維","黃閔聖"],"總部":[],"陽明":["劉芳廷","邱雨蔚"],"鼎山":["陳亭安","凃彥州"]},"weekday":"日"},"2026-11-16":{"coef":{"仁雄":3.3,"凱旋":3.8,"後昌":1.85,"陽明":1.95,"鼎山":2.15},"stores":{"仁雄":["黃傑稜","高琦茗","劉芳廷"],"凱旋":["陳宛姍","黃子珊","劉宗翰","林文怡"],"後昌":["郭家維","秦曼芯"],"總部":["姚東妍","廖宛如","曾芳新"],"陽明":["邱雨蔚","林庭逸"],"鼎山":["劉家妘","凃彥州"]},"weekday":"一"},"2026-11-17":{"coef":{"仁雄":3.05,"凱旋":2.75,"後昌":2.1,"陽明":2.15,"鼎山":2.15},"stores":{"仁雄":["黃傑稜","郭紳鴻","秦曼芯"],"凱旋":["黃子珊","林瑞献","劉宗翰"],"後昌":["郭家維","黃閔聖"],"總部":["姚東妍","廖宛如","曾芳新"],"陽明":["黃庭鈞","林庭逸"],"鼎山":["劉家妘","凃彥州"]},"weekday":"二"},"2026-11-18":{"coef":{"仁雄":3.1,"凱旋":2.95,"後昌":1.95,"陽明":1.95,"鼎山":3.0},"stores":{"仁雄":["郭紳鴻","高琦茗","邱雨蔚"],"凱旋":["陳宛姍","林瑞献","劉宗翰"],"後昌":["黃閔聖","秦曼芯"],"總部":["姚東妍","廖宛如","曾芳新"],"陽明":["劉芳廷","林庭逸"],"鼎山":["劉家妘","凃彥州","蔡冠廷"]},"weekday":"三"},"2026-11-19":{"coef":{"仁雄":3.0,"凱旋":3.0,"後昌":1.95,"陽明":2.2,"鼎山":3.45},"stores":{"仁雄":["黃傑稜","高琦茗","劉宗翰"],"凱旋":["陳宛姍","黃子珊","林文怡"],"後昌":["黃閔聖","秦曼芯"],"總部":["姚東妍","曾芳新"],"陽明":["劉芳廷","邱雨蔚"],"鼎山":["黃庭鈞","劉家妘","蔡冠廷"]},"weekday":"四"},"2026-11-20":{"coef":{"仁雄":3.05,"凱旋":3.0,"後昌":2.1,"陽明":2.2,"鼎山":1.95},"stores":{"仁雄":["黃傑稜","郭紳鴻","林瑞献"],"凱旋":["陳宛姍","黃子珊","林文怡"],"後昌":["郭家維","黃閔聖"],"總部":["姚東妍","曾芳新"],"陽明":["劉芳廷","邱雨蔚"],"鼎山":["陳亭安","凃彥州"]},"weekday":"五"},"2026-11-21":{"coef":{"仁雄":2.85,"凱旋":3.8,"後昌":1.85,"陽明":1.95,"鼎山":1.95},"stores":{"仁雄":["郭紳鴻","高琦茗","林瑞献"],"凱旋":["黃庭鈞","黃子珊","劉宗翰","林文怡"],"後昌":["郭家維","秦曼芯"],"總部":[],"陽明":["劉芳廷","林庭逸"],"鼎山":["陳亭安","蔡冠廷"]},"weekday":"六"},"2026-11-22":{"coef":{"仁雄":2.85,"凱旋":4.0,"後昌":1.95,"陽明":1.95,"鼎山":2.15},"stores":{"仁雄":["郭紳鴻","高琦茗","凃彥州"],"凱旋":["黃庭鈞","陳宛姍","劉宗翰","林文怡"],"後昌":["黃閔聖","秦曼芯"],"總部":[],"陽明":["邱雨蔚","林庭逸"],"鼎山":["劉家妘","蔡冠廷"]},"weekday":"日"},"2026-11-23":{"coef":{"仁雄":3.05,"凱旋":2.95,"後昌":1.95,"陽明":1.95,"鼎山":2.4},"stores":{"仁雄":["黃傑稜","高琦茗","凃彥州"],"凱旋":["陳宛姍","林瑞献","劉宗翰"],"後昌":["黃閔聖","秦曼芯"],"總部":["姚東妍","廖宛如","曾芳新"],"陽明":["邱雨蔚","林庭逸"],"鼎山":["劉家妘","陳亭安"]},"weekday":"一"},"2026-11-24":{"coef":{"仁雄":3.05,"凱旋":3.0,"後昌":2.1,"陽明":1.95,"鼎山":2.8},"stores":{"仁雄":["黃傑稜","高琦茗","林瑞献"],"凱旋":["陳宛姍","黃子珊","林文怡"],"後昌":["郭家維","黃閔聖"],"總部":["姚東妍","廖宛如","曾芳新"],"陽明":["邱雨蔚","林庭逸"],"鼎山":["陳亭安","凃彥州","蔡冠廷"]},"weekday":"二"},"2026-11-25":{"coef":{"仁雄":3.0,"凱旋":2.8,"後昌":1.85,"陽明":2.15,"鼎山":3.25},"stores":{"仁雄":["黃傑稜","郭紳鴻","劉宗翰"],"凱旋":["黃子珊","林文怡","劉芳廷"],"後昌":["郭家維","秦曼芯"],"總部":["姚東妍","廖宛如","曾芳新"],"陽明":["黃庭鈞","林瑞献"],"鼎山":["劉家妘","陳亭安","蔡冠廷"]},"weekday":"三"},"2026-11-26":{"coef":{"仁雄":2.8,"凱旋":3.0,"後昌":1.95,"陽明":1.95,"鼎山":3.0},"stores":{"仁雄":["郭紳鴻","高琦茗","劉宗翰"],"凱旋":["黃庭鈞","黃子珊","林文怡"],"後昌":["黃閔聖","秦曼芯"],"總部":["姚東妍","廖宛如","曾芳新"],"陽明":["劉芳廷","林庭逸"],"鼎山":["劉家妘","凃彥州","蔡冠廷"]},"weekday":"四"},"2026-11-27":{"coef":{"仁雄":3.3,"凱旋":2.75,"後昌":2.95,"陽明":1.95,"鼎山":2.15},"stores":{"仁雄":["黃傑稜","高琦茗","陳亭安"],"凱旋":["黃子珊","林瑞献","劉宗翰"],"後昌":["郭家維","黃閔聖","秦曼芯"],"總部":["姚東妍","廖宛如","曾芳新"],"陽明":["劉芳廷","林庭逸"],"鼎山":["劉家妘","凃彥州"]},"weekday":"五"},"2026-11-28":{"coef":{"仁雄":3.05,"凱旋":2.75,"後昌":2.1,"陽明":1.95,"鼎山":1.95},"stores":{"仁雄":["黃傑稜","郭紳鴻","蔡冠廷"],"凱旋":["黃庭鈞","林瑞献","林文怡"],"後昌":["郭家維","黃閔聖"],"總部":[],"陽明":["邱雨蔚","林庭逸"],"鼎山":["陳亭安","凃彥州"]},"weekday":"六"},"2026-11-29":{"coef":{"仁雄":3.05,"凱旋":3.85,"後昌":2.3,"陽明":2.2,"鼎山":1.95},"stores":{"仁雄":["黃傑稜","郭紳鴻","秦曼芯"],"凱旋":["陳宛姍","黃子珊","林瑞献","林文怡"],"後昌":["黃庭鈞","郭家維"],"總部":[],"陽明":["劉芳廷","邱雨蔚"],"鼎山":["陳亭安","蔡冠廷"]},"weekday":"日"},"2026-11-30":{"coef":{"仁雄":2.85,"凱旋":3.8,"後昌":2.3,"陽明":2.2,"鼎山":3.25},"stores":{"仁雄":["郭紳鴻","高琦茗","秦曼芯"],"凱旋":["陳宛姍","黃子珊","劉宗翰","林文怡"],"後昌":["黃庭鈞","郭家維"],"總部":["姚東妍","廖宛如","曾芳新"],"陽明":["劉芳廷","邱雨蔚"],"鼎山":["劉家妘","陳亭安","蔡冠廷"]},"weekday":"一"},"2026-12-01":{"coef":{"仁雄":3.3,"凱旋":3.95,"後昌":1.1,"陽明":1.95,"鼎山":3.0},"stores":{"仁雄":["劉芳廷","黃傑稜","高琦茗"],"凱旋":["陳宛姍","黃子珊","劉宗翰","林文怡"],"後昌":["黃閔聖"],"總部":["廖宛如","曾芳新"],"陽明":["林庭逸","邱雨蔚"],"鼎山":["劉家妘","凃彥州","蔡冠廷"]},"weekday":"二"},"2026-12-02":{"coef":{"仁雄":2.85,"凱旋":2.8,"後昌":2.1,"陽明":2.15,"鼎山":2.4},"stores":{"仁雄":["凃彥州","高琦茗","郭紳鴻"],"凱旋":["林瑞献","黃子珊","劉宗翰"],"後昌":["郭家維","黃閔聖"],"總部":["廖宛如","曾芳新"],"陽明":["黃庭鈞","林庭逸"],"鼎山":["劉家妘","陳亭安"]},"weekday":"三"},"2026-12-03":{"coef":{"仁雄":2.85,"凱旋":2.85,"後昌":2.3,"陽明":1.95,"鼎山":3.25},"stores":{"仁雄":["凃彥州","高琦茗","郭紳鴻"],"凱旋":["陳宛姍","林瑞献","林文怡"],"後昌":["黃庭鈞","郭家維"],"總部":["廖宛如","曾芳新"],"陽明":["林庭逸","劉芳廷"],"鼎山":["劉家妘","陳亭安","蔡冠廷"]},"weekday":"四"},"2026-12-04":{"coef":{"仁雄":3.05,"凱旋":2.85,"後昌":2.4,"陽明":2.2,"鼎山":1.95},"stores":{"仁雄":["黃傑稜","郭紳鴻","林瑞献"],"凱旋":["陳宛姍","劉宗翰","林文怡"],"後昌":["黃庭鈞","黃閔聖"],"總部":["廖宛如","曾芳新"],"陽明":["劉芳廷","邱雨蔚"],"鼎山":["陳亭安","蔡冠廷"]},"weekday":"五"},"2026-12-05":{"coef":{"仁雄":3.05,"凱旋":2.85,"後昌":2.1,"陽明":2.2,"鼎山":1.95},"stores":{"仁雄":["蔡冠廷","黃傑稜","高琦茗"],"凱旋":["陳宛姍","劉宗翰","林文怡"],"後昌":["郭家維","黃閔聖"],"總部":[],"陽明":["劉芳廷","邱雨蔚"],"鼎山":["凃彥州","陳亭安"]},"weekday":"六"},"2026-12-06":{"coef":{"仁雄":3.05,"凱旋":2.8,"後昌":2.1,"陽明":1.95,"鼎山":2.15},"stores":{"仁雄":["蔡冠廷","黃傑稜","高琦茗"],"凱旋":["劉芳廷","林瑞献","劉宗翰"],"後昌":["郭家維","黃閔聖"],"總部":[],"陽明":["林庭逸","邱雨蔚"],"鼎山":["劉家妘","凃彥州"]},"weekday":"日"},"2026-12-07":{"coef":{"仁雄":2.85,"凱旋":4.15,"後昌":2.1,"陽明":1.95,"鼎山":2.4},"stores":{"仁雄":["凃彥州","高琦茗","郭紳鴻"],"凱旋":["黃庭鈞","陳宛姍","林瑞献","林文怡"],"後昌":["郭家維","黃閔聖"],"總部":["廖宛如","曾芳新"],"陽明":["林庭逸","邱雨蔚"],"鼎山":["劉家妘","陳亭安"]},"weekday":"一"},"2026-12-08":{"coef":{"仁雄":3.05,"凱旋":3.1,"後昌":2.3,"陽明":1.95,"鼎山":3.25},"stores":{"仁雄":["黃傑稜","郭紳鴻","林瑞献"],"凱旋":["陳宛姍","黃子珊","林文怡"],"後昌":["黃庭鈞","郭家維"],"總部":["廖宛如","曾芳新"],"陽明":["林庭逸","劉芳廷"],"鼎山":["劉家妘","陳亭安","蔡冠廷"]},"weekday":"二"},"2026-12-09":{"coef":{"仁雄":3.05,"凱旋":3.1,"後昌":1.95,"陽明":2.2,"鼎山":3.0},"stores":{"仁雄":["黃傑稜","郭紳鴻","劉宗翰"],"凱旋":["陳宛姍","黃子珊","林文怡"],"後昌":["秦曼芯","黃閔聖"],"總部":["黃庭鈞","廖宛如","曾芳新"],"陽明":["劉芳廷","邱雨蔚"],"鼎山":["劉家妘","凃彥州","蔡冠廷"]},"weekday":"三"},"2026-12-10":{"coef":{"仁雄":3.2,"凱旋":2.8,"後昌":2.1,"陽明":1.95,"鼎山":2.8},"stores":{"仁雄":["黃傑稜","高琦茗","郭紳鴻"],"凱旋":["林瑞献","黃子珊","劉宗翰"],"後昌":["郭家維","黃閔聖"],"總部":["廖宛如","曾芳新"],"陽明":["林庭逸","邱雨蔚"],"鼎山":["凃彥州","陳亭安","蔡冠廷"]},"weekday":"四"},"2026-12-11":{"coef":{"仁雄":3.05,"凱旋":4.15,"後昌":2.95,"陽明":1.95,"鼎山":2.8},"stores":{"仁雄":["黃傑稜","高琦茗","林瑞献"],"凱旋":["黃庭鈞","陳宛姍","劉宗翰","林文怡"],"後昌":["郭家維","秦曼芯","黃閔聖"],"總部":["廖宛如","曾芳新"],"陽明":["林庭逸","劉芳廷"],"鼎山":["凃彥州","陳亭安","蔡冠廷"]},"weekday":"五"},"2026-12-12":{"coef":{"仁雄":3.1,"凱旋":3.25,"後昌":1.85,"陽明":2.4,"鼎山":3.1},"stores":{"仁雄":["邱雨蔚","高琦茗","郭紳鴻"],"凱旋":["陳宛姍","林瑞献","黃子珊"],"後昌":["郭家維","秦曼芯"],"總部":[],"陽明":["黃庭鈞","劉芳廷"],"鼎山":["劉家妘","陳亭安","林文怡"]},"weekday":"六"},"2026-12-13":{"coef":{"仁雄":3.05,"凱旋":3.1,"後昌":1.95,"陽明":2.4,"鼎山":3.0},"stores":{"仁雄":["林庭逸","黃傑稜","郭紳鴻"],"凱旋":["陳宛姍","黃子珊","林文怡"],"後昌":["秦曼芯","黃閔聖"],"總部":[],"陽明":["黃庭鈞","邱雨蔚"],"鼎山":["劉家妘","凃彥州","劉宗翰"]},"weekday":"日"},"2026-12-14":{"coef":{"仁雄":3.05,"凱旋":2.8,"後昌":2.1,"陽明":2.2,"鼎山":2.8},"stores":{"仁雄":["林庭逸","黃傑稜","高琦茗"],"凱旋":["林瑞献","黃子珊","劉宗翰"],"後昌":["郭家維","黃閔聖"],"總部":["廖宛如","曾芳新"],"陽明":["劉芳廷","邱雨蔚"],"鼎山":["凃彥州","陳亭安","蔡冠廷"]},"weekday":"一"},"2026-12-15":{"coef":{"仁雄":2.85,"凱旋":2.65,"後昌":1.85,"陽明":1.95,"鼎山":3.25},"stores":{"仁雄":["高琦茗","郭紳鴻","林瑞献"],"凱旋":["黃閔聖","劉宗翰","林文怡"],"後昌":["郭家維","秦曼芯"],"總部":["黃庭鈞","廖宛如","曾芳新"],"陽明":["林庭逸","劉芳廷"],"鼎山":["劉家妘","陳亭安","蔡冠廷"]},"weekday":"二"},"2026-12-16":{"coef":{"仁雄":2.85,"凱旋":3.1,"後昌":1.85,"陽明":2.2,"鼎山":3.0},"stores":{"仁雄":["高琦茗","郭紳鴻","林瑞献"],"凱旋":["黃庭鈞","黃子珊","林文怡"],"後昌":["郭家維","秦曼芯"],"總部":["廖宛如","曾芳新"],"陽明":["劉芳廷","邱雨蔚"],"鼎山":["劉家妘","凃彥州","蔡冠廷"]},"weekday":"三"},"2026-12-17":{"coef":{"仁雄":3.3,"凱旋":2.8,"後昌":1.95,"陽明":1.95,"鼎山":2.15},"stores":{"仁雄":["黃傑稜","郭紳鴻","黃子珊"],"凱旋":["陳亭安","林瑞献","劉宗翰"],"後昌":["秦曼芯","黃閔聖"],"總部":["廖宛如","曾芳新"],"陽明":["林庭逸","邱雨蔚"],"鼎山":["劉家妘","凃彥州"]},"weekday":"四"},"2026-12-18":{"coef":{"仁雄":3.05,"凱旋":3.1,"後昌":2.4,"陽明":1.95,"鼎山":2.8},"stores":{"仁雄":["黃傑稜","高琦茗","劉宗翰"],"凱旋":["陳宛姍","黃子珊","林文怡"],"後昌":["黃庭鈞","黃閔聖"],"總部":["廖宛如","曾芳新"],"陽明":["林庭逸","劉芳廷"],"鼎山":["凃彥州","陳亭安","蔡冠廷"]},"weekday":"五"},"2026-12-19":{"coef":{"仁雄":2.85,"凱旋":3.7,"後昌":2.1,"陽明":2.2,"鼎山":3.0},"stores":{"仁雄":["秦曼芯","高琦茗","郭紳鴻"],"凱旋":["陳宛姍","林瑞献","劉宗翰","林文怡"],"後昌":["郭家維","黃閔聖"],"總部":[],"陽明":["劉芳廷","邱雨蔚"],"鼎山":["劉家妘","凃彥州","蔡冠廷"]},"weekday":"六"},"2026-12-20":{"coef":{"仁雄":3.2,"凱旋":3.95,"後昌":1.95,"陽明":3.5,"鼎山":2.15},"stores":{"仁雄":["郭家維","黃傑稜","高琦茗"],"凱旋":["陳宛姍","林瑞献","黃子珊","林文怡"],"後昌":["秦曼芯","黃閔聖"],"總部":[],"陽明":["黃庭鈞","劉芳廷","邱雨蔚"],"鼎山":["劉家妘","蔡冠廷"]},"weekday":"日"},"2026-12-21":{"coef":{"仁雄":3.2,"凱旋":2.8,"後昌":1.85,"陽明":1.95,"鼎山":2.4},"stores":{"仁雄":["黃傑稜","高琦茗","郭紳鴻"],"凱旋":["林瑞献","黃子珊","劉宗翰"],"後昌":["郭家維","秦曼芯"],"總部":["廖宛如","曾芳新"],"陽明":["林庭逸","邱雨蔚"],"鼎山":["劉家妘","陳亭安"]},"weekday":"一"},"2026-12-22":{"coef":{"仁雄":3.05,"凱旋":3.1,"後昌":2.3,"陽明":1.95,"鼎山":2.8},"stores":{"仁雄":["黃傑稜","郭紳鴻","劉宗翰"],"凱旋":["陳宛姍","黃子珊","林文怡"],"後昌":["黃庭鈞","郭家維"],"總部":["廖宛如","曾芳新"],"陽明":["林庭逸","劉芳廷"],"鼎山":["凃彥州","陳亭安","蔡冠廷"]},"weekday":"二"},"2026-12-23":{"coef":{"仁雄":3.1,"凱旋":3.95,"後昌":2.15,"陽明":1.95,"鼎山":3.25},"stores":{"仁雄":["劉芳廷","高琦茗","郭紳鴻"],"凱旋":["陳宛姍","林瑞献","黃子珊","林文怡"],"後昌":["黃庭鈞","秦曼芯"],"總部":["廖宛如","曾芳新"],"陽明":["林庭逸","邱雨蔚"],"鼎山":["劉家妘","陳亭安","蔡冠廷"]},"weekday":"三"},"2026-12-24":{"coef":{"仁雄":3.05,"凱旋":2.85,"後昌":1.85,"陽明":2.2,"鼎山":2.15},"stores":{"仁雄":["黃傑稜","高琦茗","劉宗翰"],"凱旋":["陳宛姍","林瑞献","林文怡"],"後昌":["郭家維","秦曼芯"],"總部":["黃庭鈞","廖宛如","曾芳新"],"陽明":["劉芳廷","邱雨蔚"],"鼎山":["劉家妘","凃彥州"]},"weekday":"四"},"2026-12-25":{"coef":{"仁雄":3.1,"凱旋":3.0,"後昌":1.85,"陽明":1.95,"鼎山":2.4},"stores":{"仁雄":["高琦茗","郭紳鴻","黃子珊"],"凱旋":["凃彥州","陳宛姍","劉宗翰"],"後昌":["郭家維","秦曼芯"],"總部":[],"陽明":["林庭逸","邱雨蔚"],"鼎山":["劉家妘","陳亭安"]},"weekday":"五"},"2026-12-26":{"coef":{"仁雄":3.05,"凱旋":2.8,"後昌":2.1,"陽明":1.95,"鼎山":2.4},"stores":{"仁雄":["蔡冠廷","黃傑稜","郭紳鴻"],"凱旋":["林瑞献","黃子珊","劉宗翰"],"後昌":["郭家維","黃閔聖"],"總部":[],"陽明":["林庭逸","劉芳廷"],"鼎山":["黃庭鈞","陳亭安"]},"weekday":"六"},"2026-12-27":{"coef":{"仁雄":3.05,"凱旋":3.95,"後昌":1.95,"陽明":1.95,"鼎山":1.95},"stores":{"仁雄":["蔡冠廷","黃傑稜","郭紳鴻"],"凱旋":["黃庭鈞","林瑞献","黃子珊","林文怡"],"後昌":["秦曼芯","黃閔聖"],"總部":[],"陽明":["林庭逸","邱雨蔚"],"鼎山":["凃彥州","陳亭安"]},"weekday":"日"},"2026-12-28":{"coef":{"仁雄":3.3,"凱旋":3.0,"後昌":3.15,"陽明":2.2,"鼎山":3.0},"stores":{"仁雄":["黃閔聖","黃傑稜","高琦茗"],"凱旋":["陳宛姍","林瑞献","劉宗翰"],"後昌":["黃庭鈞","郭家維","秦曼芯"],"總部":["廖宛如","曾芳新"],"陽明":["劉芳廷","邱雨蔚"],"鼎山":["劉家妘","凃彥州","蔡冠廷"]},"weekday":"一"},"2026-12-29":{"coef":{"仁雄":2.85,"凱旋":3.95,"後昌":1.85,"陽明":2.2,"鼎山":3.25},"stores":{"仁雄":["林庭逸","高琦茗","郭紳鴻"],"凱旋":["陳宛姍","黃子珊","劉宗翰","林文怡"],"後昌":["郭家維","秦曼芯"],"總部":["廖宛如","曾芳新"],"陽明":["劉芳廷","邱雨蔚"],"鼎山":["劉家妘","凃彥州","陳亭安"]},"weekday":"二"},"2026-12-30":{"coef":{"仁雄":3.2,"凱旋":3.95,"後昌":2.1,"陽明":1.95,"鼎山":3.25},"stores":{"仁雄":["黃傑稜","高琦茗","郭紳鴻"],"凱旋":["陳宛姍","黃子珊","劉宗翰","林文怡"],"後昌":["郭家維","黃閔聖"],"總部":["黃庭鈞","廖宛如","曾芳新"],"陽明":["林庭逸","劉芳廷"],"鼎山":["劉家妘","陳亭安","蔡冠廷"]},"weekday":"三"},"2026-12-31":{"coef":{"仁雄":3.05,"凱旋":3.95,"後昌":1.95,"陽明":2.15,"鼎山":3.25},"stores":{"仁雄":["凃彥州","黃傑稜","郭紳鴻"],"凱旋":["陳宛姍","林瑞献","黃子珊","林文怡"],"後昌":["秦曼芯","黃閔聖"],"總部":["廖宛如","曾芳新"],"陽明":["黃庭鈞","林庭逸"],"鼎山":["劉家妘","陳亭安","蔡冠廷"]},"weekday":"四"}};
+
+let scheduleData = DEFAULT_SCHEDULE;
+
+function pad2(n) { return String(n).padStart(2,"0"); }
+function isoOf(y,m,d) { return `${y}-${pad2(m)}-${pad2(d)}`; }
+
+function formatDateBanner(y, m, d) {
+  const dt = new Date(y, m - 1, d);
+  const wd = WEEKDAY_ZH[dt.getDay()];
+  return `${y}/${m}/${d} 星期${wd}`;
+}
+
+function getDayData(iso) {
+  const rec = scheduleData[iso];
+  if (!rec) return null;
+  return rec;
+}
+
+function renderDay() {
+  const picker = document.getElementById("datePicker");
+  const [y, m, d] = picker.value.split("-").map(Number);
+  document.getElementById("dateBanner").textContent = formatDateBanner(y, m, d);
+  document.getElementById("dateLabel").textContent = `${y}/${pad2(m)}/${pad2(d)}`;
+
+  const headerRow = document.getElementById("headerRow");
+  const tbody = document.getElementById("scheduleBody");
+  headerRow.innerHTML = "";
+  tbody.innerHTML = "";
+
+  const dayData = getDayData(isoOf(y, m, d));
+
+  if (!dayData) {
+    tbody.innerHTML = `<tr><td colspan="6" class="empty-day">尚無此日期資料</td></tr>`;
+    STORES.forEach(s => {
+      const th = document.createElement("th");
+      th.textContent = s;
+      headerRow.appendChild(th);
+    });
+    return;
+  }
+
+  const displayCols = STORES.filter(s =>
+    s !== "總部" || (dayData.stores["總部"] || []).length > 0);
+  displayCols.forEach(s => {
+    const th = document.createElement("th");
+    th.textContent = s;
+    headerRow.appendChild(th);
+  });
+
+  /* 依職級排序，同職級維持原本順序 */
+  const ordered = {};
+  displayCols.forEach(s => {
+    ordered[s] = (dayData.stores[s] || [])
+      .map((n, i) => ({ n, i, r: rankOf(n, s) }))
+      .sort((a, b) => a.r - b.r || a.i - b.i)
+      .map(x => x.n);
+  });
+
+  const maxLen = Math.max(...displayCols.map(s => ordered[s].length), 1);
+  for (let i = 0; i < maxLen; i++) {
+    const tr = document.createElement("tr");
+    displayCols.forEach(s => {
+      const td = document.createElement("td");
+      const names = ordered[s];
+      const name = names[i] || "";
+      td.textContent = name;
+      if (name && NAME_BG[name]) {
+        td.style.background = NAME_BG[name];
+      } else if (name && MANAGER_SET.has(name)) {
+        td.classList.add("mgr-cell");
+      }
+      tr.appendChild(td);
+    });
+    tbody.appendChild(tr);
+  }
+
+  const coefRow = document.createElement("tr");
+  coefRow.className = "coef-row";
+  displayCols.forEach(s => {
+    const td = document.createElement("td");
+    if (s === "總部") {
+      td.textContent = "";
+    } else {
+      const val = (dayData.coef && dayData.coef[s] !== undefined) ? dayData.coef[s] : 0;
+      td.textContent = val.toFixed(2);
+    }
+    coefRow.appendChild(td);
+  });
+  tbody.appendChild(coefRow);
+}
+
+document.getElementById("prevBtn").addEventListener("click", () => {
+  const picker = document.getElementById("datePicker");
+  const dt = new Date(picker.value);
+  dt.setDate(dt.getDate() - 1);
+  picker.value = dt.toISOString().slice(0,10);
+  renderDay();
+});
+document.getElementById("nextBtn").addEventListener("click", () => {
+  const picker = document.getElementById("datePicker");
+  const dt = new Date(picker.value);
+  dt.setDate(dt.getDate() + 1);
+  picker.value = dt.toISOString().slice(0,10);
+  renderDay();
+});
+document.getElementById("todayBtn").addEventListener("click", () => {
+  const today = new Date();
+  const iso = isoOf(today.getFullYear(), today.getMonth()+1, today.getDate());
+  const picker = document.getElementById("datePicker");
+  picker.value = scheduleData[iso] ? iso : Object.keys(scheduleData).sort().pop();
+  renderDay();
+});
+document.getElementById("datePicker").addEventListener("change", renderDay);
+
+/* 支援 showPicker 的瀏覽器（電腦版 Chrome/Edge 等）：點整個欄位就打開日曆。
+   不支援的舊版：透明的原生欄位仍可直接點，行為不變。 */
+(function bindPicker() {
+  const dp = document.getElementById("datePicker");
+  const field = document.getElementById("dateField");
+  /* 觸控裝置：讓透明的原生欄位自己接手，手指點下去就會叫出系統日曆。
+     滑鼠裝置：原生欄位不吃點擊，改由整個欄位觸發 showPicker。 */
+  const coarse = window.matchMedia && window.matchMedia("(pointer: coarse)").matches;
+  if (!coarse && typeof dp.showPicker === "function") {
+    dp.style.pointerEvents = "none";
+  }
+  field.addEventListener("click", (e) => {
+    if (e.target === dp) return;          /* 點在原生欄位上，交給系統處理 */
+    if (typeof dp.showPicker === "function") {
+      try { dp.showPicker(); return; } catch (err) {}
+    }
+    dp.focus();
+    dp.click();
+  });
+})();
+
+/* ── 今日小語：隨機出現，每 12 秒淡入淡出換一句。要增減直接改這個清單 ── */
+const QUOTES = [
+  ['🌿','今天也辛苦了，記得找時間喝口水'],
+  ['☀️','早安，希望今天的客人都很好說話'],
+  ['💪','撐過這一波，休假就在前面等你'],
+  ['🌸','忙歸忙，午餐還是要好好吃'],
+  ['✨','今天的每一單，都是明天的獎金'],
+  ['🫖','站了一整天，下班記得把腳抬高'],
+  ['🎯','目標不是一天衝完的，穩穩來就好'],
+  ['🤝','有事互相支援，這就是五間店的默契'],
+  ['🌤','有些日子就是比較難，明天會好一點'],
+  ['📣','有狀況早點講，大家一起想辦法'],
+  ['🧋','辛苦的時候，給自己訂一杯飲料不過分'],
+  ['🌟','你做的每件瑣事，都在撐著整間店'],
+  ['🍚','吃飽才有力氣，別又跳過一餐'],
+  ['🌻','笑容是最便宜也最有效的成交工具'],
+  ['🧭','不確定的時候，問一下比猜一天快'],
+  ['💐','謝謝每一位準時到班的人，真的不容易'],
+  /* ↓ 以下為喬安收藏的勵志小語 */
+  ['🌱','累了就停一停，但別放棄啊！你正在悄悄扎根呢'],
+  ['🔆','現在的你，已經比昨天多一點力量'],
+  ['🌈','每一天都是新的開始，願你找到屬於自己的力量'],
+  ['🧗','每一個困難都是一次成長的機會'],
+  ['🌊','人生本就是一邊接納，一邊前行；一邊釋懷，一邊成長'],
+  ['🫧','多和善良的人同行，讓自己的內心充滿陽光'],
+  ['🪴','沒有什麼事情是天生就會的，一次次的失敗就是成功的因'],
+  ['🛣','只要路是對的，就不怕路遠'],
+  ['⚾','人生不一定球球好球，但是有歷練的強打者，隨時都可以揮棒'],
+  ['📈','不要擔心別人會做得比你好，你只需要每天都做得比前一天好就可以了'],
+  ['⛰','逆境就是自己要超越、突破最好的時機'],
+  ['🧱','成功不是一蹴而就，而是點滴積累的'],
+  ['🔥','勇敢面對挑戰，成功來自於不斷的學習和努力'],
+  ['🔭','不要為小事遮住視線，我們還有更大的世界']
+];
+(function quoteRotator() {
+  const ico = document.getElementById("qIco"), line = document.getElementById("qLine");
+  let i = Math.floor(Math.random() * QUOTES.length);
+  const draw = () => { ico.textContent = QUOTES[i][0]; line.textContent = QUOTES[i][1]; };
+  draw();
+  setInterval(() => {
+    line.classList.add("fade");
+    setTimeout(() => {
+      i = (i + 1 + Math.floor(Math.random() * (QUOTES.length - 1))) % QUOTES.length;
+      draw();
+      line.classList.remove("fade");
+    }, 450);
+  }, 12000);
+})();
+
+/* ── 今日星座運勢 ──
+   純本機計算：用「日期＋星座」算出固定結果，同一天看到的都一樣，隔天自動換。
+   不連外部服務，所以不會因為對方收費或關站而壞掉。純屬趣味。 */
+const SIGNS = [
+  ["牡羊座","♈","#E8604C"],["金牛座","♉","#D79B2B"],["雙子座","♊","#5FA84E"],
+  ["巨蟹座","♋","#3E8FA8"],["獅子座","♌","#E07B28"],["處女座","♍","#2F8F63"],
+  ["天秤座","♎","#D4617F"],["天蠍座","♏","#7B5BC4"],["射手座","♐","#2E9E96"],
+  ["摩羯座","♑","#8A6A4A"],["水瓶座","♒","#4A78C4"],["雙魚座","♓","#C45FA8"]
+];
+const Z_TXT = [
+  ["別急著下決定","耐心會有收穫"],
+  ["理財運佳","適合規劃未來"],
+  ["好運在線","人際魅力提升"],
+  ["互動更順利","說出口就對了"],
+  ["表現亮眼","容易被看見"],
+  ["工作效率高","成果開始顯現"],
+  ["合作運旺","適合交流想法"],
+  ["直覺敏銳","適合做重要決定"],
+  ["財運穩定","努力有回報"],
+  ["目標推進順利","貴人運提升"],
+  ["創意很多","靈感源源不絕"],
+  ["人際互動加分","今天特別討喜"],
+  ["步調慢一點","反而走得更遠"],
+  ["有人默默挺你","別客氣開口"],
+  ["專注眼前這件事","其他的晚點再說"],
+  ["笑容會帶來好事","試試看"],
+  ["先收尾再開新的","心會輕鬆很多"],
+  ["小小的堅持","今天會有回音"],
+  ["多聽兩句","誤會就少一半"],
+  ["狀態回升","下午特別順"],
+  ["細節顧好","今天不容易出錯"],
+  ["主動一點","機會就在旁邊"],
+  ["情緒穩住","局面就穩住"],
+  ["適合整理","清掉舊的迎新的"],
+  ["有人需要你的意見","大方講"],
+  ["今天適合求助","不用自己扛"],
+  ["節奏偏快","記得喘口氣"],
+  ["好消息在路上","再撐一下"]
+];
+const Z_SUB = [
+  "保持開放的心，機會就會靠近你",
+  "今天也要好好照顧自己",
+  "穩穩地走，就會走到想去的地方",
+  "先把自己顧好，其他都好說",
+  "今天的努力，明天會回來找你",
+  "別急，該是你的跑不掉",
+  "笑著面對，事情就不難了",
+  "願今天的客人都很好說話"
+];
+const Z_COLOR = [
+  ["天空藍","#BFDCF5","#0C447C"], ["湖水綠","#BFE3DA","#15564C"], ["草綠","#C8E0A2","#2C5410"],
+  ["蜜橘","#FBD08D","#6B3C07"], ["奶油黃","#F7E6A8","#6E5610"], ["櫻花粉","#F7C9D8","#71243F"],
+  ["珊瑚橘","#FAC2AB","#7A3418"], ["薰衣紫","#D6CFF2","#3C3489"], ["莓果紅","#F2B6B6","#7E2525"],
+  ["焦糖棕","#DFC3A3","#5C3C1E"], ["薄荷綠","#C4EBD7","#1C5C3C"], ["霧霾藍","#C3CFE0","#2C4056"],
+  ["丁香紫","#E3C9EC","#5B2A6B"], ["杏桃色","#F8D7BC","#7A4620"], ["青瓷綠","#CFE4D4","#2E5540"],
+  ["藕粉色","#EBD2D2","#6E3D3D"], ["牛仔藍","#B8C8E3","#2B3F66"], ["鵝黃","#FAEFC2","#6B5A14"],
+  ["抹茶綠","#D3DFB4","#3F4F1E"], ["玫瑰金","#EFD2C4","#7A4436"]
+];
+const W_ZH = ["日","一","二","三","四","五","六"];
+
+function hseed(str){ let h=2166136261; for(let i=0;i<str.length;i++){ h^=str.charCodeAt(i); h=Math.imul(h,16777619);} return (h>>>0); }
+/* 以日期為種子洗牌，確保同一天 12 個星座拿到 12 句不同的話 */
+function dayTexts(iso){
+  const idx = Z_TXT.map((_, i) => i);
+  let r = hseed("txt|" + iso);
+  for (let i = idx.length - 1; i > 0; i--) {
+    r = (Math.imul(r, 1664525) + 1013904223) >>> 0;
+    const j = r % (i + 1);
+    [idx[i], idx[j]] = [idx[j], idx[i]];
+  }
+  return idx.slice(0, SIGNS.length).map(i => Z_TXT[i]);
+}
+function zOf(iso, sign){
+  const h = hseed(iso + "|" + sign);
+  return { h, star: 2 + (h % 4),
+    col: Z_COLOR[(h>>>9) % Z_COLOR.length],
+    num: 1 + ((h>>>17) % 9) };
+}
+function drawZodiac(){
+  /* 一律用「今天」，不跟著班表選的日期走，也看不到未來的運勢 */
+  const t = new Date();
+  const iso = t.getFullYear() + "-" + String(t.getMonth()+1).padStart(2,"0")
+            + "-" + String(t.getDate()).padStart(2,"0");
+  const [y,m,dd] = iso.split("-").map(Number);
+  const wd = W_ZH[new Date(y, m-1, dd).getDay()];
+  document.getElementById("zDate").textContent = m + "/" + dd + "　星期" + wd;
+  const hs = hseed(iso);
+  document.getElementById("zSub").textContent = Z_SUB[hs % Z_SUB.length];
+
+  const texts = dayTexts(iso);
+  const data = SIGNS.map((sg, i) => {
+    const r = zOf(iso, sg[0]);
+    r.txt = texts[i];
+    return { i, name: sg[0], sym: sg[1], c: sg[2], r, score: r.star * 1000 + (r.h % 1000) };
+  });
+  const order = data.slice().sort((a,b) => b.score - a.score).map(x => x.name);
+
+  document.getElementById("zGrid").innerHTML = data.map((x, idx) => {
+    const rank = order.indexOf(x.name);
+    const cls = rank < 3 ? " top" + (rank+1) : "";
+    return '<div class="z' + cls + '" style="animation-delay:' + (idx*0.03).toFixed(2) + 's">' +
+      '<div class="z-top">' +
+        '<span class="z-no">' + (idx+1) + '</span>' +
+        '<span class="z-sym" style="color:' + x.c + '">' + x.sym + '</span>' +
+        '<span class="z-nm">' + x.name + '</span>' +
+        '<span class="z-star">' + "★".repeat(x.r.star) +
+          '<span>' + "★".repeat(5 - x.r.star) + '</span></span>' +
+      '</div>' +
+      '<div class="z-txt">' + x.r.txt[0] + '，<br>' + x.r.txt[1] + '。</div>' +
+      '<div class="z-luck">' +
+        '<b style="background:' + x.r.col[1] + ';color:' + x.r.col[2] + '">' + x.r.col[0] + '</b>' +
+        '<b style="background:#F2EFE6;color:#6b5a3a">幸運 ' + x.r.num + '</b>' +
+      '</div></div>';
+  }).join('');
+}
+
+(function zToggle(){
+  const btn = document.getElementById("zBtn"), box = document.getElementById("horoBox");
+  let drawn = false;
+  btn.addEventListener("click", () => {
+    const open = box.classList.toggle("open");
+    btn.classList.toggle("open", open);
+    btn.setAttribute("aria-expanded", open ? "true" : "false");
+    if (open && !drawn) { drawZodiac(); drawn = true; }
+    if (open) setTimeout(() => box.scrollIntoView({behavior:"smooth", block:"nearest"}), 60);
+  });
+})();
+
+
+/* =========================================================
+   整月班表
+   ========================================================= */
+const STORE_ABBR = { "鼎山":"鼎", "陽明":"陽", "後昌":"後", "仁雄":"仁", "凱旋":"凱", "總部":"總" };
+const STORE_TINT = {
+  "鼎山": ["#B5D4F4","#0C447C"], "陽明": ["#C0DD97","#27500A"],
+  "後昌": ["#FAC775","#633806"], "仁雄": ["#CECBF6","#3C3489"],
+  "凱旋": ["#F4C0D1","#72243E"], "總部": ["#E3E0D6","#4A463C"]
+};
+
+/* 所有有資料的月份，例：["2026-08","2026-09",...] */
+function monthKeys() {
+  const set = new Set(Object.keys(scheduleData).map(d => d.slice(0,7)));
+  return [...set].sort();
+}
+
+/* 每個人在整份資料裡第一次／最後一次出現的日期（判斷到職前、離職後） */
+let PERSON_RANGE = null;
+function personRange() {
+  if (PERSON_RANGE) return PERSON_RANGE;
+  const r = {};
+  Object.keys(scheduleData).sort().forEach(iso => {
+    const st = scheduleData[iso].stores || {};
+    Object.keys(st).forEach(s => (st[s] || []).forEach(n => {
+      if (!r[n]) r[n] = { first: iso, last: iso };
+      else r[n].last = iso;
+    }));
+  });
+  PERSON_RANGE = r;
+  return r;
+}
+
+/* 整理某個月：每個人每天在哪一店，以及本店（該月出現最多次的店） */
+function monthModel(ym) {
+  const days = Object.keys(scheduleData).filter(d => d.startsWith(ym)).sort();
+  const at = {};            /* at[name][iso] = 店名 */
+  const tally = {};         /* tally[name][店名] = 天數 */
+  days.forEach(iso => {
+    const st = scheduleData[iso].stores || {};
+    Object.keys(st).forEach(s => (st[s] || []).forEach(n => {
+      (at[n] = at[n] || {})[iso] = s;
+      const t = tally[n] = tally[n] || {};
+      t[s] = (t[s] || 0) + 1;
+    }));
+  });
+  const home = {};
+  Object.keys(tally).forEach(n => {
+    if (n === SUPERVISOR) { home[n] = null; return; }   /* 督導不綁店 */
+    home[n] = Object.keys(tally[n]).sort((a,b) =>
+      tally[n][b] - tally[n][a] || STORES.indexOf(a) - STORES.indexOf(b))[0];
+  });
+  return { days, at, home };
+}
+
+const MKEY_FIRST = monthKeys()[0];
+const MKEY_LAST  = monthKeys()[monthKeys().length - 1];
+
+function renderMonth() {
+  const sel = document.getElementById("monthSel");
+  const ym  = sel.value;
+  const [yy, mm] = ym.split("-").map(Number);
+  document.getElementById("mBanner").textContent = `${yy}年 ${mm}月班表`;
+
+  const { days, at, home } = monthModel(ym);
+  const range = personRange();
+  const tbl = document.getElementById("mTable");
+  tbl.innerHTML = "";
+
+  /* ---- 表頭 ---- */
+  const thead = document.createElement("thead");
+  const hr = document.createElement("tr");
+  const th0 = document.createElement("th");
+  th0.className = "m-name";
+  th0.textContent = "姓名";
+  hr.appendChild(th0);
+  days.forEach(iso => {
+    const th = document.createElement("th");
+    const w = scheduleData[iso].weekday;
+    th.innerHTML = `${Number(iso.slice(8,10))}<span class="m-wk">${w}</span>`;
+    if (w === "六") th.classList.add("sat");
+    if (w === "日") th.classList.add("sun");
+    hr.appendChild(th);
+  });
+  const thT = document.createElement("th");
+  thT.className = "m-tot";
+  thT.textContent = "休假";
+  hr.appendChild(thT);
+  thead.appendChild(hr);
+  tbl.appendChild(thead);
+
+  /* ---- 分組：督導 → 五店 → 總部 ---- */
+  const groups = [];
+  if (at[SUPERVISOR]) groups.push({ label: "督導", store: null, people: [SUPERVISOR] });
+  STORES.forEach(s => {
+    const people = Object.keys(home)
+      .filter(n => home[n] === s)
+      .map((n, i) => ({ n, i, r: rankOf(n, s) }))
+      .sort((a, b) => a.r - b.r || a.n.localeCompare(b.n, "zh-Hant"))
+      .map(x => x.n);
+    if (people.length) groups.push({ label: s, store: s, people });
+  });
+
+  const tbody = document.createElement("tbody");
+  const colspan = days.length + 2;
+
+  groups.forEach(g => {
+    const gr = document.createElement("tr");
+    gr.className = "m-grp";
+    const gtd = document.createElement("td");
+    gtd.colSpan = colspan;
+    gtd.innerHTML = `<span>${g.label}</span>`;
+    if (g.store && STORE_TINT[g.store]) {
+      gtd.style.background = STORE_TINT[g.store][0];
+      gtd.style.color = STORE_TINT[g.store][1];
+    }
+    gr.appendChild(gtd);
+    tbody.appendChild(gr);
+
+    g.people.forEach(name => {
+      const tr = document.createElement("tr");
+      if (MANAGER_SET.has(name)) tr.classList.add("m-mgr");
+      const ntd = document.createElement("td");
+      ntd.className = "m-name";
+      ntd.textContent = name;
+      if (NAME_BG[name]) ntd.style.background = NAME_BG[name];
+      tr.appendChild(ntd);
+
+      let rest = 0;
+      days.forEach(iso => {
+        const td = document.createElement("td");
+        td.className = "m-day";
+        const w = scheduleData[iso].weekday;
+        if (w === "六" || w === "日") td.classList.add("wk");
+        const where = at[name] && at[name][iso];
+        const rg = range[name];
+        if (where) {
+          if (g.store && where === g.store) {
+            td.classList.add("onwork");          /* 本店上班：留白 */
+            td.title = `${name}　${iso}　${where}上班`;
+          } else {
+            td.textContent = STORE_ABBR[where] || where;
+            td.classList.add("m-sup");
+            const t = STORE_TINT[where];
+            if (t) { td.style.background = t[0]; td.style.color = t[1]; }
+            td.title = `${name}　${iso}　支援${where}`;
+          }
+        } else if (rg && ((rg.first.slice(0,7) > MKEY_FIRST && iso < rg.first) ||
+                          (rg.last.slice(0,7)  < MKEY_LAST  && iso > rg.last))) {
+          td.classList.add("na");       /* 到職前／離職後 */
+          td.textContent = "–";
+        } else {
+          rest++;
+          td.classList.add("off");
+          td.innerHTML = '<span class="off-dot">●</span>';
+          td.title = `${name}　${iso}　休假`;
+        }
+        tr.appendChild(td);
+      });
+
+      const ttd = document.createElement("td");
+      ttd.className = "m-tot";
+      ttd.textContent = rest;
+      tr.appendChild(ttd);
+      tbody.appendChild(tr);
+    });
+  });
+
+  tbl.appendChild(tbody);
+}
+
+/* ---- 月份選單與切換 ---- */
+(function buildMonthUI() {
+  const sel = document.getElementById("monthSel");
+  monthKeys().forEach(ym => {
+    const o = document.createElement("option");
+    o.value = ym;
+    o.textContent = `${Number(ym.slice(5,7))} 月（${ym.slice(0,4)}）`;
+    sel.appendChild(o);
+  });
+  sel.addEventListener("change", renderMonth);
+  const step = d => {
+    const ks = monthKeys(), i = ks.indexOf(sel.value) + d;
+    if (i >= 0 && i < ks.length) { sel.value = ks[i]; renderMonth(); }
+  };
+  document.getElementById("mPrev").addEventListener("click", () => step(-1));
+  document.getElementById("mNext").addEventListener("click", () => step(1));
+})();
+
+(function viewTabs() {
+  const tabD = document.getElementById("tabDay"), tabM = document.getElementById("tabMonth");
+  const vD = document.getElementById("dayView"), vM = document.getElementById("monthView");
+  let monthDrawn = false;
+  function show(which) {
+    const month = which === "m";
+    vD.hidden = month; vM.hidden = !month;
+    document.getElementById("dayCtl").hidden = month;
+    document.getElementById("monthCtl").hidden = !month;
+    document.getElementById("dayHint").hidden = month;
+    document.body.classList.toggle("month-mode", month);
+    tabD.classList.toggle("on", !month);
+    tabM.classList.toggle("on", month);
+    if (month && !monthDrawn) { renderMonth(); monthDrawn = true; }
+  }
+  tabD.addEventListener("click", () => show("d"));
+  tabM.addEventListener("click", () => show("m"));
+})();
+
+(function init() {
+  const today = new Date();
+  const iso = isoOf(today.getFullYear(), today.getMonth()+1, today.getDate());
+  document.getElementById("datePicker").value = scheduleData[iso] ? iso : Object.keys(scheduleData).sort().pop();
+  renderDay();
+  const ks = monthKeys(), ym = iso.slice(0,7);
+  document.getElementById("monthSel").value = ks.indexOf(ym) >= 0 ? ym : ks[ks.length-1];
+})();
+</script>
+</body>
+</html>
