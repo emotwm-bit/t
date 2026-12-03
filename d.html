@@ -382,6 +382,26 @@ a.btnlink{display:inline-flex;align-items:center;min-height:48px;padding:8px 18p
 .admh{font-weight:900;margin-top:8px}
 @media (max-width:520px){.topbtn{gap:6px}#acct .o,#orange .o{width:46px;height:46px;font-size:26px;box-shadow:0 3px 0 var(--fg)}#acct,#orange{font-size:12px}.top>div:first-child{min-width:0}.top .buds .bud{width:38px;height:38px;margin-right:-6px}.top h1{font-size:22px}}
 @media print{#acct-dlg,.badge{display:none!important}}
+
+/* v13（2026/12/03 晚上）：入口選單、查詢日結單、單據拍照 */
+.menu{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}
+.mcard{display:flex;flex-direction:column;align-items:flex-start;gap:2px;text-align:left;padding:14px 16px;border-radius:20px;border:2.5px solid var(--line);background:var(--surface);min-height:0;height:auto;box-shadow:0 4px 0 var(--line);white-space:normal}
+.mcard b{font-size:19px;font-weight:900;color:var(--fg)}
+.mcard span{font-size:14px;font-weight:500;color:var(--muted);line-height:1.4}
+.mcard.on{border-color:var(--accent);box-shadow:0 4px 0 var(--accent);background:var(--warn-bg)}
+.qt{width:100%;border-collapse:collapse;font-size:15px}
+.qt th,.qt td{border-bottom:1px solid var(--line);padding:8px 6px;text-align:left;vertical-align:top}
+.qt td.r{text-align:right;font-family:var(--mono);white-space:nowrap}
+.qt tr.sum th,.qt tr.sum td{font-weight:900}
+.qpill{display:inline-block;padding:2px 10px;border-radius:999px;font-size:13px;font-weight:900;white-space:nowrap}
+.qpill.g{background:var(--ok-bg);color:var(--ok)}.qpill.y{background:var(--warn-bg);color:var(--warn)}.qpill.r{background:var(--bad-bg);color:var(--bad)}.qpill.n{background:#eee;color:#555}
+.qgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px}
+.qexp{border:2px solid var(--line);border-radius:14px;padding:10px 12px;display:flex;flex-direction:column;gap:4px}
+.qexp img{height:44px;background:#fff;border:1px solid var(--line);border-radius:8px}
+.qphoto{max-width:100%;border-radius:12px;border:2px solid var(--line)}
+label.btnlike{display:inline-flex;align-items:center;min-height:48px;padding:8px 18px;border-radius:999px;border:2.5px solid var(--line);background:var(--surface);font-weight:900;cursor:pointer}
+#view-fill.finding > :not(#fm):not(#fm-find){display:none!important}
+@media print{.menu{display:none!important}}
 </style>
 </head>
 <body>
@@ -398,7 +418,27 @@ a.btnlink{display:inline-flex;align-items:center;min-height:48px;padding:8px 18p
   <nav class="tabs" aria-label="檢視"><a href="#fill" id="tab-fill">門市營運日報表</a><a href="#exp" id="tab-exp">🧾 開立支出單</a><a href="#rv" id="tab-rv">🔑 主管放行<b class="badge" id="rv-badge" hidden></b></a><a href="#hq" id="tab-hq">🏢 總管理部</a></nav>
 
   <section id="view-fill" class="stack">
-  <p class="note"><span class="keytag">🔑 主管</span>　要放行支出單、覆核日報表，請到上面的「<a href="#rv">🔑 主管放行</a>」分頁。</p>
+    <div class="menu" id="fm">
+      <button type="button" class="mcard on" data-fm="new"><b>✏️ 填今天的日報表</b><span>收班用，照 1 到 8 填</span></button>
+      <button type="button" class="mcard" data-fm="find"><b>🔍 查詢日結單</b><span>看今天或其他天已經送出的，可以重印</span></button>
+    </div>
+    <div id="fm-find" class="stack" hidden>
+      <div class="panel pc4" id="q-box"><header>🔍 查詢日結單</header><div class="body">
+        <p class="sub">已經送出的日結單，連同當天的支出單，都可以回來看、重印。只能看，不能改。主管和管理部可以查五家店；同仁可以查最近 7 天自己填的、或自己當天有上班的。</p>
+        <div class="two">
+          <label class="field"><span>您的大禾登入代碼</span><input type="text" id="q-id" inputmode="numeric" autocomplete="off"></label>
+          <label class="field"><span>您的密碼</span><input type="password" id="q-code" autocomplete="one-time-code"></label>
+        </div>
+        <div class="two">
+          <label class="field"><span>哪一天</span><input type="date" id="q-date"></label>
+          <label class="field"><span>哪一家店</span><select id="q-store"></select></label>
+        </div>
+        <div class="actions"><button type="button" class="primary" id="q-one">查這家店這一天</button><button type="button" id="q-day">看這一天五家店交了沒</button><button type="button" id="q-month">下載這個月明細檔</button></div>
+        <div id="q-day-out"></div>
+      </div></div>
+      <div id="q-out" class="stack"></div>
+    </div>
+  <p class="note"><span class="keytag">🔑 主管</span>　要放行支出單、覆核日報表，請到上面的「<a href="#rv">🔑 主管放行</a>」分頁；要回頭看已經送出的，按下面的「🔍 查詢日結單」。</p>
   <form id="form" style="display:flex;flex-direction:column;gap:14px" novalidate>
     <div class="panel pc1"><header>開　頭</header><div class="body">
     <div class="two">
@@ -588,6 +628,13 @@ a.btnlink{display:inline-flex;align-items:center;min-height:48px;padding:8px 18p
         <label class="field"><span>密碼</span><input type="password" id="h-code" autocomplete="one-time-code"></label>
       </div>
     </div></div>
+    <div class="menu" id="hm">
+      <button type="button" class="mcard on" data-hm="enter"><b>⌨️ 我要登打</b><span>收到帳單，登打各店或管理部的費用</span></button>
+      <button type="button" class="mcard" data-hm="find"><b>🔍 我要查詢日結單</b><span>某一天五家店交了沒、每一張長什麼樣</span></button>
+      <button type="button" class="mcard" data-hm="report"><b>📊 我要看報表</b><span>每月支出總表、現金沒開發票的金額</span></button>
+      <button type="button" class="mcard" data-hm="staff"><b>👥 人員與權限</b><span>新增人員、重設密碼、設定職務</span></button>
+    </div>
+    <div id="hm-find" class="stack" hidden></div>
     <div class="panel pc5"><header>登打費用（水電、電話費、帳單…）</header><div class="body">
       <div class="two">
         <label class="field"><span>所屬單位（這筆是哪一家店的）</span><select id="h-unit"></select></label>
@@ -601,6 +648,10 @@ a.btnlink{display:inline-flex;align-items:center;min-height:48px;padding:8px 18p
       <label class="field"><span>事由（例：11 月電費、公務機電話費 4 支）</span><input type="text" id="h-why" maxlength="200" autocomplete="off"></label>
       <label class="field"><span>廠商／收款單位（有就填）</span><input type="text" id="h-vendor" maxlength="60" autocomplete="off"></label>
       <div class="field"><span>單據</span><div class="chips" id="h-doc" role="group" aria-label="單據"></div></div>
+      <div class="field"><span>單據拍照存檔（有單據就拍一張；只是留底，系統不會讀上面的數字）</span>
+        <div class="actions"><label class="btnlike"><input type="file" id="h-photo" accept="image/*" capture="environment" hidden>📷 拍照／選照片</label><button type="button" id="h-photo-x" hidden>拿掉照片</button></div>
+        <img id="h-photo-img" class="qphoto" alt="單據照片預覽" hidden style="max-width:240px">
+      </div>
       <div class="actions"><button type="button" class="primary" id="h-save">存檔入帳</button></div>
       <p class="note ok" id="h-ok" hidden></p>
     </div></div>
@@ -1175,13 +1226,13 @@ function hqUi(){
 $('h-cats').addEventListener('click',e=>{const c=e.target.dataset.hcat;if(!c)return;H.cat=c;hqUi();});
 $('h-doc').addEventListener('click',e=>{const c=e.target.dataset.hdoc;if(!c)return;H.doc=c;hqUi();});
 $('h-save').addEventListener('click',async()=>{
-  const b={action:'hqNew',...hid(),unit:$('h-unit').value,date:$('h-date').value,cat:H.cat,amt:n($('h-amt').value),amt2:n($('h-amt2').value),why:val('h-why'),vendor:val('h-vendor'),doc:H.doc};
+  const b={action:'hqNew',...hid(),unit:$('h-unit').value,date:$('h-date').value,cat:H.cat,amt:n($('h-amt').value),amt2:n($('h-amt2').value),why:val('h-why'),vendor:val('h-vendor'),doc:H.doc,photo:HPHOTO};
   const bad=!b.id?'請填大禾登入代碼':API_URL&&!b.code?'請填密碼':!b.date||b.date>ymd(new Date())?'日期不正確（不能是未來）':!b.cat?'請點支出分類':b.amt<=0?'請填金額':b.amt!==b.amt2?'兩次填的金額不一樣':!b.why?'請寫事由':!b.doc?'請點有沒有單據':'';
   if(bad){toast(bad);return;}
   const btn=$('h-save'); btn.disabled=true;
   try{
     const j=await expApi(b);
-    $('h-ok').hidden=false; $('h-ok').textContent='✓ 已入帳，單號 '+j.no+'（'+b.unit+'　'+b.cat+'　'+fmt(b.amt)+' 元）';
+    $('h-ok').hidden=false; $('h-ok').textContent='✓ 已入帳，單號 '+j.no+'（'+b.unit+'　'+b.cat+'　'+fmt(b.amt)+' 元）'+(j.photo?'，單據照片已存檔':'')+'。要回頭看：按上面「我要查詢日結單」，選這家店和這一天。'; hPhoto('');
     toast('已入帳 '+j.no+(API_URL?'':'（示範模式）'));
     for(const k of ['h-amt','h-amt2','h-why','h-vendor']) $(k).value=''; H={cat:'',doc:''}; hqUi();
     if(HSUM&&HSUM.month===b.date.slice(0,7)) loadSum(true);
@@ -1193,6 +1244,142 @@ async function loadSum(quiet){
   if(!a.id||(API_URL&&!a.code)){toast('請先填最上面的登入代碼和密碼');return;}
   try{HSUM=await expApi({action:'hqSum',...a,month});sumRender();}catch(err){if(!quiet)toast(err.message);}
 }
+
+/* ---------- v13：入口選單、查詢日結單、單據拍照 ---------- */
+let HPHOTO='';
+function hPhoto(d){HPHOTO=d||'';$('h-photo-img').hidden=!HPHOTO;$('h-photo-x').hidden=!HPHOTO;if(HPHOTO)$('h-photo-img').src=HPHOTO;else{$('h-photo-img').removeAttribute('src');$('h-photo').value='';}}
+/* 照片縮小成一張小的 JPEG 再上傳（長邊最多 1100，不夠小就再降畫質） */
+function shrink(file){
+  return new Promise((ok,no)=>{
+    const img=new Image(), url=URL.createObjectURL(file);
+    img.onload=()=>{
+      URL.revokeObjectURL(url);
+      let side=1100, q=.62, out='';
+      for(let i=0;i<8;i++){
+        const k=Math.min(1,side/Math.max(img.width,img.height)), c=document.createElement('canvas');
+        c.width=Math.max(1,Math.round(img.width*k)); c.height=Math.max(1,Math.round(img.height*k));
+        const g=c.getContext('2d'); g.fillStyle='#fff'; g.fillRect(0,0,c.width,c.height); g.drawImage(img,0,0,c.width,c.height);
+        out=c.toDataURL('image/jpeg',q);
+        if(out.length<=200000) return ok(out);
+        if(q>.4) q-=.1; else side=Math.round(side*.8);
+      }
+      no(new Error('這張照片縮不下來，請離遠一點再拍一次'));
+    };
+    img.onerror=()=>{URL.revokeObjectURL(url);no(new Error('這個檔案不是照片，請重新拍一次'));};
+    img.src=url;
+  });
+}
+$('h-photo').addEventListener('change',async e=>{const f=e.target.files&&e.target.files[0]; if(!f) return; try{hPhoto(await shrink(f));}catch(err){hPhoto('');toast(err.message);}});
+$('h-photo-x').addEventListener('click',()=>hPhoto(''));
+
+const qNum=v=>Number(String(v==null?'':v).replace(/,/g,''))||0, qF=v=>qNum(v).toLocaleString('en-US');
+const qa=()=>({id:val('q-id'),code:$('q-code').value});
+function qNeed(){const a=qa(); if(!API_URL){toast('示範模式沒有已送出的資料可以查');return null;} if(!a.id||!a.code){toast('請填您的登入代碼和密碼');return null;} return a;}
+const qPill=t=>{const c=/已正式送出|已覆核|相符|已放行|已入帳/.test(t)?'g':/待覆核|待確認|待放行|填寫中/.test(t)?'y':/不符|已退回/.test(t)?'r':'n';return '<span class="qpill '+c+'">'+esc(t)+'</span>';};
+let QLAST=null;
+function repHtml(j){
+  const o=j.report, T=(cap,rows)=>'<div class="blk"><div class="h">'+cap+'</div><table class="qt">'+rows.join('')+'</table></div>', R=(a,b,sum)=>'<tr'+(sum?' class="sum"':'')+'><th>'+a+'</th><td class="r">'+b+'</td></tr>';
+  let h='<div class="panel pc1"><header>'+esc(j.store)+'店　'+esc(j.date.replace(/-/g,'/'))+'（'+esc(j.dow)+'）</header><div class="body">';
+  if(!o) h+='<p class="note">這家店這一天還沒有送出的日結單。</p>';
+  else{
+    const isNew=o['營業發票']!=='';
+    h+='<p>'+qPill(o.status)+' '+qPill(o['燈號'])+'　報表編號 '+esc(o['報表編號'])+'</p>'
+      +'<p class="sub">填寫人 '+esc(o['填寫人'])+'（'+esc(o['送出時間'])+' 送出）'+(o['覆核人']?'　覆核 '+esc(o['覆核人'])+'（'+esc(o['覆核身分'])+'，'+esc(o['覆核時間'])+'）':'')+(o['正式送出時間']?'　正式送出 '+esc(o['正式送出時間']):'')+'</p>'
+      +'<p class="sub">天氣 '+esc(o['天氣'])+'　上班人員：'+(o.turns.length?o.turns.map(x=>esc(x.name)+'（接洽未成交 '+esc(x.turns)+'）').join('、'):esc(o['上班人員']))+'</p>'
+      +'<div class="qgrid">'
+      +T('收銀',[R('營業（現金）',qF(o['營業現金'])),R('營業（刷卡）',qF(o['營業刷卡'])),isNew?R('　└ 營業發票（'+esc(o['營業發票張數'])+' 張）',qF(o['營業發票'])):'',R('預繳（現金）',qF(o['預繳現金'])),R('預繳（刷卡）',qF(o['預繳刷卡'])),isNew?R('　└ 預繳發票（'+esc(o['預繳發票張數'])+' 張）',qF(o['預繳發票'])):'',R('儲值',qF(o['儲值'])),isNew?R('　└ 儲值發票（'+esc(o['儲值發票張數'])+' 張）',qF(o['儲值發票'])):'',R('訂金（現金）',qF(o['訂金現金'])),R('訂金（刷卡）',qF(o['訂金刷卡'])),R('拆挽',qF(o['拆挽'])),R('應回現金',qF(o['收銀應回']),1),R('實回現金',qF(o['收銀實回']),1),R('誤差'+(o['收銀誤差同意']?'（已同意）':''),esc(o['收銀誤差']),1)])
+      +T('電資',[R('當日總筆數',qF(o['電資筆數'])),R('刷卡金額',qF(o['電資刷卡'])),R('現金',qF(o['電資現金'])),R('支出',qF(o['電資支出'])),R('應回現金',qF(o['電資應回']),1),R('實回現金',qF(o['電資實回']),1),R('誤差'+(o['電資誤差同意']?'（已同意）':''),esc(o['電資誤差']),1)])
+      +T('憑證與存款',[R('信用卡結帳單（'+esc(o['刷卡筆數'])+' 筆）',qF(o['信用卡結帳單'])),R('發票副聯合計（'+esc(o['發票張數'])+' 張）'+(isNew?'':'　舊格式'),qF(o['發票副聯合計'])),R('今日總現金',qF(o['今日總現金']),1),R('留店現金',qF(o['留店現金'])),R('匯款（'+esc(o['存款方式'])+'）',qF(o['匯款']),1)].concat(o.slips.map(x=>R('　存款單 '+esc(String(x.at).slice(5).replace('-','/')),qF(x.amt)))).concat([R('已存入',esc(o['已存入']))]))
+      +'</div>'
+      +'<div class="blk"><div class="h">自動檢核</div>'+o.checks.map(c=>'<div class="sub">'+qPill(c.r)+' '+esc(c.t)+'：'+esc(c.d)+'</div>').join('')+'</div>'
+      +(o['門市備註']?'<p class="note">門市備註：'+esc(o['門市備註'])+'</p>':'')+(o['覆核說明']?'<p class="note">覆核說明：'+esc(o['覆核說明'])+'</p>':'');
+  }
+  const ex=j.exps||[];
+  if(ex.length){
+    const live=ex.filter(x=>x.status==='已放行'||x.status==='已入帳');
+    h+='<div class="blk"><div class="h">當天的支出單（'+ex.length+' 張，有效 '+live.length+' 張合計 '+qF(live.reduce((t,x)=>t+x.amt,0))+' 元）</div><div class="qgrid">'
+      +ex.map(x=>'<div class="qexp"><div><b>'+esc(x.no)+'</b> '+qPill(x.status)+(x.src==='管理部'?' <span class="qpill n">管理部登打</span>':'')+'</div><div><b>'+esc(x.cat)+'　'+qF(x.amt)+' 元</b></div><div class="sub">'+esc(x.why)+(x.vendor?'　廠商 '+esc(x.vendor):'')+(x.custName?'　客戶 '+esc(x.custName)+' '+esc(x.phone):'')+(x.split?'　分攤：'+esc(x.split):'')+'</div><div class="sub">開單 '+esc(x.by)+'（'+esc(x.at)+'）'+(x.reviewer?'　放行 '+esc(x.reviewer):'')+'　單據：'+esc(x.doc)+'</div>'
+        +'<div>'+[['開單',x.sigBy],['客戶',x.sigCust],['放行',x.sigRv]].filter(a=>a[1]).map(a=>'<img src="'+esc(a[1])+'" alt="'+a[0]+'簽名" title="'+a[0]+'簽名">').join(' ')+'</div>'
+        +(x.photo?'<div class="actions"><button type="button" data-ph="'+esc(x.no)+'">📷 看單據照片</button></div><div data-phbox="'+esc(x.no)+'"></div>':'')+'</div>').join('')+'</div></div>';
+  }else if(j.all) h+='<p class="sub">這一天沒有支出單。</p>';
+  if(o) h+='<div class="actions"><button type="button" class="primary" id="q-print">🖨 重印這一張</button></div>';
+  return h+'</div></div>';
+}
+async function qOne(store,date){
+  const a=qNeed(); if(!a) return;
+  if(!date){toast('請選日期');return;}
+  $('q-out').innerHTML='<p class="sub">查詢中…</p>';
+  try{const j=await api({action:'repGet',...a,store,date}); QLAST=j; $('q-out').innerHTML=repHtml(j); $('q-out').scrollIntoView({behavior:'smooth',block:'start'});}
+  catch(err){$('q-out').innerHTML='';toast(err.message);}
+}
+$('q-one').addEventListener('click',()=>qOne($('q-store').value,$('q-date').value));
+$('q-day').addEventListener('click',async()=>{
+  const a=qNeed(); if(!a) return; const date=$('q-date').value; if(!date){toast('請選日期');return;}
+  try{
+    const j=await api({action:'repDay',...a,date});
+    $('q-day-out').innerHTML='<div class="blk"><div class="h">'+esc(date.replace(/-/g,'/'))+'（'+esc(j.dow)+'）五家店</div><table class="qt"><tr><th>門市</th><th>狀態</th><th>燈號</th><th>填寫人</th><th>匯款</th><th>支出單</th><th></th></tr>'
+      +j.list.map(x=>'<tr><th>'+esc(x.store)+'</th><td>'+qPill(x.draft?'填寫中':x.status)+(x.draft?'<div class="sub">'+esc(x.draft)+' 暫存</div>':'')+'</td><td>'+(x.level?qPill(x.level):'')+'</td><td>'+esc(x.by)+'</td><td class="r">'+(x.id?qF(x.remit):'')+'</td><td class="r">'+x.exps+' 張 '+qF(x.expSum)+(x.wait?'<div class="sub">'+x.wait+' 張待放行</div>':'')+'</td><td><button type="button" data-qs="'+esc(x.store)+'">看</button></td></tr>').join('')
+      +'</table><p class="sub">管理部當天登打：'+j.hq.exps+' 筆，'+qF(j.hq.expSum)+' 元。</p></div>';
+  }catch(err){toast(err.message);}
+});
+$('q-month').addEventListener('click',async()=>{
+  const a=qNeed(); if(!a) return; const m=($('q-date').value||ymd(new Date())).slice(0,7);
+  try{
+    const j=await api({action:'repMonth',...a,month:m}), q=v=>'"'+String(v==null?'':v).replace(/"/g,'""')+'"';
+    const csv='﻿'+[j.head].concat(j.rows).map(r=>r.map(q).join(',')).join('\r\n');
+    const u=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'})), l=document.createElement('a');
+    l.href=u; l.download='日結單明細-'+m+'.csv'; document.body.appendChild(l); l.click(); l.remove(); setTimeout(()=>URL.revokeObjectURL(u),5000);
+    toast('已下載 '+m+' 的明細，共 '+j.rows.length+' 張');
+  }catch(err){toast(err.message);}
+});
+$('q-day-out').addEventListener('click',e=>{const s=e.target.dataset.qs; if(!s) return; $('q-store').value=s; qOne(s,$('q-date').value);});
+$('q-out').addEventListener('click',async e=>{
+  const t=e.target, no=t.dataset.ph;
+  if(no){
+    const a=qNeed(); if(!a) return; t.disabled=true;
+    try{const j=await api({action:'photoGet',...a,no}); const box=$('q-out').querySelector('[data-phbox="'+CSS.escape(no)+'"]'); box.innerHTML='<img class="qphoto" style="height:auto" src="'+esc(j.data)+'" alt="單據照片"><div class="sub">'+esc(j.by)+' 在 '+esc(j.at)+' 上傳</div>'; t.hidden=true;}
+    catch(err){toast(err.message);t.disabled=false;}
+  }
+  if(t.id==='q-print'&&QLAST&&QLAST.report) printRep(QLAST);
+});
+/* 重印：照送出的紀錄印，跟門市當時印的是同一種版面 */
+function printRep(j){
+  const o=j.report, isNew=o['營業發票']!=='', tr=(a,b,c)=>'<tr'+(c?' class="sum"':'')+'><th>'+a+'</th><td>'+b+'</td></tr>', ex=(j.exps||[]).filter(x=>x.status==='已放行'&&x.src!=='管理部');
+  $('print').innerHTML='<h1>銷貨分類表（查詢重印）</h1><div class="meta"><span>門市：<b>'+esc(j.store)+'店</b></span><span>營業日：<b>'+esc(j.date.replace(/-/g,'/'))+' 星期'+esc(j.dow)+'</b></span><span>天氣：'+esc(o['天氣'])+'</span><span>填寫人：'+esc(o['填寫人'])+'</span><span>上班人員：'+esc(o['上班人員'])+'</span><span>報表編號：'+esc(o['報表編號'])+'（'+esc(o.status)+'）</span></div>'
+   +'<div class="cols"><table><caption>收銀</caption>'+tr('營業（現金）',qF(o['營業現金']))+tr('營業（刷卡）',qF(o['營業刷卡']))+(isNew?tr('　└ 營業發票（'+esc(o['營業發票張數'])+' 張）',qF(o['營業發票'])):'')+tr('預繳（現金）',qF(o['預繳現金']))+tr('預繳（刷卡）',qF(o['預繳刷卡']))+(isNew?tr('　└ 預繳發票（'+esc(o['預繳發票張數'])+' 張）',qF(o['預繳發票'])):'')+tr('儲值',qF(o['儲值']))+(isNew?tr('　└ 儲值發票（'+esc(o['儲值發票張數'])+' 張）',qF(o['儲值發票'])):'')+tr('訂金（現金）',qF(o['訂金現金']))+tr('訂金（刷卡）',qF(o['訂金刷卡']))+tr('拆挽（違約金，現金）',qF(o['拆挽']))+tr('應回現金',qF(o['收銀應回']),1)+tr('實回現金',qF(o['收銀實回']),1)+tr('誤差金額',esc(o['收銀誤差']),1)+'</table>'
+   +'<div><table><caption>電資</caption>'+tr('當日總筆數',qF(o['電資筆數']))+tr('刷卡金額',qF(o['電資刷卡']))+tr('現金',qF(o['電資現金']))+tr('支出（'+ex.length+' 張支出單）',qF(o['電資支出']))+tr('應回現金',qF(o['電資應回']),1)+tr('實回現金',qF(o['電資實回']),1)+tr('誤差金額',esc(o['電資誤差']),1)+'</table><table style="margin-top:3mm"><caption>憑證</caption>'+tr('信用卡結帳單總額',qF(o['信用卡結帳單']))+tr('刷卡筆數',qF(o['刷卡筆數']))+tr('發票副聯合計（'+esc(o['發票張數'])+' 張）',qF(o['發票副聯合計']))+'</table></div>'
+   +'<table><caption>現金結算明細</caption>'+tr('今日總現金',qF(o['今日總現金']),1)+tr('留店現金',qF(o['留店現金']))+tr('匯款（'+esc(o['存款方式'])+'）',qF(o['匯款']),1)+o.slips.map(x=>tr('存款單 '+esc(String(x.at).slice(5).replace('-','/')),qF(x.amt))).join('')+tr('已存入',esc(o['已存入']))+'</table></div>'
+   +'<ul class="chk-list">'+o.checks.map(c=>'<li>'+(c.r==='相符'?'✓':c.r==='不符'?'✕':'!')+' '+esc(c.t)+'（'+esc(c.r)+'）：'+esc(c.d)+'</li>').join('')+'</ul>'
+   +(ex.length?'<table class="vouch"><caption>當天已放行的支出單</caption>'+ex.map(x=>'<tr><td>'+esc(x.no)+'</td><td>'+esc(x.cat)+'</td><td>'+esc(x.why)+'</td><td>開單 '+esc(x.by)+'／放行 '+esc(x.reviewer)+'</td><td class="r">'+qF(x.amt)+'</td></tr>').join('')+'</table>':'')
+   +'<div class="memo">備註說明：'+esc(o['門市備註'])+'</div><div class="sign"><div>填寫人：'+esc(o['填寫人'])+'</div><div>當天主管（覆核）：'+esc(o['覆核人'])+' '+esc(o['覆核時間'])+'</div><div>總部覆核簽名</div></div><div class="foot">這一張是 '+esc(ymd(new Date()).replace(/-/g,'/'))+' 由 '+esc(j.me)+' 從系統查詢重印的。</div>';
+  window.print();
+}
+/* 入口選單 */
+function fmShow(k){
+  for(const b of $('fm').children) b.classList.toggle('on',b.dataset.fm===k);
+  $('view-fill').classList.toggle('finding',k==='find'); $('fm-find').hidden=k!=='find'; /* 用 class 蓋住其他區塊，不去動它們原本的顯示狀態 */
+  if(k==='find'){
+    $('fm-find').prepend($('q-box')); $('fm-find').append($('q-out'));
+    if(!$('q-id').value) $('q-id').value=$('f-byId').value.trim();
+    if(!$('q-date').value) $('q-date').value=$('f-date').value||ymd(new Date());
+    $('q-store').value=$('f-store').value;
+  }else live();
+}
+$('fm').addEventListener('click',e=>{const b=e.target.closest('[data-fm]'); if(b) fmShow(b.dataset.fm);});
+function hmShow(k){
+  for(const b of $('hm').children) b.classList.toggle('on',b.dataset.hm===k);
+  const map={'登打費用':'enter','全公司支出總表':'report','現金沒開發票的金額':'report','人員與權限':'staff'};
+  for(const pn of document.querySelectorAll('#view-hq > .panel')){const t=pn.querySelector('header').textContent, key=Object.keys(map).find(x=>t.indexOf(x)===0); if(key) pn.hidden=map[key]!==k;}
+  $('hm-find').hidden=k!=='find';
+  if(k==='find'){
+    $('hm-find').append($('q-box'),$('q-out'));
+    $('q-id').value=val('h-id')||$('q-id').value; if($('h-code').value) $('q-code').value=$('h-code').value;
+    if(!$('q-date').value) $('q-date').value=ymd(new Date());
+  }
+}
+$('hm').addEventListener('click',e=>{const b=e.target.closest('[data-hm]'); if(b) hmShow(b.dataset.hm);});
+$('q-store').innerHTML=STORES.map(x=>'<option>'+x+'</option>').join('');
+hmShow('enter');
 /* ---------- 現金沒開發票的金額：各門市、各填寫人，可以看單月或整年累計 ---------- */
 async function loadInv(period){
   const a=hid(); if(!a.id||(API_URL&&!a.code)){toast('請先填最上面的登入代碼和密碼');return;}
