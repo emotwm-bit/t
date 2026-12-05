@@ -645,8 +645,8 @@ label.btnlike{display:inline-flex;align-items:center;min-height:48px;padding:8px
         <div class="sumline"><span>本人已收到現金</span><span class="v" id="e-crecv">0 元</span></div>
         <div class="sigbox"><canvas class="sig" id="e-csig" aria-label="客人簽名"></canvas><button type="button" class="sig-clear">重簽</button></div>
       </div>
-      <div class="field stp"><span>單據拍照（有發票、收據就拍一張，主管放行時看得到）</span>
-        <div class="actions"><label class="btnlike"><input type="file" id="e-photo" accept="image/*" capture="environment" hidden>📷 拍單據</label><button type="button" id="e-photo-x" hidden>拿掉照片</button></div>
+      <div class="field stp"><span>單據照片（有發票、收據或紙本支出單，直接拍或上傳一張，主管放行時看得到）</span>
+        <div class="actions"><label class="btnlike"><input type="file" id="e-photo" accept="image/*" capture="environment" hidden>📷 直接拍照</label><label class="btnlike"><input type="file" id="e-photo-up" accept="image/*" hidden>🖼️ 上傳照片檔</label><button type="button" id="e-photo-x" hidden>拿掉照片</button></div>
         <img id="e-photo-img" class="qphoto" alt="單據照片預覽" hidden style="max-width:240px"></div>
       <div class="field stp"><span>承辦人簽名（開單人，用手指或筆簽在框裡）</span>
         <div class="sigbox"><canvas class="sig" id="e-sig" aria-label="開單人簽名"></canvas><button type="button" class="sig-clear">重簽</button></div></div>
@@ -684,8 +684,8 @@ label.btnlike{display:inline-flex;align-items:center;min-height:48px;padding:8px
       <label class="field"><span>事由（例：11 月電費、公務機電話費 4 支）</span><input type="text" id="h-why" maxlength="200" autocomplete="off"></label>
       <label class="field"><span>廠商／收款單位（有就填）</span><input type="text" id="h-vendor" maxlength="60" autocomplete="off"></label>
       <div class="field"><span>單據</span><div class="chips" id="h-doc" role="group" aria-label="單據"></div></div>
-      <div class="field"><span>單據拍照存檔（有單據就拍一張；只是留底，系統不會讀上面的數字）</span>
-        <div class="actions"><label class="btnlike"><input type="file" id="h-photo" accept="image/*" capture="environment" hidden>📷 拍照／選照片</label><button type="button" id="h-photo-x" hidden>拿掉照片</button></div>
+      <div class="field"><span>單據照片存檔（有單據就直接拍或上傳一張；只是留底，系統不會讀上面的數字）</span>
+        <div class="actions"><label class="btnlike"><input type="file" id="h-photo" accept="image/*" capture="environment" hidden>📷 直接拍照</label><label class="btnlike"><input type="file" id="h-photo-up" accept="image/*" hidden>🖼️ 上傳照片檔</label><button type="button" id="h-photo-x" hidden>拿掉照片</button></div>
         <img id="h-photo-img" class="qphoto" alt="單據照片預覽" hidden style="max-width:240px">
       </div>
       <div class="actions"><button type="button" class="primary" id="h-save">存檔入帳</button></div>
@@ -1323,8 +1323,8 @@ async function loadSum(quiet){
 /* ---------- v13：入口選單、查詢日結單、單據拍照 ---------- */
 let HPHOTO='';
 let EPHOTO='';
-function ePhoto(d){EPHOTO=d||'';$('e-photo-img').hidden=!EPHOTO;$('e-photo-x').hidden=!EPHOTO;if(EPHOTO)$('e-photo-img').src=EPHOTO;else{$('e-photo-img').removeAttribute('src');$('e-photo').value='';}}
-function hPhoto(d){HPHOTO=d||'';$('h-photo-img').hidden=!HPHOTO;$('h-photo-x').hidden=!HPHOTO;if(HPHOTO)$('h-photo-img').src=HPHOTO;else{$('h-photo-img').removeAttribute('src');$('h-photo').value='';}}
+function ePhoto(d){EPHOTO=d||'';$('e-photo-img').hidden=!EPHOTO;$('e-photo-x').hidden=!EPHOTO;if(EPHOTO)$('e-photo-img').src=EPHOTO;else{$('e-photo-img').removeAttribute('src');$('e-photo').value='';$('e-photo-up').value='';}}
+function hPhoto(d){HPHOTO=d||'';$('h-photo-img').hidden=!HPHOTO;$('h-photo-x').hidden=!HPHOTO;if(HPHOTO)$('h-photo-img').src=HPHOTO;else{$('h-photo-img').removeAttribute('src');$('h-photo').value='';$('h-photo-up').value='';}}
 /* 照片縮小成一張小的 JPEG 再上傳（長邊最多 1100，不夠小就再降畫質） */
 function shrink(file){
   return new Promise((ok,no)=>{
@@ -1342,13 +1342,13 @@ function shrink(file){
       }
       no(new Error('這張照片縮不下來，請離遠一點再拍一次'));
     };
-    img.onerror=()=>{URL.revokeObjectURL(url);no(new Error('這個檔案不是照片，請重新拍一次'));};
+    img.onerror=()=>{URL.revokeObjectURL(url);no(new Error('這個檔案不是照片（只能用圖片檔，PDF 不行），請重新拍或重新選'));};
     img.src=url;
   });
 }
-$('h-photo').addEventListener('change',async e=>{const f=e.target.files&&e.target.files[0]; if(!f) return; try{hPhoto(await shrink(f));}catch(err){hPhoto('');toast(err.message);}});
+for(const id of ['h-photo','h-photo-up']) $(id).addEventListener('change',async e=>{const f=e.target.files&&e.target.files[0]; if(!f) return; try{hPhoto(await shrink(f));}catch(err){hPhoto('');toast(err.message);}});
 $('h-photo-x').addEventListener('click',()=>hPhoto(''));
-$('e-photo').addEventListener('change',async e=>{const f=e.target.files&&e.target.files[0]; if(!f) return; try{ePhoto(await shrink(f));}catch(err){ePhoto('');toast(err.message);}});
+for(const id of ['e-photo','e-photo-up']) $(id).addEventListener('change',async e=>{const f=e.target.files&&e.target.files[0]; if(!f) return; try{ePhoto(await shrink(f));}catch(err){ePhoto('');toast(err.message);}});
 $('e-photo-x').addEventListener('click',()=>ePhoto(''));
 
 const qNum=v=>Number(String(v==null?'':v).replace(/,/g,''))||0, qF=v=>qNum(v).toLocaleString('en-US');
