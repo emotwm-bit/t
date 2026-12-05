@@ -383,6 +383,10 @@ a.btnlink{display:inline-flex;align-items:center;min-height:48px;padding:8px 18p
 @media (max-width:520px){.topbtn{gap:6px}#acct .o,#orange .o{width:46px;height:46px;font-size:26px;box-shadow:0 3px 0 var(--fg)}#acct,#orange{font-size:12px}.top>div:first-child{min-width:0}.top .buds .bud{width:38px;height:38px;margin-right:-6px}.top h1{font-size:22px}}
 @media print{#acct-dlg,.badge{display:none!important}}
 
+/* v14（2026/12/05）：所屬門市、支援、暫存一律先問 */
+.adm .home{display:inline-block;margin-left:6px;padding:0 8px;border-radius:999px;font-size:12px;font-weight:700;background:color-mix(in srgb,var(--pc) 14%,#fff)}
+.adm .homeed{flex-basis:100%;display:flex;flex-wrap:wrap;gap:10px;align-items:center;padding:6px 0}
+.chip .tag{font-size:12px;opacity:.75}
 /* v13（2026/12/03 晚上）：入口選單、查詢日結單、單據拍照 */
 .menu{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}
 .mcard{display:flex;flex-direction:column;align-items:flex-start;gap:2px;text-align:left;padding:14px 16px;border-radius:20px;border:2.5px solid var(--line);background:var(--surface);min-height:0;height:auto;box-shadow:0 4px 0 var(--line);white-space:normal}
@@ -424,7 +428,7 @@ label.btnlike{display:inline-flex;align-items:center;min-height:48px;padding:8px
     </div>
     <div id="fm-find" class="stack" hidden>
       <div class="panel pc4" id="q-box"><header>🔍 查詢日結單</header><div class="body">
-        <p class="sub">已經送出的日結單，連同當天的支出單，都可以回來看、重印。只能看，不能改。主管和管理部可以查五家店；同仁可以查最近 7 天自己填的、或自己當天有上班的。</p>
+        <p class="sub">已經送出的日結單，連同當天的支出單，都可以回來看、重印。只能看，不能改。12 月試用期間，每一位同仁都可以查五家店、每一天的；都要用自己的登入代碼和密碼。</p>
         <div class="two">
           <label class="field"><span>您的大禾登入代碼</span><input type="text" id="q-id" inputmode="numeric" autocomplete="off"></label>
           <label class="field"><span>您的密碼</span><input type="password" id="q-code" autocomplete="one-time-code"></label>
@@ -448,6 +452,8 @@ label.btnlike{display:inline-flex;align-items:center;min-height:48px;padding:8px
       <div class="field"><span>填寫人姓名（自動帶出）</span><div class="me" id="c-me"></div></div>
     </div>
     <div class="agree" id="nocode" hidden><div>您還沒有設定密碼。送主管覆核、開支出單都要用到，請先設定（只要設一次）。</div><div class="actions"><button type="button" class="primary" id="nocode-go">👤 現在設定密碼</button></div></div>
+    <div class="agree" id="home-ask" hidden><div id="home-ask-t"></div><div class="actions" id="home-ask-b"></div></div>
+    <p class="note" id="sup-tag" hidden></p>
     <div class="sub" id="cloud-st" hidden></div>
     <div class="agree" id="cloud-ask" hidden><div id="cloud-ask-t"></div><div class="actions"><button type="button" class="primary" id="cloud-use">帶入這份</button><button type="button" id="cloud-skip">不用，照我這台的</button></div></div>
     <div class="field"><span>今天的天氣（點一個）</span><div class="chips" id="wx" role="group" aria-label="今天的天氣"></div></div>
@@ -684,6 +690,9 @@ label.btnlike{display:inline-flex;align-items:center;min-height:48px;padding:8px
             <label class="field"><span>員工編號（有就填）</span><input type="text" id="a-no" autocomplete="off" maxlength="20"></label>
             <label class="field"><span>這個人是</span><select id="a-kind"><option value="">門市同仁</option><option value="管理部">總部內勤（可以用總管理部）</option></select></label>
           </div>
+          <div class="two">
+            <label class="field"><span>所屬門市（平常在哪一家店上班）</span><select id="a-home"></select></label>
+          </div>
           <div class="actions"><button type="button" class="primary" id="a-add">新增人員</button></div>
           <p class="note ok" id="a-ok" hidden></p>
         </div>
@@ -919,10 +928,17 @@ const IVS=[['biz','Biz','營業',true],['pre','Pre','預繳',true],['top','Top',
 let IVON={biz:false,pre:false,top:false};
 for(const [k,K,nm] of IVS) $('iv-'+k).innerHTML='<label class="chk ivc"><input type="checkbox" id="iv-'+k+'-on"><span>🧾 '+nm+'開發票</span></label><div class="ivin" id="iv-'+k+'-in" hidden><div class="ivneed" id="iv-'+k+'-need"></div><div class="pair">'+T('inv'+K,'實際開的金額')+T('inv'+K+'Cnt','張數')+'</div></div><div class="st" id="iv-'+k+'-st"></div>';
 $('b-settle').innerHTML=T('remit','<span class="bank-l"></span>','hi')+T('keep','留店現金');
-$('f-store').innerHTML=$('e-store').innerHTML=STORES.map(s=>'<option>'+s+'</option>').join('');
+$('e-store').innerHTML=STORES.map(s=>'<option>'+s+'</option>').join('');
+$('f-store').innerHTML='<option value="">請選門市</option>'+$('e-store').innerHTML; /* 12/5：不再預設鼎山，免得別家店的數字存到鼎山 */
+$('a-home').innerHTML='<option value="">（先不設）</option>'+$('e-store').innerHTML;
 
 /* ---------- 天氣、上班人員、輪值 ---------- */
-let WX='', STAFF=null, CREW={}; /* STAFF={id,me,list}；CREW=姓名→接洽未成交組數 */
+let WX='', STAFF=null, CREW={}; /* STAFF={id,me,list,stores,homes}；CREW=姓名→接洽未成交組數 */
+let SUP='', CREWALL=false, PREV={store:'',date:''}; /* SUP＝已經確認「今天在這家店支援」的店名；CREWALL＝上班人員展開別店的人 */
+const myStores=()=>STAFF&&Array.isArray(STAFF.stores)?STAFF.stores:[];
+const isSup=()=>{const s=$('f-store').value,m=myStores();return !!s&&m.length>0&&!m.includes(s);};
+const homeOf=x=>STAFF&&STAFF.homes&&STAFF.homes[x]||[];
+const isGuest=x=>{const s=$('f-store').value,h=homeOf(x);return !!(STAFF&&STAFF.homes)&&!!s&&!h.includes(s);}; /* 不是這家店的人 */
 let AGREE={pos:null,etu:null}; /* 同意的誤差金額；金額一變就失效 */
 let FLOW={printed:false,id:'',status:'',final:false}; /* 三步驟進度 */
 function renderWx(){$('wx').innerHTML=WEATHER.map(w=>'<button type="button" class="chip" data-wx="'+w+'" aria-pressed="'+(WX===w)+'">'+w+'</button>').join('');}
@@ -932,20 +948,47 @@ function renderCrew(){
     $('crew-hint').hidden=true;
     $('crew').innerHTML='<button type="button" id="crew-load">帶出名單</button>'; $('turns').innerHTML=''; return;
   }
-  $('crew-hint').hidden=true;
-  $('crew').innerHTML=STAFF.list.map(x=>'<button type="button" class="chip" data-name="'+esc(x)+'" aria-pressed="'+(x in CREW)+'"'+(x===STAFF.me?' disabled':'')+'>'+esc(x)+'</button>').join('');
-  $('turns').innerHTML=STAFF.list.filter(x=>x in CREW).map((x,i)=>'<label class="tile"><span>'+esc(x)+'　接洽未成交</span><input class="amt" type="text" inputmode="numeric" id="t-'+i+'" data-turn="'+esc(x)+'" value="'+esc(CREW[x]||'')+'" placeholder="0 組" autocomplete="off"></label>').join('');
+  const st=$('f-store').value, split=!!STAFF.homes&&!!st, tag=x=>isGuest(x)?'<span class="tag">（支援）</span>':'';
+  const show=STAFF.list.filter(x=>!split||CREWALL||!isGuest(x)||x===STAFF.me||x in CREW).sort((a,b)=>isGuest(a)-isGuest(b)), more=STAFF.list.length-show.length;
+  $('crew-hint').hidden=!split; $('crew-hint').textContent=split?'先列出'+st+'店的人。別店來支援的，按最後面的「＋」加進來。':'';
+  $('crew').innerHTML=show.map(x=>'<button type="button" class="chip" data-name="'+esc(x)+'" aria-pressed="'+(x in CREW)+'"'+(x===STAFF.me?' disabled':'')+'>'+esc(x)+tag(x)+'</button>').join('')
+    +(more?'<button type="button" id="crew-more">＋今天有別店來支援的人</button>':split&&CREWALL?'<button type="button" id="crew-more">收起別店的人</button>':'');
+  $('turns').innerHTML=STAFF.list.filter(x=>x in CREW).map((x,i)=>'<label class="tile"><span>'+esc(x)+(isGuest(x)?'（支援）':'')+'　接洽未成交</span><input class="amt" type="text" inputmode="numeric" id="t-'+i+'" data-turn="'+esc(x)+'" value="'+esc(CREW[x]||'')+'" placeholder="0 組" autocomplete="off"></label>').join('');
 }
 async function loadStaff(){
   const id=$('f-byId').value.trim();
   if(!id){STAFF=null;CREW={};renderCrew();toast('請先填填寫人的大禾登入代碼');return;}
-  if(STAFF&&STAFF.id===id) return;
+  if(STAFF&&STAFF.id===id&&(STAFF.homes||!API_URL)) return;
   if(!API_URL) STAFF={id,me:DEMO_STAFF[0],list:DEMO_STAFF};
-  else try{const j=await api({action:'staff',id});STAFF={id,me:j.me,list:j.list};$('nocode').hidden=j.hasCode!==false;}catch(err){STAFF=null;CREW={};renderCrew();toast(err.message);return;}
+  else try{const j=await api({action:'staff',id});STAFF={id,me:j.me,list:j.list,stores:j.stores||[],homes:j.homes||null};$('nocode').hidden=j.hasCode!==false;}catch(err){STAFF=null;CREW={};renderCrew();toast(err.message);return;}
   for(const k of Object.keys(CREW)) if(!STAFF.list.includes(k)) delete CREW[k];
   if(!(STAFF.me in CREW)) CREW[STAFF.me]='';
-  renderCrew(); saveDraft(); loadCarry(); loadExpDay(true); cloudLoad();
+  const m=myStores();
+  if(!$('f-store').value&&m.length===1){$('f-store').value=m[0];PREV.store=m[0];toast('已帶出您的門市：'+m[0]+'店');} /* 只有一家店的人：自動帶出 */
+  homeAsk(); renderCrew(); live(); saveDraft(); loadCarry(); loadExpDay(true); cloudLoad();
 }
+/* 門市確認：沒選門市、或選的不是自己的店，在最上面問清楚。回答之前不能列印、送出 */
+function homeAsk(other){
+  const s=$('f-store').value, m=myStores(), btn=(x,cls,txt,sup)=>'<button type="button"'+(cls?' class="primary"':'')+' data-home="'+x+'"'+(sup?' data-sup="1"':'')+'>'+txt+'</button>';
+  let t='', b='';
+  if(STAFF&&other){t='今天在哪一家店支援？'; b=STORES.filter(x=>!m.includes(x)).map(x=>btn(x,1,x+'店',1)).join('');}
+  else if(STAFF&&!s){
+    t=m.length>1?STAFF.me+'，您今天在哪一家店結帳？':m.length?'請確認今天結帳的門市':'請選今天結帳的門市';
+    b=(m.length?m:STORES).map(x=>btn(x,1,x+'店')).join('')+(m.length?'<button type="button" data-home="?">我今天在別家店支援</button>':'');
+  }else if(STAFF&&isSup()&&SUP!==s){
+    t=STAFF.me+' 的所屬門市是「'+m.join('、')+'」，但這一張是「'+s+'店」的日報表。您今天在'+s+'店支援嗎？';
+    b=btn(s,1,'是，我今天在'+s+'店支援',1)+m.map(x=>btn(x,0,'不是，改成'+x+'店')).join('');
+  }
+  $('home-ask').hidden=!t; $('home-ask-t').textContent=t; $('home-ask-b').innerHTML=b;
+  const on=!!(STAFF&&isSup()&&SUP===s); $('sup-tag').hidden=!on; $('sup-tag').textContent=on?'🤝 '+STAFF.me+' 今天在'+s+'店支援（所屬門市：'+m.join('、')+'）。這張是'+s+'店的日報表。':'';
+}
+function storeChanged(){PREV.store=$('f-store').value; CREWALL=false; homeAsk(); renderCrew(); changed(); loadCarry(); loadExpDay(true); cloudLoad();}
+$('home-ask-b').addEventListener('click',e=>{
+  const b=e.target.closest('[data-home]'); if(!b) return; const x=b.dataset.home;
+  if(x==='?'){homeAsk(true);return;}
+  SUP=b.dataset.sup?x:'';
+  if($('f-store').value!==x){$('f-store').value=x; storeChanged();} else{homeAsk(); live(); saveDraft();}
+});
 
 /* ---------- 明日預計的店：早上補登前一天的存款 ---------- */
 let CARRY=null; /* null＝還沒查；[]＝都補登完了；[{id,date,amt,due}] */
@@ -1200,7 +1243,7 @@ $('e-list').addEventListener('click',async e=>{
 let EXPDAY=null; /* null＝還沒讀到 */
 async function loadExpDay(quiet){
   const store=$('f-store').value, date=$('f-date').value, byId=$('f-byId').value.trim();
-  if(API_URL&&(!byId||!date)) EXPDAY=null;
+  if(!store||API_URL&&(!byId||!date)) EXPDAY=null;
   else try{EXPDAY=await fetchDay(store,date,byId);}catch(err){EXPDAY=null;if(!quiet)toast(err.message);}
   const sum=(EXPDAY||[]).filter(x=>x.status==='已放行').reduce((s,x)=>s+n(x.amt),0), was=n($('f-exp').value);
   $('f-exp').value=sum?String(sum):'';
@@ -1285,7 +1328,7 @@ function repHtml(j){
     const isNew=o['營業發票']!=='';
     h+='<p>'+qPill(o.status)+' '+qPill(o['燈號'])+'　報表編號 '+esc(o['報表編號'])+'</p>'
       +'<p class="sub">填寫人 '+esc(o['填寫人'])+'（'+esc(o['送出時間'])+' 送出）'+(o['覆核人']?'　覆核 '+esc(o['覆核人'])+'（'+esc(o['覆核身分'])+'，'+esc(o['覆核時間'])+'）':'')+(o['正式送出時間']?'　正式送出 '+esc(o['正式送出時間']):'')+'</p>'
-      +'<p class="sub">天氣 '+esc(o['天氣'])+'　上班人員：'+(o.turns.length?o.turns.map(x=>esc(x.name)+'（接洽未成交 '+esc(x.turns)+'）').join('、'):esc(o['上班人員']))+'</p>'
+      +'<p class="sub">天氣 '+esc(o['天氣'])+'　上班人員：'+(o.turns.length?o.turns.map(x=>esc(x.name)+(x.sup?'〔'+esc(x.sup)+'〕':'')+'（接洽未成交 '+esc(x.turns)+'）').join('、'):esc(o['上班人員']))+'</p>'
       +'<div class="qgrid">'
       +T('收銀',[R('營業（現金）',qF(o['營業現金'])),R('營業（刷卡）',qF(o['營業刷卡'])),isNew?R('　└ 營業發票（'+esc(o['營業發票張數'])+' 張）',qF(o['營業發票'])):'',R('預繳（現金）',qF(o['預繳現金'])),R('預繳（刷卡）',qF(o['預繳刷卡'])),isNew?R('　└ 預繳發票（'+esc(o['預繳發票張數'])+' 張）',qF(o['預繳發票'])):'',R('儲值',qF(o['儲值'])),isNew?R('　└ 儲值發票（'+esc(o['儲值發票張數'])+' 張）',qF(o['儲值發票'])):'',R('訂金（現金）',qF(o['訂金現金'])),R('訂金（刷卡）',qF(o['訂金刷卡'])),R('拆挽',qF(o['拆挽'])),R('應回現金',qF(o['收銀應回']),1),R('實回現金',qF(o['收銀實回']),1),R('誤差'+(o['收銀誤差同意']?'（已同意）':''),esc(o['收銀誤差']),1)])
       +T('電資',[R('當日總筆數',qF(o['電資筆數'])),R('刷卡金額',qF(o['電資刷卡'])),R('現金',qF(o['電資現金'])),R('支出',qF(o['電資支出'])),R('應回現金',qF(o['電資應回']),1),R('實回現金',qF(o['電資實回']),1),R('誤差'+(o['電資誤差同意']?'（已同意）':''),esc(o['電資誤差']),1)])
@@ -1362,7 +1405,7 @@ function fmShow(k){
     $('fm-find').prepend($('q-box')); $('fm-find').append($('q-out'));
     if(!$('q-id').value) $('q-id').value=$('f-byId').value.trim();
     if(!$('q-date').value) $('q-date').value=$('f-date').value||ymd(new Date());
-    $('q-store').value=$('f-store').value;
+    if($('f-store').value) $('q-store').value=$('f-store').value;
   }else live();
 }
 $('fm').addEventListener('click',e=>{const b=e.target.closest('[data-fm]'); if(b) fmShow(b.dataset.fm);});
@@ -1399,7 +1442,7 @@ async function loadInv(period){
 $('v-load').addEventListener('click',()=>{const m=$('v-month').value.trim();if(!/^\d{4}-\d{2}$/.test(m)){toast('請選月份（例：2026-12）');return;}loadInv(m);});
 $('v-year').addEventListener('click',()=>loadInv(($('v-month').value.trim()||ymd(new Date())).slice(0,4)));
 /* ---------- 人員與權限：管理部的人才能開。資料寫回「員工」「主管異動」 ---------- */
-let ADM=null;
+let ADM=null, ADMHOME=''; /* ADMHOME＝正在改所屬門市的那個人的登入代碼 */
 async function adm(b){
   const a=hid();
   if(!API_URL){toast('示範模式不能改人員與權限');return;}
@@ -1414,8 +1457,9 @@ function admRender(){
   $('a-who').innerHTML=act.map(x=>'<option>'+esc(x.name)+'</option>').join(''); if(keep) $('a-who').value=keep;
   if(!$('a-store').options.length) $('a-store').innerHTML=STORES.map(u=>'<option>'+u+'</option>').join('');
   const rolesOf=nm=>ADM.roles.filter(r=>r.name===nm).map(r=>(r.store==='全部'?'':r.store)+r.role);
-  const line=x=>'<div class="adm'+(x.off?' off':'')+'"><b>'+esc(x.name)+rolesOf(x.name).map(r=>'<span class="role">'+esc(r)+'</span>').join('')+'</b><span class="num">'+esc(x.id)+(x.off?'　已停用':x.code?'　✓ 已設密碼':'　還沒設密碼')+'</span>'
-    +(x.off?'<button type="button" data-st="on|'+esc(x.id)+'">恢復</button>':'<button type="button" data-st="reset|'+esc(x.id)+'">重設密碼</button><button type="button" data-st="off|'+esc(x.id)+'">停用</button>')+'</div>';
+  const hs=x=>x.homes||[], homeEd=x=>'<div class="homeed"><b>'+esc(x.name)+' 平常在：</b>'+STORES.concat(['總部']).map(u=>'<label class="chk"><input type="checkbox" data-hc="'+u+'"'+(hs(x).includes(u)?' checked':'')+'><span>'+u+'</span></label>').join('')+'<button type="button" class="primary" data-st="homesave|'+esc(x.id)+'">儲存</button><button type="button" data-st="homecancel|'+esc(x.id)+'">取消</button><span class="sub">跨店的督導可以勾好幾家。</span></div>';
+  const line=x=>'<div class="adm'+(x.off?' off':'')+'"><b>'+esc(x.name)+'<span class="home">'+(hs(x).length?esc(hs(x).join('、')):'還沒設門市')+'</span>'+rolesOf(x.name).map(r=>'<span class="role">'+esc(r)+'</span>').join('')+'</b><span class="num">'+esc(x.id)+(x.off?'　已停用':x.code?'　✓ 已設密碼':'　還沒設密碼')+'</span>'
+    +(x.off?'<button type="button" data-st="on|'+esc(x.id)+'">恢復</button>':'<button type="button" data-st="home|'+esc(x.id)+'">改門市</button><button type="button" data-st="reset|'+esc(x.id)+'">重設密碼</button><button type="button" data-st="off|'+esc(x.id)+'">停用</button>')+(ADMHOME===x.id&&!x.off?homeEd(x):'')+'</div>';
   const isHq=x=>rolesOf(x.name).includes('管理部'), isMgr=x=>rolesOf(x.name).some(r=>r!=='管理部');
   const grp=(t,f)=>{const a=ADM.staff.filter(f);return a.length?'<div class="admh">'+t+'（'+a.length+' 位）</div>'+a.map(line).join(''):'';};
   $('a-staff').innerHTML=grp('總部管理部',x=>!x.off&&isHq(x))+grp('門市主管（店長、秘書長、督導）',x=>!x.off&&!isHq(x)&&isMgr(x))+grp('門市同仁',x=>!x.off&&!isHq(x)&&!isMgr(x))+grp('已停用',x=>x.off);
@@ -1434,15 +1478,23 @@ $('a-roles').addEventListener('click',async e=>{
   if(await adm({action:'admRole',op:'remove',role,name,store})) toast('已取消');
 });
 $('a-add').addEventListener('click',async()=>{
-  const tid=val('a-id'), name=val('a-name'), no=val('a-no'), role=$('a-kind').value;
+  const tid=val('a-id'), name=val('a-name'), no=val('a-no'), role=$('a-kind').value, home=$('a-home').value;
   if(!tid||!name){toast('請填登入代碼和姓名');return;}
-  if(await adm({action:'admStaff',op:'add',tid,name,no,role})){
+  if(!role&&!home){toast('請選這個人的所屬門市');return;}
+  if(await adm({action:'admStaff',op:'add',tid,name,no,role,homes:home?[home]:[]})){
     toast('已新增 '+name); for(const k of ['a-id','a-name','a-no']) $(k).value='';
     $('a-ok').hidden=false; $('a-ok').textContent='✓ 已新增 '+name+'（登入代碼 '+tid+(role?'，已設成管理部':'')+'）。請'+name+'打開這個網頁，按右上角的「👤 帳號設定」設自己的密碼，設好就能用。';
   }
 });
 $('a-staff').addEventListener('click',async e=>{
   const v=e.target.dataset.st; if(!v) return; const [op,tid]=v.split('|'), x=ADM.staff.find(y=>y.id===tid)||{};
+  if(op==='home'||op==='homecancel'){ADMHOME=op==='home'&&ADMHOME!==tid?tid:'';admRender();return;}
+  if(op==='homesave'){
+    const homes=[...e.target.closest('.homeed').querySelectorAll('[data-hc]:checked')].map(c=>c.dataset.hc);
+    if(homes.includes('總部')&&homes.length>1){toast('「總部」不能和門市一起勾');return;}
+    ADMHOME=''; if(await adm({action:'admStaff',op:'home',tid,homes})) toast('已儲存：'+x.name+' 的所屬門市是 '+(homes.join('、')||'（沒有設）'));
+    return;
+  }
   const say={off:'要停用 '+x.name+' 嗎？停用後他不能再填報表。',on:'要恢復 '+x.name+' 嗎？',reset:'要重設 '+x.name+' 的密碼嗎？重設後請他按右上角的「帳號設定」再設一次。'}[op];
   if(!confirm(say)) return;
   if(await adm({action:'admStaff',op,tid})) toast({off:'已停用',on:'已恢復',reset:'已重設，請本人按右上角「帳號設定」重新設定密碼'}[op]);
@@ -1568,6 +1620,8 @@ function toast(m){const t=$('toast');t.textContent=m;t.hidden=false;clearTimeout
 function issues(pre){
   const r=readForm(), a=[], total=r.posBack+r.etuBack;
   if(!$('f-date').value) a.push('營業日還沒選');
+  if(!$('f-store').value) a.push('最上面的門市還沒選');
+  else if(isSup()&&SUP!==$('f-store').value) a.push('最上面要先回答「今天是不是在這家店支援」');
   if(!r.byId) a.push('填寫人的大禾登入代碼還沒填');
   if(!r.weather) a.push('今天的天氣還沒點');
   if(r.crew.length<2) a.push(STAFF?'當天上班人員至少要點兩位':'上班人員還沒選（先帶出名單）');
@@ -1633,7 +1687,7 @@ function resetFlow(){
 /* 草稿：結帳時先填，存完錢回來再補存款單。只存在這台裝置的瀏覽器裡。 */
 const DRAFT='daily-close-draft';
 function draftData(){
-  const d={date:$('f-date').value,store:$('f-store').value,byId:$('f-byId').value,wx:WX,staff:STAFF,crew:CREW,agree:AGREE,flow:FLOW,names:NAMES,iv:IVON,memo:$('f-memo').value,done:$('f-done').checked,dAmt:$('f-dAmt').value,dDone:$('f-dDone').checked,f:{},
+  const d={date:$('f-date').value,store:$('f-store').value,byId:$('f-byId').value,wx:WX,staff:STAFF,crew:CREW,agree:AGREE,flow:FLOW,names:NAMES,iv:IVON,sup:SUP,memo:$('f-memo').value,done:$('f-done').checked,dAmt:$('f-dAmt').value,dDone:$('f-dDone').checked,f:{},
     slips:[...$('slips').children].map(x=>({amt:x.children[0].value,at:x.querySelector('input[type=date]').value}))};
   for(const k of ALL) d.f[k]=$('f-'+k).value;
   return d;
@@ -1643,12 +1697,13 @@ function saveDraft(){
   cloudLater();
 }
 function applyDraft(d){
-  WX='';STAFF=null;CREW={};AGREE={pos:null,etu:null};FLOW={printed:false,id:'',status:'',final:false};NAMES=null;IVON={biz:false,pre:false,top:false};
-  $('f-date').value=(d&&d.date)||ymd(new Date());
+  WX='';STAFF=null;CREW={};AGREE={pos:null,etu:null};FLOW={printed:false,id:'',status:'',final:false};NAMES=null;IVON={biz:false,pre:false,top:false};SUP='';CREWALL=false;
+  $('f-date').value=(d&&d.date)||ymd(new Date()); $('f-store').value=d&&STORES.includes(d.store)?d.store:'';
+  if(d&&d.sup===$('f-store').value) SUP=d.sup||'';
+  PREV={store:$('f-store').value,date:$('f-date').value};
   $('slips').innerHTML='';
   if(d){
     if(d.f&&d.f.inv&&!d.f.invBiz){d.f.invBiz=d.f.inv;d.f.invBizCnt=d.f.invCnt;d.iv={biz:true};} /* 改版前存的草稿：只有一格發票合計 */
-    if(STORES.includes(d.store)) $('f-store').value=d.store;
     $('f-byId').value=d.byId||''; WX=WEATHER.includes(d.wx)?d.wx:''; STAFF=(d.staff&&Array.isArray(d.staff.list))?d.staff:null; CREW=(STAFF&&d.crew&&typeof d.crew==='object')?d.crew:{};
     if(d.agree) AGREE={pos:d.agree.pos??null,etu:d.agree.etu??null};
     if(d.flow) FLOW={printed:!!d.flow.printed,id:String(d.flow.id||''),status:String(d.flow.status||''),final:!!d.flow.final};
@@ -1672,7 +1727,7 @@ const hasNums=()=>ALL.some(k=>k!=='exp'&&n($('f-'+k).value)>0);
 function cloudSt(t,bad){const e=$('cloud-st');e.hidden=!t;e.textContent=t||'';e.style.color=bad?'var(--bad)':'';}
 function cloudLater(){if(!API_URL||!STAFF||FLOW.final)return;clearTimeout(cloudLater.t);cloudLater.t=setTimeout(()=>cloudSave(),6000);}
 async function cloudSave(force){
-  if(!API_URL||!STAFF||FLOW.final||CLOUD.busy||CLOUD.pend&&!force) return;
+  if(!API_URL||!STAFF||!$('f-store').value||FLOW.final||CLOUD.busy||CLOUD.pend&&!force) return;
   const key=cloudKey(); if(CLOUD.key!==key){CLOUD.key=key;CLOUD.ver=0;}
   if(!force&&!hasNums()&&!CLOUD.ver) return; /* 還沒填數字就不用存 */
   CLOUD.busy=true;
@@ -1680,17 +1735,17 @@ async function cloudSave(force){
     const j=await api({action:'draftSave',byId:STAFF.id,store:$('f-store').value,date:$('f-date').value,data:JSON.stringify(draftData()),dev:DEV,ver:CLOUD.ver,force:force===true});
     if(key!==cloudKey()) return;
     if(j.conflict){CLOUD.pend=j.draft;cloudAsk(j.draft,true);}
-    else{CLOUD.ver=j.ver;cloudSt('☁️ 已暫存 '+String(j.at).slice(11,16)+'（'+j.by+'）。換一台裝置，選同一家店、同一天，填自己的登入代碼，就會接著這一份。');}
+    else{CLOUD.ver=j.ver;cloudSt('☁️ 已暫存 '+String(j.at).slice(11,16)+'（'+j.by+'）。換一台裝置（例如到 ATM 用手機），選同一家店、同一天，填自己的登入代碼，會問您要不要帶入這一份。');}
   }catch(err){cloudSt('☁️ 雲端暫存沒有成功：'+err.message+'（這台裝置上還是有存）',true);}
   finally{CLOUD.busy=false;}
 }
 function cloudAsk(d,conflict){
   $('cloud-ask').hidden=false; $('cloud-ask').dataset.conflict=conflict?'1':'';
-  $('cloud-ask-t').textContent=(conflict?'另一台裝置剛改過這份報表：':'這家店這一天已經有一份暫存：')+d.by+' 在 '+String(d.at).slice(5,16).replace('-','/')+' 存的。要帶入嗎？';
+  $('cloud-ask-t').textContent=(conflict?'另一台裝置剛改過「'+$('f-store').value+'店」這份報表：':'「'+$('f-store').value+'店 '+when($('f-date').value)+'」已經有一份暫存：')+d.by+' 在 '+String(d.at).slice(5,16).replace('-','/')+' 存的。要帶入嗎？';
   $('cloud-skip').textContent=conflict?'不用，用我這台的蓋過去':'不用，照我這台的';
 }
 async function cloudLoad(){
-  if(!API_URL||!STAFF) return;
+  if(!API_URL||!STAFF||!$('f-store').value){$('cloud-ask').hidden=true;CLOUD.pend=null;return;}
   const key=cloudKey();
   try{
     const j=await api({action:'draftLoad',byId:STAFF.id,store:$('f-store').value,date:$('f-date').value});
@@ -1700,19 +1755,21 @@ async function cloudLoad(){
     if(!d){cloudSt('');return;}
     if(d.dev===DEV||d.ver===CLOUD.ver){CLOUD.ver=d.ver;return;} /* 就是這台存的 */
     CLOUD.pend=d;
-    if(!hasNums()) cloudUse(); else cloudAsk(d,false);
+    cloudAsk(d,false); /* 12/5：一律先問，不再自動帶入 */
   }catch(err){}
 }
 function cloudUse(){
   const d=CLOUD.pend, me=STAFF; if(!d||!me) return;
   let o=null; try{o=JSON.parse(d.data);}catch(e){}
   if(!o||typeof o!=='object'){toast('暫存的內容讀不出來');return;}
+  if(o.store&&o.store!==$('f-store').value){CLOUD.pend=null;$('cloud-ask').hidden=true;toast('這份暫存是'+o.store+'店的，跟畫面上的門市不一樣，沒有帶入');return;}
+  if(String(o.byId||'').trim()!==me.id) o.sup='';
   if(String(o.byId||'').trim()!==me.id){o.flow=null;o.names=null;} /* 換人接手：列印、送覆核要重來 */
   o.byId=me.id; o.staff=me; o.store=$('f-store').value; o.date=$('f-date').value;
   if(!o.crew||typeof o.crew!=='object') o.crew={};
   if(!(me.me in o.crew)) o.crew[me.me]='';
   applyDraft(o); CLOUD.key=cloudKey(); CLOUD.ver=d.ver; CLOUD.pend=null; $('cloud-ask').hidden=true;
-  renderWx(); renderCrew(); live();
+  homeAsk(); renderWx(); renderCrew(); live();
   try{localStorage.setItem(DRAFT,JSON.stringify(draftData()));}catch(e){}
   loadExpDay(true);
   cloudSt('☁️ 已帶入 '+d.by+' 在 '+String(d.at).slice(11,16)+' 暫存的內容，接著填就可以。');
@@ -1727,7 +1784,7 @@ $('cloud-skip').addEventListener('click',()=>{
 function clearAll(){
   for(const k of ALL)$('f-'+k).value='';
   $('f-byId').value='';WX='';STAFF=null;CREW={};AGREE={pos:null,etu:null};FLOW={printed:false,id:'',status:'',final:false};NAMES=null;IVON={biz:false,pre:false,top:false};$('nocode').hidden=true;$('cloud-ask').hidden=true;CLOUD.pend=null;cloudSt('');
-  $('f-memo').value='';$('f-done').checked=false;$('f-dAmt').value='';$('f-dDone').checked=false;$('f-date').value=ymd(new Date());$('m-id').value='';$('m-code').value='';
+  $('f-memo').value='';$('f-done').checked=false;$('f-dAmt').value='';$('f-dDone').checked=false;$('f-date').value=ymd(new Date());PREV.date=$('f-date').value;SUP='';CREWALL=false;homeAsk();$('m-id').value='';$('m-code').value='';
   $('slips').innerHTML='';addSlip();renderWx();renderCrew();loadExpDay(true);toast('已清空，可以重新填寫');
 }
 /* 清空要連按兩次，免得誤觸 */
@@ -1743,7 +1800,7 @@ $('form').addEventListener('input',e=>{
   const t=e.target; if(t.id==='by-code'||t.closest('#st2-in,#carry')) return; /* 填寫人和主管輸入密碼、早上補登存款，不算修改今天的報表（12/3 修正：以前列印後打填寫人密碼會被當成「內容有修改」，送主管覆核的按鈕就按不下去） */
   if(t.dataset.turn!==undefined) CREW[t.dataset.turn]=t.value;
   if(/^iv-(biz|pre|top)-on$/.test(t.id)){const k=t.id.slice(3,6),K=k[0].toUpperCase()+k.slice(1);IVON[k]=t.checked;if(!t.checked){$('f-inv'+K).value='';$('f-inv'+K+'Cnt').value='';}}
-  if(t.id==='f-byId'&&STAFF&&STAFF.id!==t.value.trim()){STAFF=null;CREW={};renderCrew();$('nocode').hidden=true;}
+  if(t.id==='f-byId'&&STAFF&&STAFF.id!==t.value.trim()){STAFF=null;CREW={};SUP='';renderCrew();homeAsk();$('nocode').hidden=true;}
   if((t.id==='f-done'||t.id==='f-dDone')&&t.checked){ /* 上面沒弄對，不能打勾 */
     const pre=issues(true);
     if(pre.length){t.checked=false;live();toast('還不能打勾：'+pre[0]);$('todo').scrollIntoView({block:'center'});return;}
@@ -1752,12 +1809,22 @@ $('form').addEventListener('input',e=>{
   if(t.id==='ag-pos-c'||t.id==='ag-etu-c'){const r=readForm(),k=t.id==='ag-pos-c'?'pos':'etu';AGREE[k]=t.checked?(k==='pos'?r.e1:r.e2):null;}
   changed();
 });
-$('f-store').addEventListener('change',()=>{changed();loadCarry();loadExpDay(true);cloudLoad();});
-$('f-date').addEventListener('change',()=>{loadExpDay(true);cloudLoad();});
+/* 畫面上已經有數字，還去改門市或日期：先問一次，免得把這家店的數字算到別家店 */
+$('f-store').addEventListener('change',()=>{
+  const s=$('f-store').value;
+  if(hasNums()&&PREV.store&&s!==PREV.store&&!confirm('畫面上已經有填數字了。\n把門市從「'+PREV.store+'店」改成「'+(s||'未選')+(s?'店':'')+'」，這些數字會算在新的門市。\n\n確定要改嗎？')){$('f-store').value=PREV.store;return;}
+  SUP=''; storeChanged();
+});
+$('f-date').addEventListener('change',()=>{
+  const d=$('f-date').value;
+  if(hasNums()&&PREV.date&&d!==PREV.date&&!confirm('畫面上已經有填數字了。\n把營業日從 '+when(PREV.date)+' 改成 '+when(d)+'，這些數字會算在新的那一天。\n\n確定要改嗎？')){$('f-date').value=PREV.date;return;}
+  PREV.date=d; loadExpDay(true); cloudLoad();
+});
 $('f-byId').addEventListener('change',()=>{if($('f-byId').value.trim())loadStaff();});
 $('wx').addEventListener('click',e=>{const w=e.target.dataset.wx;if(!w)return;WX=w;renderWx();changed();});
 $('crew').addEventListener('click',e=>{
   if(e.target.id==='crew-load'){loadStaff();return;}
+  if(e.target.id==='crew-more'){CREWALL=!CREWALL;renderCrew();return;}
   const x=e.target.dataset.name; if(!x||!STAFF||x===STAFF.me) return;
   if(x in CREW) delete CREW[x]; else CREW[x]='';
   renderCrew();changed();});
@@ -1957,7 +2024,7 @@ function route(){
   if(v==='hq') hqUi();
   if(v==='exp'){ /* 從日結頁帶過來，少打一次 */
     if(!$('e-date').value) $('e-date').value=$('f-date').value||ymd(new Date());
-    if(!val('e-id')){$('e-id').value=$('f-byId').value.trim();$('e-store').value=$('f-store').value;}
+    if(!val('e-id')){$('e-id').value=$('f-byId').value.trim();if($('f-store').value)$('e-store').value=$('f-store').value;}
     pads(); if(MGRS===null) loadMgrs(); loadExpList(true); checkCode();
   }
   if(v==='fill') loadExpDay(true);
@@ -1972,7 +2039,7 @@ function buildPrint(){
   const bank=esc(bankOf($('f-store').value)), ag=b=>b?'（已同意）':'';
   const ex=(EXPDAY||[]).filter(x=>x.status==='已放行'||x.status==='待放行');
   $('print').innerHTML='<h1>銷貨分類表</h1>'
-   +'<div class="meta"><span>門市：<b>'+esc($('f-store').value)+'店</b></span><span>營業日：<b>'+esc(date.replace(/-/g,'/'))+' '+dowOf(date)+'</b></span><span>天氣：<b>'+esc(r.weather)+'</b></span><span>填寫人：<b>'+esc(NAMES?NAMES.by:(STAFF?STAFF.me:r.byId))+'</b></span><span>上班人員（接洽未成交組數）：<b>'+esc(r.crew.map(x=>x.name+' '+x.turns).join('、'))+'</b></span></div>'
+   +'<div class="meta"><span>門市：<b>'+esc($('f-store').value)+'店</b></span><span>營業日：<b>'+esc(date.replace(/-/g,'/'))+' '+dowOf(date)+'</b></span><span>天氣：<b>'+esc(r.weather)+'</b></span><span>填寫人：<b>'+esc(NAMES?NAMES.by:(STAFF?STAFF.me:r.byId))+'</b></span><span>上班人員（接洽未成交組數）：<b>'+esc(r.crew.map(x=>x.name+(isGuest(x.name)?'（支援）':'')+' '+x.turns).join('、'))+'</b></span></div>'
    +'<div class="cols">'
    +'<table><caption>收銀</caption>'+tr('營業（現金）',fmt(r.bizCash))+tr('營業（刷卡）',fmt(r.bizCard))+tr('　└ 營業發票（'+r.invBizCnt+' 張）',fmt(r.invBiz))+tr('預繳（現金）',fmt(r.preCash))+tr('預繳（刷卡）',fmt(r.preCard))+tr('　└ 預繳發票（'+r.invPreCnt+' 張）',fmt(r.invPre))
      +tr('儲值',fmt(r.topup))+tr('　└ 儲值發票（'+r.invTopCnt+' 張）',fmt(r.invTop))+tr('訂金（現金）',fmt(r.depCash))+tr('訂金（刷卡）',fmt(r.depCard))+tr('拆挽（違約金，現金）',fmt(r.swap))
@@ -1996,7 +2063,8 @@ window.addEventListener('beforeprint',()=>{if(PMODE==='sum'&&HSUM)buildSum();els
 
 $('demo').hidden=!!API_URL;
 $('e-date').value=ymd(new Date());
-loadDraft(); renderWx(); renderCrew(); renderCarry(); renderExpForm(); live(); route(); loadCarry();
+loadDraft(); renderWx(); renderCrew(); homeAsk(); renderCarry(); renderExpForm(); live(); route(); loadCarry();
+if(API_URL&&STAFF&&!STAFF.homes&&$('f-byId').value.trim()) loadStaff(); /* 改版前存的草稿：補上所屬門市 */
 </script>
 </body>
 </html>
