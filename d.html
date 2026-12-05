@@ -488,17 +488,17 @@ label.btnlike{display:inline-flex;align-items:center;min-height:48px;padding:8px
       <div id="turns" class="pair"></div>
     </div></div>
 
-    <div class="panel pc6" id="carry" hidden><header>🌅 早上先做：補登前一天的存款</header><div class="body" id="carry-body"></div></div>
+    <div class="panel pc6" id="carry" hidden><header>🌅 早上先做：前一天留下來的錢，存了要補登</header><div class="body" id="carry-body"></div></div>
 
     <div class="legend" id="legend"><b>顏色：</b><span class="lc">💵 黃色＝現金</span><span class="ld">💳 藍色＝刷卡</span><span class="le">🧾 紅色＝支出、要扣掉的</span></div>
     <div class="panel pc3"><header><span>收　銀</span><button type="button" class="clear">清空重填</button></header><div class="body">
       <div class="blk k-biz"><div class="h">營業</div><div class="pair" id="b-biz"></div><div class="ivbox" id="iv-biz"></div></div>
       <div class="blk k-pre"><div class="h">預繳</div><div class="pair" id="b-pre"></div><div class="ivbox" id="iv-pre"></div></div>
       <div class="pair">
-        <div class="blk k-top"><div class="h">儲值</div><div id="b-top"></div><div class="ivbox" id="iv-top"></div></div>
-        <div class="blk k-swap"><div class="h">拆挽</div><div id="b-swap"></div></div>
+        <div class="blk k-top"><div class="h">預付卡儲值</div><div id="b-top"></div><div class="ivbox" id="iv-top"></div></div>
+        <div class="blk k-swap"><div class="h">拆挽違約金</div><div id="b-swap"></div></div>
       </div>
-      <div class="blk k-dep"><div class="h">訂金</div><div class="pair" id="b-dep"></div></div>
+      <div class="blk k-dep"><div class="h">客戶現金訂金</div><div class="pair" id="b-dep"></div><div class="st" id="c-dep-st"></div></div>
       <div class="blk k-sum"><div class="h">📋 收銀整理</div>
         <div id="c-pos-how"></div>
         <div class="sumline"><span>應回現金（自動計算）</span><span class="v" id="c-posBack-due"></span></div>
@@ -530,8 +530,8 @@ label.btnlike{display:inline-flex;align-items:center;min-height:48px;padding:8px
     </div></div>
 
     <div class="panel pc5"><header>憑　證</header><div class="body">
-      <div class="blk"><div class="h">💳 信用卡結帳單</div><div class="pair" id="b-nccc"></div><div class="st" id="c-nccc-st"></div></div>
-      <div class="blk"><div class="h">🧾 發票副聯合計（自動計算，發票在上面各區填）</div><div class="sumline"><span>營業＋預繳＋儲值 的發票金額</span><span class="v" id="c-inv-sum"></span></div><div class="sumline"><span>發票總張數</span><span class="v" id="c-inv-cnt"></span></div></div>
+      <div class="blk"><div class="h">💳 信用卡結帳單</div><label class="chk" for="f-ncccDone"><input type="checkbox" id="f-ncccDone"> 今天信用卡已日結</label><div class="pair" id="b-nccc"></div><div class="sub">要仔細看信用卡結帳單</div><div class="st" id="c-nccc-st"></div></div>
+      <div class="blk"><div class="h">🧾 今日門市刷卡發票合計</div><div class="sumline"><span>今天刷卡的金額（一定要開發票）</span><span class="v" id="c-inv-card"></span></div><div class="sumline"><span>實際開的發票金額</span><span class="v" id="c-inv-sum"></span></div><div class="sumline"><span>刷卡必開發票　實際開了幾張</span><span class="v" id="c-inv-cnt"></span></div></div>
     </div></div>
 
     <div class="panel pc6"><header>存　款</header><div class="body">
@@ -545,10 +545,22 @@ label.btnlike{display:inline-flex;align-items:center;min-height:48px;padding:8px
         <div class="note" id="defer-note" hidden></div>
       </div>
       <div id="slip-box" style="display:flex;flex-direction:column;gap:8px">
-        <div id="slips" style="display:flex;flex-direction:column;gap:8px"></div>
-        <div><button type="button" id="add-slip">＋ 分兩次存，再加一張</button></div>
-        <div class="row calc"><span>總共多少錢（自動計算）</span><span class="val num" id="c-slips"></span></div>
-        <label class="chk" for="f-done"><input type="checkbox" id="f-done"> 已存入完成</label>
+        <div class="field"><span>今天怎麼存（點一個）</span><div class="chips" id="dep-mode" role="group" aria-label="今天怎麼存"><button type="button" class="chip" data-dm="all" aria-pressed="false">今日存全部金額</button><button type="button" class="chip" data-dm="part" aria-pressed="false">今日存部分金額</button></div></div>
+        <div id="dep-in" style="display:flex;flex-direction:column;gap:8px" hidden>
+          <div class="blk k-cash"><div class="h">① 今天存的</div>
+            <div id="slips" style="display:flex;flex-direction:column;gap:8px"></div>
+            <div><button type="button" id="add-slip">＋ 今天分兩次存，再加一張</button></div>
+            <div class="actions"><label class="btnlike"><input type="file" id="d-photo" accept="image/*" capture="environment" hidden>📷 拍存款收據</label><label class="btnlike"><input type="file" id="d-photo-up" accept="image/*" hidden>🖼️ 上傳照片檔</label><button type="button" id="d-photo-x" hidden>拿掉照片</button></div>
+            <img id="d-photo-img" class="qphoto" alt="存款收據預覽" hidden style="max-width:240px">
+          </div>
+          <div class="blk k-exp" id="later-box" hidden><div class="h">② 明天才存的</div>
+            <div><label class="tile expk"><span>明日存金額</span><input class="amt" type="text" inputmode="numeric" id="f-later" autocomplete="off"></label></div>
+            <div class="dt" id="c-later-due"></div>
+            <div class="sub">明天存完錢，打開網頁最上面會提醒，在那裡補登、拍存款收據。</div>
+          </div>
+          <div class="row calc"><span id="c-slips-l">總共多少錢（自動計算）</span><span class="val num" id="c-slips"></span></div>
+          <label class="chk" for="f-done"><input type="checkbox" id="f-done"> <span id="c-done-l">已存入完成</span></label>
+        </div>
       </div>
     </div></div>
 
@@ -699,6 +711,11 @@ label.btnlike{display:inline-flex;align-items:center;min-height:48px;padding:8px
       <div class="actions"><button type="button" class="primary" id="h-load">產生總表</button><button type="button" id="h-csv" disabled>下載明細檔</button><button type="button" id="h-print" disabled>列印總表</button></div>
       <div id="h-out" class="stack"></div>
     </div></div>
+    <div class="panel pc7"><header>全公司每天下午 1 點自動檢核</header><div class="body">
+      <p class="sub">系統每天下午 1 點自動檢查：前一天留到今天要存的錢補登了沒、五家店交了沒、有收訂金的清單（請到大禾核對）。結果會寄到宛如、芳新和公司信箱。也可以現在按一次。先填最上面的登入代碼和密碼。</p>
+      <div class="actions"><button type="button" class="primary" id="k-run">現在檢核一次（只看，不寄信）</button><button type="button" id="k-mail">現在檢核並寄信</button></div>
+      <pre id="k-out" class="note" style="white-space:pre-wrap;margin:0" hidden></pre>
+    </div></div>
     <div class="panel pc6"><header>現金沒開發票的金額</header><div class="body">
       <p class="sub">每張有效的日報表，各區「現金＋刷卡 − 實際開的發票」。只有管理部看得到，門市畫面不顯示。先填最上面的登入代碼和密碼。</p>
       <div class="two">
@@ -810,6 +827,7 @@ const CASH='💵 現金', CARD='💳 刷卡';
 const CUST_CATS=['門號補貼','退款','客戶其他']; /* 客戶支出：錢交到客人手上，要門號、姓名、客人簽收 */
 const CATS=['運費','電話費','印刷文具','修繕清潔','水與雜支','員工福利','交際禮品','系統與軟體','差旅','其他費用','現金進貨','代墊'];
 const SUBSIDY=['手機折價','入帳單','入電資','吸收解約金','其他'];
+const SPLIT5='五家店平均分'; /* 管理部登打：一筆總額平均分給五家店 */
 const DOCS=['發票','收據','無'];
 const SPLIT=STORES.concat(['總部']);
 const UNITS=STORES.concat(['管理部']); /* 支出的所屬單位 */
@@ -912,9 +930,10 @@ function check(r,deps,date){
   const invL=(name,card,amt,cnt)=>add(amt>=card?'ok':'fail',name+'發票',amt>=card?(card?'刷卡 '+fmt(card)+' ＝ 一定要開的金額；實際開 '+fmt(amt)+'（'+cnt+' 張），刷卡的都有開到':'沒有刷卡；實際開 '+fmt(amt)+'（'+cnt+' 張）'):'刷卡 '+fmt(card)+'，發票只開 '+fmt(amt)+'，還少 '+fmt(card-amt));
   invL('營業',r.bizCard,r.invBiz,r.invBizCnt); invL('預繳',r.preCard,r.invPre,r.invPreCnt);
   if(r.invTop||r.invTopCnt) add('ok','儲值發票','只記錄：實際開 '+fmt(r.invTop)+'（'+r.invTopCnt+' 張）');
-  const dep=deps.reduce((s,x)=>s+x.amt,0), e6=dep-r.remit, src=r.deferred?'明日預計金額':'存款單合計';
-  add(e6===0?'ok':'fail',src+'＝匯款',src+' '+fmt(dep)+'（'+deps.length+' 筆），日報表匯款 '+fmt(r.remit)+'，誤差 '+diff(e6));
+  const later=r.later||0, dep=deps.reduce((s,x)=>s+x.amt,0)+later, e6=dep-r.remit, src=r.deferred?'明日預計金額':later?'今天存＋明天存':'存款單合計';
+  add(e6===0?'ok':'fail',src+'＝匯款',src+' '+fmt(dep)+'（'+(deps.length+(later?1:0))+' 筆），日報表匯款 '+fmt(r.remit)+'，誤差 '+diff(e6));
   if(r.deferred){add('ok','明日預計','預計 '+when(r.due)+'（'+dowOf(r.due).slice(2)+'）臨櫃存入，存完後補登');return out;}
+  if(later) add('warn','明日才存',fmt(later)+' 留到 '+when(r.laterDue)+'（'+dowOf(r.laterDue).slice(2)+'）才存（規定：當天下班就存，不放到隔天）。存完要在隔天最上面補登');
   const late=deps.filter(x=>!x.at||x.at>date);
   if(deps.length) add(late.length?'warn':'ok','存款時間',late.length
     ? late.map(x=>fmt(x.amt)+' 在 '+when(x.at)+' 才存').join('、')+'（規定：當天下班就存，不放到隔天）'
@@ -945,8 +964,8 @@ const T=(k,l,cls)=>'<label class="tile '+(cls||'')+(CASHK.includes(k)?' cashk':C
 $('b-biz').innerHTML=T('bizCash',CASH)+T('bizCard',CARD);
 $('b-pre').innerHTML=T('preCash',CASH)+T('preCard',CARD);
 $('b-top').innerHTML=T('topup',CASH);
-$('b-swap').innerHTML=T('swap',CASH);
-$('b-dep').innerHTML=T('depCash',CASH)+T('depCard',CARD);
+$('b-swap').innerHTML=T('swap','💵 向客人收的違約金');
+$('b-dep').innerHTML=T('depCash','💵 客人預訂手機的訂金')+'<label class="tile"><span>大禾銷售單號</span><input type="text" id="f-depNo" maxlength="60" autocomplete="off"></label><input type="hidden" id="f-depCard">'; /* v16：訂金只收現金，訂金刷卡拿掉（欄位留著給舊資料用，永遠是 0） */
 $('b-posBack').innerHTML=T('posBack','💵 實回現金（實際點到的）','hi');
 $('b-etu1').innerHTML=T('cnt','當日總筆數')+T('card','💳 刷卡金額（只記錄）');
 $('b-cash').innerHTML=T('cash','代收收到的現金','hi');
@@ -957,7 +976,7 @@ $('b-nccc').innerHTML=T('nccc','結帳單總額')+T('ncccCnt','今天總共刷�
 /* 發票放在各區：代號、欄位名、名稱、這一區有沒有刷卡 */
 const IVS=[['biz','Biz','營業',true],['pre','Pre','預繳',true],['top','Top','儲值',false]];
 let IVON={biz:false,pre:false,top:false};
-for(const [k,K,nm] of IVS) $('iv-'+k).innerHTML='<label class="chk ivc"><input type="checkbox" id="iv-'+k+'-on"><span>🧾 '+nm+'開發票</span></label><div class="ivin" id="iv-'+k+'-in" hidden><div class="ivneed" id="iv-'+k+'-need"></div><div class="pair">'+T('inv'+K,'實際開的金額')+T('inv'+K+'Cnt','張數')+'</div></div><div class="st" id="iv-'+k+'-st"></div>';
+for(const [k,K,nm] of IVS) $('iv-'+k).innerHTML='<label class="chk ivc"><input type="checkbox" id="iv-'+k+'-on"><span>🧾 '+(k==='top'?'預付卡儲值':nm)+'開發票</span></label><div class="ivin" id="iv-'+k+'-in" hidden><div class="ivneed" id="iv-'+k+'-need"></div><div class="pair">'+T('inv'+K,'實際開的金額')+T('inv'+K+'Cnt','張數')+'</div></div><div class="st" id="iv-'+k+'-st"></div>';
 $('b-settle').innerHTML=T('remit','<span class="bank-l"></span>','hi')+T('keep','留店現金');
 $('e-store').innerHTML=STORES.map(s=>'<option>'+s+'</option>').join('');
 $('f-store').innerHTML='<option value="">請選門市</option>'+$('e-store').innerHTML; /* 12/5：不再預設鼎山，免得別家店的數字存到鼎山 */
@@ -1024,11 +1043,13 @@ $('home-ask-b').addEventListener('click',e=>{
 /* ---------- 明日預計的店：早上補登前一天的存款 ---------- */
 let CARRY=null; /* null＝還沒查；[]＝都補登完了；[{id,date,amt,due}] */
 const yest=()=>{const t=new Date();t.setDate(t.getDate()-1);return ymd(t);};
-let DEMO_CARRY=[{id:'示範-昨天',date:yest(),amt:64000,due:nextBiz(yest())}];
+let DEMO_CARRY=[{id:'示範-昨天',store:'陽明',date:yest(),amt:64000,paid:0,due:nextBiz(yest())}];
+let CPHOTO={}; /* 補登時拍的存款收據：報表編號 → 照片 */
+const nextDay=d=>{const t=new Date(d+'T00:00:00');t.setDate(t.getDate()+1);return ymd(t);};
 async function loadCarry(){
   const s=$('f-store').value, byId=$('f-byId').value.trim();
-  if(!NEXT_DAY.includes(s)) CARRY=[];
-  else if(!API_URL) CARRY=DEMO_CARRY.slice();
+  if(!s) CARRY=[];
+  else if(!API_URL) CARRY=DEMO_CARRY.filter(x=>x.store===s);
   else if(!byId) CARRY=null;
   else try{CARRY=(await api({action:'carry',store:s,byId})).list;}catch(err){CARRY=null;toast(err.message);}
   renderCarry(); live();
@@ -1039,13 +1060,22 @@ function renderCarry(){
    :!CARRY.length?'<p class="note ok">✓ 前面的存款都補登完了，今天不用補登。</p>'
    :CARRY.map((x,i)=>
      '<div class="blk k-cash" data-i="'+i+'"><div class="h">'+when(x.date)+' '+dowOf(x.date)+' 的現金<small>預計 '+when(x.due)+' 存入'+bank+'</small></div>'
-     +'<div class="sumline"><span>要存的金額</span><span class="v">'+fmt(x.amt)+'</span></div>'
+     +(x.paid?'<div class="note">前一天晚上已經存 <b>'+fmt(x.paid)+'</b> 元，還有一筆 <b>'+fmt(x.amt)+'</b> 元沒有存。</div>':'')
+     +'<div class="sumline"><span>'+(x.paid?'還沒存的金額':'要存的金額')+'</span><span class="v">'+fmt(x.amt)+'</span></div>'
      +'<div class="slip"><input class="amt" type="text" inputmode="numeric" aria-label="存款金額" placeholder="存款單上的金額" autocomplete="off"><button type="button" class="today" aria-pressed="false">今天</button><span class="cal"><span aria-hidden="true">📅</span><input type="date" aria-label="不是今天存的，選存款日期"></span><span class="dt"></span></div>'
+     +'<div class="actions"><label class="btnlike"><input type="file" class="c-ph" accept="image/*" capture="environment" hidden>📷 拍存款收據</label><label class="btnlike"><input type="file" class="c-ph" accept="image/*" hidden>🖼️ 上傳照片檔</label></div>'+(CPHOTO[x.id]?'<img class="qphoto" alt="存款收據預覽" style="max-width:240px" src="'+CPHOTO[x.id]+'">':'')
      +'<label class="chk"><input type="checkbox" class="c-done"> 已存入完成</label>'
      +'<div class="actions"><button type="button" class="primary c-send">補登存款</button></div></div>').join('');
   slipUi();
 }
 const carryOf=el=>{const b=el.closest('.blk');return {b,x:CARRY[+b.dataset.i],amt:n(b.querySelector('.amt').value),at:b.querySelector('input[type=date]').value};};
+$('carry-body').addEventListener('change',async e=>{
+  if(!e.target.classList.contains('c-ph')) return;
+  const f=e.target.files&&e.target.files[0], c=carryOf(e.target); if(!f) return;
+  try{CPHOTO[c.x.id]=await shrink(f);}catch(err){toast(err.message);return;}
+  const keep={amt:c.b.querySelector('.amt').value,at:c.at,i:+c.b.dataset.i}; renderCarry();
+  const b=$('carry-body').querySelector('.blk[data-i="'+keep.i+'"]'); b.querySelector('.amt').value=keep.amt; b.querySelector('input[type=date]').value=keep.at; slipUi();
+});
 $('carry-body').addEventListener('input',e=>{
   if(e.target.classList.contains('c-done')&&e.target.checked){
     const c=carryOf(e.target), bad=c.amt!==c.x.amt?'金額跟報表上的 '+fmt(c.x.amt)+' 不一樣':!c.at?'還沒選存款日期':c.at<=c.x.date?'存款日期要在營業日之後':'';
@@ -1063,9 +1093,9 @@ $('carry-body').addEventListener('click',async e=>{
   if(!byId){toast('請先填上面的填寫人登入代碼');return;}
   t.disabled=true;
   try{
-    if(API_URL){const j=await api({action:'deposit',reportId:c.x.id,byId,amt:c.amt,at:c.at});toast(j.late?'已補登（比預計日期晚，總部會看到）':'已補登存款，謝謝');}
+    if(API_URL){const j=await api({action:'deposit',reportId:c.x.id,byId,amt:c.amt,at:c.at,photo:CPHOTO[c.x.id]||undefined});toast((j.late?'已補登（比預計日期晚，總部會看到）':'已補登存款，謝謝')+(j.photo?'；存款收據照片已存':''));}
     else{DEMO_CARRY=DEMO_CARRY.filter(y=>y.id!==c.x.id);toast('示範模式：已補登（資料沒有儲存）');}
-    await loadCarry();
+    delete CPHOTO[c.x.id]; await loadCarry();
   }catch(err){toast(err.message);t.disabled=false;}
 });
 
@@ -1107,9 +1137,11 @@ function demoExp(b){
     DEMO_EXP.push(x); demoSave(); return {no:x.no};
   }
   if(b.action==='hqNew'){
-    const k=DEMO_EXP.filter(x=>x.store===b.unit&&x.date===b.date).length+1;
-    const x={no:b.unit+'-'+roc(b.date)+'-'+String(k).padStart(2,'0'),date:b.date,store:b.unit,by:b.id,byId:b.id,cat:b.cat,amt:b.amt,why:b.why,forWho:'本店',split:'',doc:b.doc,vendor:b.vendor||'',status:'已入帳',src:'管理部'};
-    DEMO_EXP.push(x); demoSave(); return {no:x.no};
+    const us=b.unit===SPLIT5?STORES:[b.unit], each=Math.floor(b.amt/us.length), rem=b.amt-each*us.length, shares=[];
+    us.forEach((u,i)=>{const k=DEMO_EXP.filter(x=>x.store===u&&x.date===b.date).length+1, a=us.length>1?each+(i<rem?1:0):b.amt;
+      const x={no:u+'-'+roc(b.date)+'-'+String(k).padStart(2,'0'),date:b.date,store:u,by:b.id,byId:b.id,cat:b.cat,amt:a,why:b.why+(us.length>1?'（五家店平均分，總額 '+fmt(b.amt)+'）':''),forWho:'本店',split:'',doc:b.doc,vendor:b.vendor||'',status:'已入帳',src:'管理部'};
+      DEMO_EXP.push(x); shares.push({unit:u,no:x.no,amt:a});});
+    demoSave(); return {no:shares[0].no,shares};
   }
   if(b.action==='hqSum'){ /* 和後端同一套算法：替別家店付的照分攤算回各店 */
     const list=[];
@@ -1292,7 +1324,7 @@ let H={cat:'',doc:''}, HSUM=null, PMODE='day';
 const hid=()=>({id:val('h-id'),code:$('h-code').value});
 function hqUi(){
   if(!$('h-unit').options.length){
-    $('h-unit').innerHTML=UNITS.map(u=>'<option>'+u+'</option>').join('');
+    $('h-unit').innerHTML=UNITS.map(u=>'<option>'+u+'</option>').join('')+'<option value="'+SPLIT5+'">五家店平均分（打一次總額，各店一張）</option>';
     $('h-filter').innerHTML='<option value="">全部單位</option>'+UNITS.map(u=>'<option>'+u+'</option>').join('');
     $('h-date').value=ymd(new Date()); $('h-month').value=$('v-month').value=ymd(new Date()).slice(0,7);
   }
@@ -1307,7 +1339,7 @@ $('h-save').addEventListener('click',async()=>{
   const btn=$('h-save'); btn.disabled=true;
   try{
     const j=await expApi(b);
-    $('h-ok').hidden=false; $('h-ok').textContent='✓ 已入帳，單號 '+j.no+'（'+b.unit+'　'+b.cat+'　'+fmt(b.amt)+' 元）'+(j.photo?'，單據照片已存檔':'')+'。要回頭看：按上面「我要查詢日結單」，選這家店和這一天。'; hPhoto('');
+    $('h-ok').hidden=false; $('h-ok').textContent=(j.shares&&j.shares.length>1?'✓ 已入帳，五家店各一張：'+j.shares.map(x=>x.unit+' '+fmt(x.amt)).join('、')+'（'+b.cat+'，總額 '+fmt(b.amt)+' 元）':'✓ 已入帳，單號 '+j.no+'（'+b.unit+'　'+b.cat+'　'+fmt(b.amt)+' 元）')+(j.photo?'，單據照片已存檔':'')+'。要回頭看：按上面「我要查詢日結單」，選這家店和這一天。'; hPhoto('');
     toast('已入帳 '+j.no+(API_URL?'':'（示範模式）'));
     for(const k of ['h-amt','h-amt2','h-why','h-vendor']) $(k).value=''; H={cat:'',doc:''}; hqUi();
     if(HSUM&&HSUM.month===b.date.slice(0,7)) loadSum(true);
@@ -1324,6 +1356,8 @@ async function loadSum(quiet){
 let HPHOTO='';
 let EPHOTO='';
 function ePhoto(d){EPHOTO=d||'';$('e-photo-img').hidden=!EPHOTO;$('e-photo-x').hidden=!EPHOTO;if(EPHOTO)$('e-photo-img').src=EPHOTO;else{$('e-photo-img').removeAttribute('src');$('e-photo').value='';$('e-photo-up').value='';}}
+let DEPM='', DPHOTO=''; /* 今天怎麼存：all／part；今天存款收據的照片（只留在這台裝置的記憶體，不進暫存） */
+function dPhoto(d){DPHOTO=d||'';$('d-photo-img').hidden=!DPHOTO;$('d-photo-x').hidden=!DPHOTO;if(DPHOTO)$('d-photo-img').src=DPHOTO;else{$('d-photo-img').removeAttribute('src');$('d-photo').value='';$('d-photo-up').value='';}}
 function hPhoto(d){HPHOTO=d||'';$('h-photo-img').hidden=!HPHOTO;$('h-photo-x').hidden=!HPHOTO;if(HPHOTO)$('h-photo-img').src=HPHOTO;else{$('h-photo-img').removeAttribute('src');$('h-photo').value='';$('h-photo-up').value='';}}
 /* 照片縮小成一張小的 JPEG 再上傳（長邊最多 1100，不夠小就再降畫質） */
 function shrink(file){
@@ -1348,6 +1382,9 @@ function shrink(file){
 }
 for(const id of ['h-photo','h-photo-up']) $(id).addEventListener('change',async e=>{const f=e.target.files&&e.target.files[0]; if(!f) return; try{hPhoto(await shrink(f));}catch(err){hPhoto('');toast(err.message);}});
 $('h-photo-x').addEventListener('click',()=>hPhoto(''));
+for(const id of ['d-photo','d-photo-up']) $(id).addEventListener('change',async e=>{const f=e.target.files&&e.target.files[0]; if(!f) return; try{dPhoto(await shrink(f));}catch(err){dPhoto('');toast(err.message);} changed();});
+$('d-photo-x').addEventListener('click',()=>{dPhoto('');changed();});
+$('dep-mode').addEventListener('click',e=>{const m=e.target.dataset.dm; if(!m||m===DEPM) return; DEPM=m; if(m==='all') $('f-later').value=''; $('f-done').checked=false; changed();});
 for(const id of ['e-photo','e-photo-up']) $(id).addEventListener('change',async e=>{const f=e.target.files&&e.target.files[0]; if(!f) return; try{ePhoto(await shrink(f));}catch(err){ePhoto('');toast(err.message);}});
 $('e-photo-x').addEventListener('click',()=>ePhoto(''));
 
@@ -1368,7 +1405,8 @@ function repHtml(j){
       +'<div class="qgrid">'
       +T('收銀',[R('營業（現金）',qF(o['營業現金'])),R('營業（刷卡）',qF(o['營業刷卡'])),isNew?R('　└ 營業發票（'+esc(o['營業發票張數'])+' 張）',qF(o['營業發票'])):'',R('預繳（現金）',qF(o['預繳現金'])),R('預繳（刷卡）',qF(o['預繳刷卡'])),isNew?R('　└ 預繳發票（'+esc(o['預繳發票張數'])+' 張）',qF(o['預繳發票'])):'',R('儲值',qF(o['儲值'])),isNew?R('　└ 儲值發票（'+esc(o['儲值發票張數'])+' 張）',qF(o['儲值發票'])):'',R('訂金（現金）',qF(o['訂金現金'])),R('訂金（刷卡）',qF(o['訂金刷卡'])),R('拆挽',qF(o['拆挽'])),R('應回現金',qF(o['收銀應回']),1),R('實回現金',qF(o['收銀實回']),1),R('誤差'+(o['收銀誤差同意']?'（已同意）':''),esc(o['收銀誤差']),1)])
       +T('電資',[R('當日總筆數',qF(o['電資筆數'])),R('刷卡金額',qF(o['電資刷卡'])),R('現金',qF(o['電資現金'])),R('支出',qF(o['電資支出'])),R('應回現金',qF(o['電資應回']),1),R('實回現金',qF(o['電資實回']),1),R('誤差'+(o['電資誤差同意']?'（已同意）':''),esc(o['電資誤差']),1)])
-      +T('憑證與存款',[R('信用卡結帳單（'+esc(o['刷卡筆數'])+' 筆）',qF(o['信用卡結帳單'])),R('發票副聯合計（'+esc(o['發票張數'])+' 張）'+(isNew?'':'　舊格式'),qF(o['發票副聯合計'])),R('今日總現金',qF(o['今日總現金']),1),R('留店現金',qF(o['留店現金'])),R('匯款（'+esc(o['存款方式'])+'）',qF(o['匯款']),1)].concat(o.slips.map(x=>R('　存款單 '+esc(String(x.at).slice(5).replace('-','/')),qF(x.amt)))).concat([R('已存入',esc(o['已存入']))]))
+      +T('憑證與存款',[R('信用卡結帳單（'+esc(o['刷卡筆數'])+' 筆）',qF(o['信用卡結帳單'])),R('發票副聯合計（'+esc(o['發票張數'])+' 張）'+(isNew?'':'　舊格式'),qF(o['發票副聯合計'])),R('今日總現金',qF(o['今日總現金']),1),R('留店現金',qF(o['留店現金'])),R('匯款（'+esc(o['存款方式'])+'）',qF(o['匯款']),1)].concat(o.slips.map(x=>R('　存款單 '+esc(String(x.at).slice(5).replace('-','/')),qF(x.amt)))).concat(qNum(o['明日存金額'])?[R('　明天才存（預計 '+esc(String(o['預計存款日']||'').slice(5).replace('-','/'))+'）',qF(o['明日存金額']))]:[]).concat([R('已存入',esc(o['已存入']))]).concat(qNum(o['訂金現金'])?[R('訂金的大禾銷售單號',esc(o['訂金銷售單號']||'（沒填）'))]:[]).concat(o['信用卡已日結']?[R('信用卡已日結',esc(o['信用卡已日結']))]:[]))
+      +(o.dphoto?'<div class="actions">'+(o.dphoto.today?'<button type="button" data-ph="存款-'+esc(o['報表編號'])+'-今日">📷 看當天的存款收據</button>':'<span class="pill warn">當天的存款沒拍收據</span>')+(o.dphoto.later?'<button type="button" data-ph="存款-'+esc(o['報表編號'])+'-補登">📷 看隔天補登的存款收據</button>':'')+'</div><div data-phbox="存款-'+esc(o['報表編號'])+'-今日"></div><div data-phbox="存款-'+esc(o['報表編號'])+'-補登"></div>':'')
       +'</div>'
       +'<div class="blk"><div class="h">自動檢核</div>'+o.checks.map(c=>'<div class="sub">'+qPill(c.r)+' '+esc(c.t)+'：'+esc(c.d)+'</div>').join('')+'</div>'
       +(o['門市備註']?'<p class="note">門市備註：'+esc(o['門市備註'])+'</p>':'')+(o['覆核說明']?'<p class="note">覆核說明：'+esc(o['覆核說明'])+'</p>':'');
@@ -1440,7 +1478,8 @@ const RECALL={bizCash:'營業現金',bizCard:'營業刷卡',preCash:'預繳現�
 async function recall(j){
   const o=j.report, N=v=>{const x=qNum(v);return x?String(x):'';}, id=val('q-id'), later=o['存款方式']==='明日預計';
   if(hasNums()&&!confirm('填寫畫面上現在的數字，會被叫回來的這一張蓋掉。\n\n確定要叫回來嗎？')) return;
-  const d={date:j.date,store:j.store,byId:id,wx:o['天氣'],f:{},memo:o['門市備註']||'',slips:later?[]:(o.slips||[]).map(x=>({amt:N(x.amt),at:x.at})),dAmt:later?N(o['匯款']):''};
+  const d={date:j.date,store:j.store,byId:id,wx:o['天氣'],f:{},memo:o['門市備註']||'',slips:later?[]:(o.slips||[]).filter(x=>!(o['明日存金額']&&x.at>j.date&&qNum(x.amt)===qNum(o['明日存金額']))).map(x=>({amt:N(x.amt),at:x.at})),dAmt:later?N(o['匯款']):'',
+    depNo:o['訂金銷售單號']||'',ncccDone:o['信用卡已日結']==='是',depM:later?'':qNum(o['明日存金額'])?'part':'all',later:N(o['明日存金額'])};
   for(const k of Object.keys(RECALL)) d.f[k]=N(o[RECALL[k]]);
   if(o['營業發票']===''&&qNum(o['發票副聯合計'])){d.f.invBiz=N(o['發票副聯合計']);d.f.invBizCnt=N(o['發票張數']);}
   const crew={}; (o.turns||[]).forEach(x=>{crew[x.name]=N(x.turns);});
@@ -1465,7 +1504,7 @@ function fmShow(k){
 $('fm').addEventListener('click',e=>{const b=e.target.closest('[data-fm]'); if(b) fmShow(b.dataset.fm);});
 function hmShow(k){
   for(const b of $('hm').children) b.classList.toggle('on',b.dataset.hm===k);
-  const map={'登打費用':'enter','全公司支出總表':'report','現金沒開發票的金額':'report','人員與權限':'staff'};
+  const map={'登打費用':'enter','全公司支出總表':'report','全公司每天下午':'report','現金沒開發票的金額':'report','人員與權限':'staff'};
   for(const pn of document.querySelectorAll('#view-hq > .panel')){const t=pn.querySelector('header').textContent, key=Object.keys(map).find(x=>t.indexOf(x)===0); if(key) pn.hidden=map[key]!==k;}
   $('hm-find').hidden=k!=='find';
   if(k==='find'){
@@ -1475,6 +1514,13 @@ function hmShow(k){
   }
 }
 $('hm').addEventListener('click',e=>{const b=e.target.closest('[data-hm]'); if(b) hmShow(b.dataset.hm);});
+for(const [id,mail] of [['k-run',false],['k-mail',true]]) $(id).addEventListener('click',async()=>{
+  const a=hid(), o=$('k-out'); if(!a.id||!a.code){toast('請先填最上面的登入代碼和密碼');return;}
+  if(!API_URL){o.hidden=false;o.textContent='示範模式：沒有接上總部試算表，不能檢核。';return;}
+  $(id).disabled=true;
+  try{const j=await api({action:'hqCheck',...a,mail}); o.hidden=false; o.textContent=j.subject+'\n\n'+j.body+(j.sent?'\n（已寄到 '+j.to.join('、')+'）':'\n（這次沒有寄信）');}
+  catch(err){toast(err.message);}finally{$(id).disabled=false;}
+});
 $('q-store').innerHTML=STORES.map(x=>'<option>'+x+'</option>').join('');
 hmShow('enter');
 /* ---------- 現金沒開發票的金額：各門市、各填寫人，可以看單月或整年累計 ---------- */
@@ -1616,6 +1662,10 @@ function readForm(){
   if(r.deferred) r.keep=0; /* 一筆全部匯款，沒有留店現金 */
   r.due=r.deferred?nextBiz($('f-date').value||ymd(new Date())):'';
   r.done=r.deferred?$('f-dDone').checked:$('f-done').checked;
+  /* v16：訂金只收現金；訂金單號；信用卡已日結；今天存全部／部分（剩下的明天存）；存款收據照片 */
+  r.v=16; r.depCard=0; r.depNo=$('f-depNo').value.trim(); r.ncccDone=$('f-ncccDone').checked; r.depMode=r.deferred?'':DEPM;
+  r.later=!r.deferred&&DEPM==='part'?Math.max(0,n($('f-later').value)):0; r.laterDue=nextDay($('f-date').value||ymd(new Date()));
+  r.depPhoto=!r.deferred&&DPHOTO?DPHOTO:undefined;
   r.slips=r.deferred?(n($('f-dAmt').value)>0?[{amt:n($('f-dAmt').value),at:r.due}]:[]):[...$('slips').children].map(d=>({amt:Math.max(0,n(d.children[0].value)),at:d.querySelector('input[type=date]').value.slice(0,10)})).filter(x=>x.amt||x.at);
   r.e1=r.posBack-posDueOf(r); r.e2=r.etuBack-(r.cash-r.exp);
   r.posAgree=r.e1!==0&&AGREE.pos===r.e1; r.etuAgree=r.e2!==0&&AGREE.etu===r.e2;
@@ -1637,7 +1687,8 @@ function live(){
       +(card?'<div class="ledcard"><span>'+card[0]+'</span><b>'+fmt(card[1])+'</b></div>':'')
       +(res?'<div class="sumline" style="margin-top:6px"><span>'+res[0]+'</span><span class="v">'+fmt(res[1])+'</span></div>':'');
   };
-  led('c-pos-how',[['營業現金',r.bizCash],['預繳現金',r.preCash],['儲值',r.topup],['訂金現金',r.depCash],['拆挽',r.swap]],[],null,['💳 這一區刷卡合計（營業＋預繳＋訂金，要等於信用卡結帳單）',r.bizCard+r.preCard+r.depCard]);
+  led('c-pos-how',[['營業現金',r.bizCash],['預繳現金',r.preCash],['預付卡儲值',r.topup],['客戶現金訂金',r.depCash],['拆挽違約金',r.swap]],[],null,['💳 這一區刷卡合計（營業＋預繳，要等於信用卡結帳單）',r.bizCard+r.preCard]);
+  { const e=$('c-dep-st'), need=r.depCash>0&&!r.depNo; e.className='st '+(need?'fail':r.depCash>0?'ok':''); e.textContent=need?'✕ 有收訂金，要填大禾銷售單號':r.depCash>0?'✓ 訂金 '+fmt(r.depCash)+'，大禾銷售單號 '+r.depNo:''; }
   $('c-posBack-due').textContent=fmt(posDueOf(r)); setDiff('c-posBack-diff',r.e1); agree('pos',r.e1);
   led('c-etu-how',[['代收收到的現金',r.cash]],[['支出（已放行的支出單）',r.exp]],null,['💳 電資刷卡（只記錄，不用回現金）',r.card]);
   $('c-etuBack-due').textContent=fmt(r.cash-r.exp); setDiff('c-etuBack-diff',r.e2); agree('etu',r.e2);
@@ -1652,20 +1703,24 @@ function live(){
     else if(on&&amt>sec) st('iv-'+k+'-st','warn','! 發票 '+fmt(amt)+' 比這一區收的 '+fmt(sec)+' 還多，金額是不是多打了一位？（只是提醒，確定沒錯可以照送）');
     else if(card>0) st('iv-'+k+'-st','ok','✓ 刷卡的發票都有開到');
     else if(on) st('iv-'+k+'-st','ok',amt?'✓ 已記錄發票 '+fmt(amt)+'（'+cnt+' 張）':'請填實際開的金額和張數');
-    else st('iv-'+k+'-st','',hasCard?'沒有刷卡，可以不勾':'有開發票再勾');
+    else st('iv-'+k+'-st',k==='top'&&r.topup>0?'warn':'',hasCard?'沒有刷卡，可以不勾':r.topup>0?'! 記得：預付卡儲值有開發票要打勾':'有開發票再勾');
   }
-  $('c-inv-sum').textContent=fmt(r.inv); $('c-inv-cnt').textContent=fmt(r.invCnt);
+  $('c-inv-card').textContent=fmt(r.bizCard+r.preCard); $('c-inv-sum').textContent=fmt(r.inv); $('c-inv-cnt').textContent=fmt(r.invCnt);
   const total=r.posBack+r.etuBack;
   $('c-due-t').textContent=(r.deferred?'明日預計匯款：'+when(r.due)+' '+dowOf(r.due)+' 要存入':'今天要存入')+bank+'的金額（自動計算）';
   $('c-due').textContent=fmt(total-r.keep);
   led('c-due-how',[['收銀實回現金',r.posBack],['電資實回現金',r.etuBack]],r.deferred?[]:[['留店現金',r.keep]],null,null);
-  $('slip-box').hidden=r.deferred; $('defer-box').hidden=!r.deferred; $('carry').hidden=!r.deferred;
+  $('slip-box').hidden=r.deferred; $('defer-box').hidden=!r.deferred; $('carry').hidden=!r.deferred&&!(CARRY&&CARRY.length);
+  for(const b of $('dep-mode').children) b.setAttribute('aria-pressed',String(b.dataset.dm===DEPM));
+  $('dep-in').hidden=!DEPM; $('later-box').hidden=DEPM!=='part';
+  $('c-later-due').textContent='預計存入日：'+when(r.laterDue)+' '+dowOf(r.laterDue)+'（自動帶入）';
+  $('c-done-l').textContent=DEPM==='part'?'今天的已存入完成，剩下的明天存':'已存入完成';
   $('f-keep').closest('.tile').hidden=r.deferred;
   $('c-dDue').textContent='預計存入日：'+when(r.due)+' '+dowOf(r.due)+'（自動帶入）';
   $('c-dSum').textContent=fmt($('f-dAmt').value);
   $('c-dLbl').textContent='明日預計（'+when(r.due)+' '+dowOf(r.due)+' 存入'+bank+'）';
   $('defer-note').textContent='正式送出後，這一筆會自動複製到明天頁面最上面的「早上先做」。明天存完錢，在那裡補登就完成。';
-  $('c-slips').textContent=fmt(r.slips.reduce((a,x)=>a+x.amt,0));
+  { const td=r.slips.reduce((a,x)=>a+x.amt,0); $('c-slips-l').textContent=r.later?'今天存 '+fmt(td)+' ＋ 明天存 '+fmt(r.later)+' ＝':'總共多少錢（自動計算）'; $('c-slips').textContent=fmt(td+r.later); }
   $('live-status').innerHTML='<span class="pill '+lv+'">'+LABEL[lv]+'</span>';
   $('live-checks').innerHTML=checksHtml(cs,true);
   slipUi();
@@ -1693,13 +1748,17 @@ function issues(pre){
   if(r.e1!==0&&!r.posAgree) a.push('收銀現金有誤差 '+diff(r.e1)+'：重新點算，或勾「同意誤差金額」');
   if(r.e2!==0&&!r.etuAgree) a.push('電資現金有誤差 '+diff(r.e2)+'：重新點算，或勾「同意誤差金額」');
   for(const [k,K,nm,hasCard] of IVS){const card=hasCard?r[k+'Card']:0; if(r['inv'+K]<card) a.push(nm+'：刷卡 '+fmt(card)+'，發票只開 '+fmt(r['inv'+K])+'，還少 '+fmt(card-r['inv'+K])+'。請重新檢查一次是不是有刷卡的發票沒開');}
+  if(r.depCash>0&&!r.depNo) a.push('有收訂金 '+fmt(r.depCash)+'：要填大禾銷售單號');
+  if(r.nccc>0&&!r.ncccDone) a.push('有刷卡：刷卡機做完日結後，要勾「今天信用卡已日結」');
   if(total===0) a.push('收銀和電資的實回現金都還沒填');
   if(r.remit+r.keep!==total) a.push('匯款 '+fmt(r.remit)+' ＋ 留店現金 '+fmt(r.keep)+' 要等於今日總現金 '+fmt(total));
-  const sum=r.slips.reduce((s,x)=>s+x.amt,0);
-  if(!r.slips.length) a.push(r.deferred?'明日預計的金額還沒再填一次':'存款單還沒填');
+  const sum=r.slips.reduce((s,x)=>s+x.amt,0)+r.later;
+  if(!r.deferred&&!DEPM) a.push('存款：要先點「今日存全部金額」或「今日存部分金額」');
+  else if(!r.slips.length) a.push(r.deferred?'明日預計的金額還沒再填一次':DEPM==='part'?'今天存的那一筆還沒填':'存款單還沒填');
   else if(r.slips.some(x=>!x.at||!x.amt)) a.push('每張存款單都要有金額和日期');
-  else if(sum!==r.remit) a.push((r.deferred?'明日預計金額 ':'存款單總共 ')+fmt(sum)+'，跟匯款 '+fmt(r.remit)+' 不一樣');
-  if(r.deferred&&CARRY&&CARRY.some(x=>x.due<=($('f-date').value||ymd(new Date())))) a.push('最上面「早上先做」還有前面的存款沒補登');
+  else if(DEPM==='part'&&!r.deferred&&r.later<=0) a.push('明天才存的金額還沒填（都存完了請改點「今日存全部金額」）');
+  else if(sum!==r.remit) a.push((r.deferred?'明日預計金額 ':r.later?'今天存＋明天存 ':'存款單總共 ')+fmt(sum)+'，跟匯款 '+fmt(r.remit)+' 不一樣');
+  if(CARRY&&CARRY.some(x=>x.due<=($('f-date').value||ymd(new Date())))) a.push('最上面「早上先做」還有前面的存款沒補登');
   if(!pre&&!r.done) a.push(r.deferred?'金額確認後，要勾「明日預計」':'存完錢後，要勾「已存入完成」');
   if(!pre&&!r.memo&&level(check(r,r.slips,$('f-date').value||ymd(new Date())))!=='ok') a.push('有待確認或不符的項目，備註要寫原因');
   return a;
@@ -1749,7 +1808,7 @@ function resetFlow(){
 /* 草稿：結帳時先填，存完錢回來再補存款單。只存在這台裝置的瀏覽器裡。 */
 const DRAFT='daily-close-draft';
 function draftData(){
-  const d={date:$('f-date').value,store:$('f-store').value,byId:$('f-byId').value,wx:WX,staff:STAFF,crew:CREW,agree:AGREE,flow:FLOW,names:NAMES,iv:IVON,sup:SUP,memo:$('f-memo').value,done:$('f-done').checked,dAmt:$('f-dAmt').value,dDone:$('f-dDone').checked,f:{},
+  const d={date:$('f-date').value,store:$('f-store').value,byId:$('f-byId').value,wx:WX,staff:STAFF,crew:CREW,agree:AGREE,flow:FLOW,names:NAMES,iv:IVON,sup:SUP,memo:$('f-memo').value,done:$('f-done').checked,dAmt:$('f-dAmt').value,dDone:$('f-dDone').checked,depNo:$('f-depNo').value,ncccDone:$('f-ncccDone').checked,depM:DEPM,later:$('f-later').value,f:{},
     slips:[...$('slips').children].map(x=>({amt:x.children[0].value,at:x.querySelector('input[type=date]').value}))};
   for(const k of ALL) d.f[k]=$('f-'+k).value;
   return d;
@@ -1771,6 +1830,7 @@ function applyDraft(d){
     if(d.flow) FLOW={printed:!!d.flow.printed,id:String(d.flow.id||''),status:String(d.flow.status||''),final:!!d.flow.final};
     if(d.iv) IVON={biz:!!d.iv.biz,pre:!!d.iv.pre,top:!!d.iv.top};
     NAMES=d.names||null; $('f-memo').value=d.memo||''; $('f-done').checked=!!d.done; $('f-dAmt').value=d.dAmt||''; $('f-dDone').checked=!!d.dDone;
+    $('f-depNo').value=d.depNo||''; $('f-ncccDone').checked=!!d.ncccDone; DEPM=d.depM==='all'||d.depM==='part'?d.depM:''; $('f-later').value=d.later||'';
     for(const k of ALL) $('f-'+k).value=(d.f&&d.f[k])||'';
     for(const [k,K] of IVS) if(n($('f-inv'+K).value)>0) IVON[k]=true;
     (d.slips&&d.slips.length?d.slips:[{}]).forEach(addSlip);
@@ -1846,7 +1906,7 @@ $('cloud-skip').addEventListener('click',()=>{
 function clearAll(){
   for(const k of ALL)$('f-'+k).value='';
   $('f-byId').value='';WX='';STAFF=null;CREW={};AGREE={pos:null,etu:null};FLOW={printed:false,id:'',status:'',final:false};NAMES=null;IVON={biz:false,pre:false,top:false};$('nocode').hidden=true;$('cloud-ask').hidden=true;CLOUD.pend=null;cloudSt('');
-  $('f-memo').value='';$('f-done').checked=false;$('f-dAmt').value='';$('f-dDone').checked=false;$('f-date').value=ymd(new Date());PREV.date=$('f-date').value;SUP='';CREWALL=false;$('recall-st').hidden=true;homeAsk();$('m-id').value='';$('m-code').value='';
+  $('f-memo').value='';$('f-done').checked=false;$('f-dAmt').value='';$('f-dDone').checked=false;$('f-depNo').value='';$('f-ncccDone').checked=false;DEPM='';$('f-later').value='';dPhoto('');$('f-date').value=ymd(new Date());PREV.date=$('f-date').value;SUP='';CREWALL=false;$('recall-st').hidden=true;homeAsk();$('m-id').value='';$('m-code').value='';
   $('slips').innerHTML='';addSlip();renderWx();renderCrew();loadExpDay(true);toast('已清空，可以重新填寫');
 }
 /* 清空要連按兩次，免得誤觸 */
@@ -1909,7 +1969,7 @@ $('btn-review').addEventListener('click',()=>busy($('btn-review'),async()=>{
   if(!API_URL){FLOW.id='示範-0001';FLOW.status='待覆核';toast('示範模式：已送主管覆核（資料沒有儲存）');return;}
   const code=$('by-code').value; if(!code) throw new Error('請填寫人輸入自己的密碼');
   const j=await api({action:'submit',store:$('f-store').value,date:$('f-date').value,...r,code});
-  $('by-code').value=''; FLOW.id=j.id; FLOW.status='待覆核'; NAMES={by:j.by}; toast('已送主管覆核，報表編號 '+j.id);
+  $('by-code').value=''; FLOW.id=j.id; FLOW.status='待覆核'; NAMES={by:j.by}; toast('已送主管覆核，報表編號 '+j.id+(j.dphoto?'（存款收據照片已存）':''));
 }));
 $('m-ok').addEventListener('click',()=>busy($('m-ok'),async()=>{
   const id=$('m-id').value.trim(), code=$('m-code').value;
@@ -1926,7 +1986,7 @@ $('m-check').addEventListener('click',()=>busy($('m-check'),async()=>{
 }));
 $('btn-send').addEventListener('click',()=>busy($('btn-send'),async()=>{
   if(API_URL) await api({action:'finalize',reportId:FLOW.id,byId:$('f-byId').value.trim()});
-  else{const r=readForm();if(r.deferred)DEMO_CARRY.push({id:'示範-'+$('f-date').value,date:$('f-date').value,amt:r.remit,due:r.due});}
+  else{const r=readForm();if(r.deferred)DEMO_CARRY.push({id:'示範-'+$('f-date').value,store:$('f-store').value,date:$('f-date').value,amt:r.remit,paid:0,due:r.due});else if(r.later)DEMO_CARRY.push({id:'示範-'+$('f-date').value,store:$('f-store').value,date:$('f-date').value,amt:r.later,paid:r.remit-r.later,due:r.laterDue});}
   FLOW.final=true; CLOUD.ver=0; cloudSt(''); loadCarry(); toast(API_URL?$('f-store').value+'店日報表已正式送出':'示範模式：流程走完了，但資料沒有儲存');
 }));
 
@@ -1979,7 +2039,7 @@ function card(o){
    +kv('營收現金（收銀實回）',o['收銀實回'])+kv('收銀誤差'+(o['收銀誤差同意']?'（填寫人已同意）':''),o['收銀誤差'])
    +kv('電資現金（電資實回）',o['電資實回'])+kv('電資支出（已放行的支出單）',o['電資支出'])+kv('電資誤差'+(o['電資誤差同意']?'（填寫人已同意）':''),o['電資誤差'])
    +(o['營業發票']!==undefined&&o['營業發票']!==''?kv('發票：營業／預繳／儲值',[o['營業發票'],o['預繳發票'],o['儲值發票']].map(v=>(Number(String(v||0).replace(/,/g,''))||0).toLocaleString('en-US')).join(' ／ ')):kv('發票合計',o['發票副聯合計']||'0'))
-   +kv('今日總現金',o['今日總現金'],1)+kv('留店現金',o['留店現金'])+kv((o['存款方式']==='明日預計'?'明日預計匯款 '+esc(o['預計存款日']||''):'匯款')+'（存入'+bank+'）',o['匯款'],1)
+   +kv('今日總現金',o['今日總現金'],1)+kv('留店現金',o['留店現金'])+(Number(String(o['明日存金額']||'').replace(/,/g,''))?kv('其中明天才存（預計 '+esc(o['預計存款日']||'')+'）',o['明日存金額']):'')+(o['訂金銷售單號']?kv('訂金的大禾銷售單號',o['訂金銷售單號']):'')+(o.dphoto?kv('當天的存款收據',o.dphoto.today?'有拍照':'沒拍'):'')+kv((o['存款方式']==='明日預計'?'明日預計匯款 '+esc(o['預計存款日']||''):'匯款')+'（存入'+bank+'）',o['匯款'],1)
    +o.slips.map((x,i)=>kv('存款單 '+(i+1)+'　'+esc(x.at),x.amt)).join('')
    +'<ul class="checks">'+o.checks.map(c=>{const lv=LV[c.r]||'warn';return '<li><span class="mark '+lv+'" aria-hidden="true">'+MARK[lv]+'</span><div><div class="t">'+esc(c.t)+'<span class="sub">（'+esc(c.r)+'）</span></div><div class="d num">'+esc(c.d)+'</div></div></li>';}).join('')+'</ul>'
    +(o['門市備註']?'<div class="note">門市備註：'+esc(o['門市備註'])+'</div>':'')
@@ -2132,15 +2192,15 @@ function buildPrint(){
    +'<div class="meta"><span>門市：<b>'+esc($('f-store').value)+'店</b></span><span>營業日：<b>'+esc(date.replace(/-/g,'/'))+' '+dowOf(date)+'</b></span><span>天氣：<b>'+esc(r.weather)+'</b></span><span>填寫人：<b>'+esc(NAMES?NAMES.by:(STAFF?STAFF.me:r.byId))+'</b></span><span>上班人員（接洽未成交組數）：<b>'+esc(r.crew.map(x=>x.name+(isGuest(x.name)?'（支援）':'')+' '+x.turns).join('、'))+'</b></span></div>'
    +'<div class="cols">'
    +'<table><caption>收銀</caption>'+tr('營業（現金）',fmt(r.bizCash))+tr('營業（刷卡）',fmt(r.bizCard))+tr('　└ 營業發票（'+r.invBizCnt+' 張）',fmt(r.invBiz))+tr('預繳（現金）',fmt(r.preCash))+tr('預繳（刷卡）',fmt(r.preCard))+tr('　└ 預繳發票（'+r.invPreCnt+' 張）',fmt(r.invPre))
-     +tr('儲值',fmt(r.topup))+tr('　└ 儲值發票（'+r.invTopCnt+' 張）',fmt(r.invTop))+tr('訂金（現金）',fmt(r.depCash))+tr('訂金（刷卡）',fmt(r.depCard))+tr('拆挽（違約金，現金）',fmt(r.swap))
+     +tr('儲值',fmt(r.topup))+tr('　└ 儲值發票（'+r.invTopCnt+' 張）',fmt(r.invTop))+tr('客戶現金訂金',fmt(r.depCash))+(r.depCash?tr('　└ 大禾銷售單號',esc(r.depNo)):'')+tr('拆挽（違約金，現金）',fmt(r.swap))
      +tr('應回現金',fmt(posDue),1)+tr('實回現金',fmt(r.posBack),1)+tr('誤差金額'+ag(r.posAgree),diff(r.e1),1)+'</table>'
    +'<div><table><caption>電資</caption>'+tr('當日總筆數',fmt(r.cnt))+tr('刷卡金額',fmt(r.card))+tr('現金',fmt(r.cash))+tr('支出（'+ex.length+' 張支出單）',fmt(r.exp))
      +tr('應回現金',fmt(etuDue),1)+tr('實回現金',fmt(r.etuBack),1)+tr('誤差金額'+ag(r.etuAgree),diff(r.e2),1)
-     +'</table><table style="margin-top:3mm"><caption>憑證</caption>'+tr('信用卡結帳單總額',fmt(r.nccc))+tr('刷卡筆數',fmt(r.ncccCnt))+tr('發票副聯合計（'+r.invCnt+' 張）',fmt(r.inv))+'</table></div>'
+     +'</table><table style="margin-top:3mm"><caption>憑證</caption>'+tr('信用卡結帳單總額',fmt(r.nccc))+tr('刷卡筆數',fmt(r.ncccCnt))+tr('今天信用卡已日結',r.ncccDone?'是':'否')+tr('今日門市刷卡發票合計（'+r.invCnt+' 張）',fmt(r.inv))+'</table></div>'
    +'<table><caption>現金結算明細</caption>'+tr('電資現金 (1)　電資實回',fmt(r.etuBack))+tr('營收現金 (2)　收銀實回',fmt(r.posBack))
      +tr('合計應匯現金 (1+2)　總額',fmt(total),1)+tr('留店現金',fmt(r.keep))+tr((r.deferred?'明日預計匯款':'匯款')+'（存入'+bank+'）',fmt(r.remit),1)
      +(r.deferred?tr('預計存入日',when(r.due)+' '+dowOf(r.due))+tr('金額再填一次',fmt(n($('f-dAmt').value)))+tr('明日預計',r.done?'是':'否'):r.slips.map((x,i)=>tr('存款單 '+(i+1)+'　'+when(x.at),fmt(x.amt))).join('')
-       +tr('總共多少錢',fmt(r.slips.reduce((s,x)=>s+x.amt,0)),1)+tr('已存入完成',$('f-done').checked?'是':'否'))+'</table>'
+       +(r.later?tr('今天存的合計',fmt(r.slips.reduce((s,x)=>s+x.amt,0)))+tr('明天才存（預計 '+when(r.laterDue)+'）',fmt(r.later)):'')+tr('總共多少錢',fmt(r.slips.reduce((s,x)=>s+x.amt,0)+r.later),1)+tr('存款收據照片',DPHOTO?'有拍':'沒拍')+tr(r.later?'今天的已存入完成':'已存入完成',$('f-done').checked?'是':'否'))+'</table>'
    +'</div>'
    +(ex.length?'<table class="vouch"><caption>支出單</caption><tr><th>單號</th><th>分類</th><th>事由</th><th>金額</th><th>開單人／簽名</th><th>放行主管／簽名</th></tr>'
      +ex.map(x=>'<tr><td>'+esc(x.no)+'</td><td>'+esc(x.cat)+'</td><td>'+esc(x.why)+(x.forWho&&x.forWho!=='本店'?'（'+esc(x.forWho)+(x.split?'：'+esc(x.split):'')+'）':'')+(x.custName?'<br>客戶 '+esc(x.custName)+' '+esc(x.phone||'')+' 簽收 '+sigImg(x.sigCust):'')+'</td><td class="r">'+fmt(x.amt)+'</td><td>'+esc(x.by)+' '+sigImg(x.sigBy)+'</td><td>'+(x.reviewer?esc(x.reviewer)+' '+sigImg(x.sigRv):'待放行')+'</td></tr>').join('')+'</table>':'')
