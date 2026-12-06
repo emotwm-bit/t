@@ -2247,7 +2247,9 @@ body{background:var(--bg)}
 .v17-chips{display:flex;flex-wrap:wrap;gap:8px}
 .v17-chips button{min-height:44px;font-weight:700}
 .v17-chips button[aria-pressed="true"]{background:var(--fg);color:var(--surface);border-color:var(--fg)}
-.v17-ret{display:grid;grid-template-columns:repeat(4,minmax(0,130px));gap:12px}
+.v17-ret{display:grid;grid-template-columns:repeat(5,minmax(0,130px));gap:12px}
+#view-fill .panel>header{white-space:nowrap}
+#v17-ret .chk{font-size:18px;font-weight:900;margin-top:12px;padding:12px 14px;border:2px solid var(--fg);border-radius:10px;background:#FFF1B8}
 #v17-R .pair,#v17-R .two{grid-template-columns:1fr}
 #v17-due .due .big{font-size:44px;font-weight:900;line-height:1.1}
 #v17-due{padding:14px 16px;display:flex;flex-direction:column;gap:8px}
@@ -2386,12 +2388,15 @@ body{background:var(--bg)}
 
   /* 送回總部的單據：張數系統先帶，數過再按正確 */
   const pc6s=F.querySelectorAll('.panel.pc6'), pc6=pc6s[pc6s.length-1];
-  const RET=[['a','刷卡日結單'],['b','信用卡簽單'],['c','刷卡發票副聯'],['d','客人簽名的傳票']];
-  const retP=el('div',{class:'panel pc5',id:'v17-ret'},'<header>送回總部的單據</header><div class="body"><p class="sub">張數系統先帶好。數過實際的張數，一樣就勾「張數正確」；不一樣就直接改數字。</p><div class="v17-ret">'
+  const RET=[['a','刷卡日結單'],['b','信用卡簽單'],['c','刷卡發票副聯'],['d','客人簽名的傳票'],['e','支出傳票']];
+  /* 2026/12/06 總經理：各步驟標題改成白話 */
+  const setH=(p,t)=>{if(!p) return; const h=p.querySelector('header'), sp=h.firstElementChild&&h.firstElementChild.tagName==='SPAN'?h.firstElementChild:null; if(sp) sp.textContent=t; else h.textContent=t;};
+  setH(F.querySelector('.panel.pc3'),'倚盟收銀機'); setH(F.querySelector('.panel.pc4'),'台哥大代收電資'); setH(F.querySelector('.panel.pc5'),'今天要回的單據憑證'); setH(pc6,'存款回倚盟');
+  const retP=el('div',{class:'panel pc5',id:'v17-ret'},'<header>檢查回送的單據</header><div class="body"><p class="sub">張數系統先帶好。數過實際的張數，一樣就勾最下面那一格；不一樣就直接改數字。</p><div class="v17-ret">'
     +RET.map(([k,l])=>'<label class="tile"><span>'+l+'</span><input class="amt" type="text" inputmode="numeric" id="v17-ret-'+k+'" autocomplete="off"></label>').join('')
-    +'</div><label class="chk" for="v17-retOk"><input type="checkbox" id="v17-retOk"> 張數正確</label></div>');
+    +'</div><label class="chk" for="v17-retOk"><input type="checkbox" id="v17-retOk"> 已全部核對正確，張數正確</label></div>');
   pc6.after(retP);
-  const retAuto=()=>({a:n($('f-nccc').value)>0?1:0,b:n($('f-ncccCnt').value),c:['Biz','Pre','Top'].reduce((s,K)=>s+n(($('f-inv'+K+'Cnt')||{}).value),0),d:(typeof EXPDAY!=='undefined'&&EXPDAY||[]).filter(x=>x.status==='已放行'&&x.sigCust).length});
+  const retAuto=()=>({a:n($('f-nccc').value)>0?1:0,b:n($('f-ncccCnt').value),c:['Biz','Pre','Top'].reduce((s,K)=>s+n(($('f-inv'+K+'Cnt')||{}).value),0),d:(typeof EXPDAY!=='undefined'&&EXPDAY||[]).filter(x=>x.status==='已放行'&&x.sigCust).length,e:(typeof EXPDAY!=='undefined'&&EXPDAY||[]).filter(x=>x.status==='已放行').length});
   function retSync(){const a=retAuto(); for(const [k] of RET){const i=$('v17-ret-'+k); if(document.activeElement===i) continue; const v=X.ret[k]!=null&&X.ret[k]!==''?X.ret[k]:a[k]; if(String(i.value)!==String(v)) i.value=v;}}
   retP.addEventListener('input',e=>{const m=e.target.id.match(/^v17-ret-(\w)$/); if(m){X.ret[m[1]]=e.target.value===''?null:n(e.target.value); X.retOk=false; $('v17-retOk').checked=false; save();}});
   $('v17-retOk').addEventListener('change',e=>{X.retOk=e.target.checked; save();});
@@ -2418,10 +2423,11 @@ body{background:var(--bg)}
     if(cardNow()) p.push('刷卡發票'+(X.invOk?'已數過':'未確認'));
     if(typeof DEPM!=='undefined'&&DEPM==='part'&&n(later.value)&&X.laterWhy) p.push('明日存原因 '+X.laterWhy);
     const a=retAuto(), v=k=>X.ret[k]!=null&&X.ret[k]!==''?X.ret[k]:a[k];
-    p.push('送回 日結單'+v('a')+' 簽單'+v('b')+' 發票'+v('c')+' 傳票'+v('d')+(X.retOk?' 已點':' 未點'));
+    p.push('送回 日結單'+v('a')+' 簽單'+v('b')+' 發票'+v('c')+' 客簽傳票'+v('d')+' 支出傳票'+v('e')+(X.retOk?' 已點':' 未點'));
     return '〔附〕'+p.join('；');
   }
   window.v17Suffix=suffix; window.v17X=()=>X;
+  window.v17Clear=k=>{if(k===1){X.dep=[];X.off=[];X.swapNo='';X.other='';X.otherNote='';} if(k===3)X.invOk=false; if(k===4)X.laterWhy=''; if(k===5){X.ret={};X.retOk=false;} save(); draw(); tick();};
   const api0=api;
   api=async function(body){
     if(body&&body.action==='submit'){if(!window.v17InvOk()) throw new Error('第 4 步還沒完成：請數過發票，勾「我數過了，刷卡的發票都開了」');
@@ -2484,6 +2490,42 @@ button.primary:active{box-shadow:0 1px 0 var(--fg)}
 #v17-steps li.done button{color:#14502A}
 #v17-steps li.now .dot{border-color:#17301F;border-width:3px;color:#17301F;background:#FFF1B8}
 #v17-steps li.now button{color:#17301F}
+.v17-off{display:none!important}
+#view-fill form>.actions>.clear,#v17-L>.actions:has(>.clear){display:none}
+#view-fill .panel.pc8>header{display:flex;align-items:center;justify-content:space-between;gap:8px}
+#v17-p8help{flex:none;min-height:34px;padding:0 14px;border-radius:999px;border:2px solid #E8791A;background:#FFF3E6;color:#B4540A;font-size:14px;font-weight:900;cursor:pointer}
+#v17-p8help[aria-expanded=true]{background:#E8791A;color:#fff}
+#v17-p8txt{background:#FFF3E6;border-radius:10px;padding:10px 12px;font-size:14px;line-height:1.6;color:var(--fg)}
+#v17-p8bar{list-style:none;margin:0 0 10px;padding:0;display:flex;align-items:flex-start}
+#v17-p8bar li{flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;position:relative;font-size:13px;font-weight:700;color:var(--muted);text-align:center}
+#v17-p8bar li+li::before{content:'';position:absolute;top:15px;right:50%;width:100%;height:3px;background:#CBD5CD;z-index:0}
+#v17-p8bar .dot{position:relative;z-index:1;width:32px;height:32px;border-radius:50%;display:grid;place-items:center;background:#fff;border:3px solid #CBD5CD;font-weight:900;font-size:15px;color:var(--muted)}
+#v17-p8bar li.now .dot{border-color:#E8791A;color:#B4540A;background:#FFF3E6}
+#v17-p8bar li.now{color:var(--fg)}
+#v17-p8bar li.done .dot{background:#1E6B3A;border-color:#1E6B3A;color:#fff}
+#v17-p8bar li.done{color:#1E6B3A}
+#v17-p8bar li.done+li::before,#v17-p8bar li.done::before{background:#1E6B3A}
+#v17-p8bar li:first-child::before{display:none}
+.step.v17-done>.n{background:#1E6B3A!important;color:#fff!important;border-color:#1E6B3A!important}
+.panel.pc3>header .clear{display:none}
+#v17-wz{display:flex;gap:10px;align-items:center;flex-wrap:wrap;position:sticky;bottom:0;z-index:5;background:var(--bg);padding:10px 0 12px}
+#v17-wz .sp{flex:1}
+#v17-wz button{min-height:52px;padding:0 20px;border-radius:999px;font-size:17px;font-weight:900;border:2px solid var(--fg);background:#fff;color:var(--fg);cursor:pointer}
+#v17-wz button:disabled{opacity:.35;cursor:default}
+#v17-clr{border-color:#6B3FA0!important;color:#6B3FA0!important;background:#F3ECFB!important;font-size:15px!important}
+#v17-clr[data-arm]{background:#6B3FA0!important;color:#fff!important}
+#v17-next{background:var(--fg)!important;color:#fff!important;font-size:19px!important;padding:0 28px!important}
+#v17-next.ok{background:#1E6B3A!important;border-color:#1E6B3A!important}
+#v17-steps li.at .dot{outline:3px solid var(--fg);outline-offset:2px}
+#v17-steps li.at .lb{font-weight:900;text-decoration:underline;text-underline-offset:4px}
+#v17-L>.panel:not(.v17-off){box-shadow:0 10px 28px rgba(23,48,31,.16)}
+#todo{height:0!important;min-height:0!important;overflow:hidden!important;padding:0!important;border:0!important;margin:0!important}
+#v17-miss{border:2px solid #C0392B;border-radius:14px;background:#FDECEA;padding:10px 12px;display:flex;flex-direction:column;gap:6px}
+#v17-miss[hidden]{display:none}
+#v17-miss .t{font-size:17px;font-weight:900;color:#8E2A20}
+#v17-miss button{display:flex;align-items:center;gap:8px;text-align:left;min-height:40px;padding:4px 10px;border:1px solid #E3A9A2;border-radius:10px;background:#fff;font-size:16px;font-weight:700;color:#17301F;cursor:pointer}
+#v17-miss .ar{color:#C0392B;font-weight:900;font-size:18px}
+#v17-miss b{flex:none;width:24px;height:24px;border-radius:6px;background:#17301F;color:#fff;font-size:14px;display:grid;place-items:center}
 #v17-steps .cnt{flex:none;font-weight:900;font-size:15px;white-space:nowrap}
 @media (min-width:1000px){#v17-R{top:84px;max-height:calc(100vh - 92px)}}
 @media (max-width:560px){#v17-steps .lb{font-size:11px}#v17-steps .cnt{display:none}}
@@ -2527,12 +2569,12 @@ button.primary:active{box-shadow:0 1px 0 var(--fg)}
 
   /* ---------- 六步驟進度 ---------- */
   const pc6s=F.querySelectorAll('.panel.pc6:not(#carry)');
-  const STEPS=[['開頭',F.querySelector('.panel.pc1')],['收銀',F.querySelector('.panel.pc3')],['電資',F.querySelector('.panel.pc4')],['憑證',F.querySelector('.panel.pc5:not(#v17-ret)')],['存款',pc6s[pc6s.length-1]],['送回單據',$('v17-ret')]];
+  const STEPS=[['開頭',F.querySelector('.panel.pc1')],['收銀',F.querySelector('.panel.pc3')],['電資',F.querySelector('.panel.pc4')],['憑證',F.querySelector('.panel.pc5:not(#v17-ret)')],['存款',pc6s[pc6s.length-1]],['回送單據',$('v17-ret')]];
   STEPS.forEach(([l,p],i)=>{const h=p&&p.querySelector('header'); if(h&&!h.querySelector('.v17-no')){const b=document.createElement('b'); b.className='v17-no'; b.textContent=i+1; (h.firstElementChild&&h.firstElementChild.tagName==='SPAN'?h.firstElementChild:h).prepend(b);}});
   const nav=document.createElement('nav'); nav.id='v17-steps'; nav.setAttribute('aria-label','填寫進度');
   nav.innerHTML='<ol>'+STEPS.map(([l],i)=>'<li><button type="button" data-i="'+i+'"><span class="dot">'+(i+1)+'</span><span class="lb">'+l+'</span></button></li>').join('')+'</ol><div class="cnt" id="v17-cnt"></div>';
   F.prepend(nav);
-  nav.addEventListener('click',e=>{const b=e.target.closest('button'); if(!b) return; const p=STEPS[+b.dataset.i][1]; if(p){const y=p.getBoundingClientRect().top+window.scrollY-nav.offsetHeight-6; window.scrollTo({top:y,behavior:'smooth'});}});
+  nav.addEventListener('click',e=>{const b=e.target.closest('button'); if(b) go(+b.dataset.i,true);});
   const has=id=>String(($(id)||{}).value||'').trim()!=='';
   function doneList(){
     let r; try{r=readForm();}catch(e){return [false,false,false,false,false,false];}
@@ -2555,6 +2597,74 @@ button.primary:active{box-shadow:0 1px 0 var(--fg)}
   }
   ['input','change','click'].forEach(ev=>F.addEventListener(ev,()=>setTimeout(paint,60)));
   setInterval(paint,1200); paint();
+
+  /* ---------- 一次只看一步（2026/12/06 總經理：不要一直往下拉；每一步自己清空） ---------- */
+  const L=$('v17-L'), idx=new Map(STEPS.map(([l,p],i)=>[p,i])); let g=0, cur=0;
+  [...L.children].forEach(c=>{if(idx.has(c)) g=idx.get(c); c.dataset.st=g;});
+  const wz=document.createElement('div'); wz.id='v17-wz';
+  wz.innerHTML='<button type="button" id="v17-clr">清空這一步</button><span class="sp"></span><button type="button" id="v17-prev">← 上一步</button><button type="button" id="v17-next">下一步 →</button>';
+  L.appendChild(wz);
+  function wzPaint(){const d=doneList(), nx=$('v17-next'); nx.classList.toggle('ok',!!d[cur]); nx.textContent=cur===5?(d[cur]?'都填好了，去檢核送出 →':'去檢核送出 →'):(d[cur]?'這一步完成，下一步 →':'下一步 →');
+    [...nav.querySelectorAll('li')].forEach((li,i)=>li.classList.toggle('at',i===cur));}
+  function go(i,top){cur=Math.max(0,Math.min(5,i)); [...L.children].forEach(c=>{if(c.dataset.st!=null) c.classList.toggle('v17-off',+c.dataset.st!==cur);});
+    $('v17-prev').disabled=cur===0; const c=$('v17-clr'); delete c.dataset.arm; c.textContent='清空第 '+(cur+1)+' 步'; last=''; paint(); wzPaint();
+    if(top) window.scrollTo({top:Math.max(0,F.getBoundingClientRect().top+window.scrollY-4),behavior:'smooth'});}
+  $('v17-prev').addEventListener('click',()=>go(cur-1,true));
+  $('v17-next').addEventListener('click',()=>{if(cur<5) return go(cur+1,true); const p=F.querySelector('.panel.pc8')||$('v17-R'); const y=p.getBoundingClientRect().top+window.scrollY-nav.offsetHeight-6; window.scrollTo({top:y,behavior:'smooth'});});
+  function clearStep(k){
+    const fire=e=>{e.dispatchEvent(new Event('input',{bubbles:true})); e.dispatchEvent(new Event('change',{bubbles:true}));};
+    [...L.children].filter(c=>+c.dataset.st===k).forEach(c=>c.querySelectorAll('input,textarea,select').forEach(e=>{
+      if(e.id==='f-date'||e.id==='f-store'||e.type==='file'||e.type==='button') return;
+      if(e.type==='checkbox'||e.type==='radio'){if(e.checked){e.checked=false; fire(e);}} else if(e.value!==''&&e.id!=='f-exp'){e.value=''; fire(e);}}));
+    try{
+      if(k===0){WX=''; CREW={}; CREWALL=false; renderWx(); renderCrew();}
+      if(k===1){AGREE.pos=null;}
+      if(k===2){AGREE.etu=null;}
+      if(k===3){IVON={biz:false,pre:false,top:false};}
+      if(k===4){DEPM=''; $('slips').innerHTML=''; addSlip(); dPhoto('');}
+    }catch(e){}
+    window.v17Clear(k); try{changed();}catch(e){try{live();}catch(_){}}
+    last=''; paint(); wzPaint(); toast0('第 '+(k+1)+' 步清空了，其他步驟的內容都還在');
+  }
+  $('v17-clr').addEventListener('click',()=>{const b=$('v17-clr'); if(b.dataset.arm){delete b.dataset.arm; clearStep(cur); b.textContent='清空第 '+(cur+1)+' 步'; return;}
+    b.dataset.arm='1'; b.textContent='再按一次，確定清空第 '+(cur+1)+' 步'; setTimeout(()=>{if(b.dataset.arm){delete b.dataset.arm; b.textContent='清空第 '+(cur+1)+' 步';}},4000);});
+  setInterval(wzPaint,700);
+  {const d0=doneList(), f=d0.indexOf(false); go(f<0?5:f,false);}
+
+  /* ---------- 忘了填什麼：短短一行，按了就跳到那一步（2026/12/06 總經理：字太多） ---------- */
+  const MISS=[[/營業日/,0,'營業日'],[/門市還沒選/,0,'門市'],[/支援/,0,'是不是來支援'],[/登入代碼/,0,'填寫人代碼'],[/天氣/,0,'天氣'],[/上班人員/,0,'上班人員'],[/早上先做/,0,'早上先做的補登'],
+    [/收銀現金有誤差/,1,'收銀現金有誤差'],[/訂金/,1,'訂金的銷售單號'],[/實回現金都還沒填/,1,'實回現金'],
+    [/支出單還沒讀到/,2,'支出單（按重新整理）'],[/沒放行/,2,'支出單還沒放行'],[/電資現金有誤差/,2,'電資現金有誤差'],
+    [/發票/,3,'刷卡發票'],[/已日結/,3,'勾「信用卡已日結」'],
+    [/要等於今日總現金/,4,'匯款＋留店現金對不上'],[/要先點/,4,'今天怎麼存'],[/已存入完成|要勾「明日預計」/,4,'勾「已存入完成」'],[/存款|匯款|明日預計|明天才存|那一筆/,4,'存款單'],
+    [/備註/,-1,'備註寫原因']];
+  const miss=document.createElement('div'); miss.id='v17-miss'; miss.hidden=true; $('todo').after(miss);
+  let missKey='';
+  function missPaint(){
+    const td=$('todo'), raw=td.hidden?[]:[...td.querySelectorAll('li')].map(li=>li.textContent.trim());
+    let rows=raw.map(t=>{const m=MISS.find(x=>x[0].test(t)); return m?[m[1],m[2]]:[-1,t.split(/[：:（]/)[0].slice(0,14)];});
+    if(window.v17InvOk&&!window.v17InvOk()) rows.push([3,'勾「發票都開了」']);
+    if(raw.length&&!(window.v17X&&window.v17X().retOk)) rows.push([5,'張數還沒核對']);
+    const seen=new Set(); rows=rows.filter(r=>{const k=r.join(); if(seen.has(k)) return false; seen.add(k); return true;}).sort((a,b)=>(a[0]<0?9:a[0])-(b[0]<0?9:b[0]));
+    const key=rows.join('|'); if(key===missKey) return; missKey=key; miss.hidden=!rows.length;
+    miss.innerHTML='<div class="t">忘了填什麼</div>'+rows.map(([i,l])=>'<button type="button" data-i="'+i+'"><span class="ar">→</span>'+(i>=0?'<b>'+(i+1)+'</b>':'<b>註</b>')+'<span>'+l.replace(/</g,'&lt;')+'</span></button>').join('');
+  }
+  miss.addEventListener('click',e=>{const b=e.target.closest('button'); if(!b) return; const i=+b.dataset.i; if(i>=0) go(i,true); else $('f-memo').focus();});
+  setInterval(missPaint,600); missPaint();
+
+  /* ---------- 列印與送出：標題一行、三個節點會亮、說明收進「教學」（2026/12/06 總經理） ---------- */
+  {const p8=F.querySelector('.panel.pc8'), h=p8.querySelector('header'), sub=p8.querySelector('.body>.sub');
+    h.innerHTML='<span>列印與送出</span><button type="button" id="v17-p8help" aria-expanded="false">教學</button>';
+    if(sub){sub.id='v17-p8txt'; sub.hidden=true;}
+    $('v17-p8help').addEventListener('click',()=>{const t=$('v17-p8txt'); if(!t) return; t.hidden=!t.hidden; $('v17-p8help').setAttribute('aria-expanded',String(!t.hidden));});
+    const bar=document.createElement('ol'); bar.id='v17-p8bar'; bar.innerHTML=['列印','送主管覆核','正式送出'].map((l,i)=>'<li><span class="dot">'+(i+1)+'</span><span class="lb">'+l+'</span></li>').join('');
+    p8.querySelector('.body').prepend(bar);
+    let k8='';
+    const p8Paint=()=>{let f; try{f=FLOW;}catch(e){return;} const d=[!!f.printed||!!f.status||!!f.final, f.status==='已覆核'||!!f.final, !!f.final], wait=f.status==='待覆核'&&!f.final;
+      const key=d.join()+wait; if(key===k8) return; k8=key; const now=d.indexOf(false);
+      [...bar.children].forEach((li,i)=>{li.className=d[i]?'done':i===now?'now':''; li.querySelector('.dot').textContent=d[i]?'✓':i+1; if(i===1) li.querySelector('.lb').textContent=wait?'等主管放行':'送主管覆核';});
+      ['st1','st2','st3'].forEach((id,i)=>{const e=$(id); if(e) e.classList.toggle('v17-done',d[i]);});};
+    setInterval(p8Paint,500); p8Paint();}
 
   /* 自動檢核：還沒填的那一項先顯示灰色「還沒填」，免得空白表單就全部打勾 */
   const LC=$('live-checks'), LS=$('live-status');
