@@ -2791,6 +2791,26 @@ button.primary:active{box-shadow:0 1px 0 var(--fg)}
   ['input','change','click'].forEach(ev=>document.addEventListener(ev,e=>{if(e.target!==rm) setTimeout(paint,60);}));
   setInterval(paint,800); paint();
 })();
+
+/* ===== v17j（2026/12/06 總經理）：自動檢核標題寫幾個項目（數字放大）＋「重新檢查」按鈕 ===== */
+(function(){
+  const $=id=>document.getElementById(id), list=$('live-checks'), p7=list&&list.closest('.panel'); if(!p7) return;
+  const css=document.createElement('style'); css.textContent='#view-fill .panel.pc7>header{display:flex;align-items:center;justify-content:space-between;gap:8px}#v17-ckn{font-size:34px;font-weight:900;line-height:1;margin:0 4px;vertical-align:-3px}#v17-ckre{flex:none;display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:0 14px;border-radius:999px;border:2px solid var(--fg);background:#fff;color:var(--fg);font-size:15px;font-weight:900;cursor:pointer;box-shadow:0 3px 0 var(--fg)}#v17-ckre:active{transform:translateY(2px);box-shadow:0 1px 0 var(--fg)}#v17-ckre .ic{display:inline-block;font-size:20px;line-height:1}#v17-ckre.spin .ic{animation:v17spin .6s linear}@keyframes v17spin{to{transform:rotate(360deg)}}#v17-ckmsg{font-size:13px;font-weight:700;color:#1E6B3A;min-height:18px}';
+  document.head.appendChild(css);
+  const h=p7.querySelector('header');
+  h.innerHTML='<span>自動檢核<b id="v17-ckn">0</b>個項目</span><button type="button" id="v17-ckre" aria-label="重新檢查一次"><span class="ic" aria-hidden="true">↻</span>重新檢查</button>';
+  const msg=document.createElement('div'); msg.id='v17-ckmsg'; msg.setAttribute('aria-live','polite'); p7.querySelector('.body').prepend(msg);
+  const count=()=>{const n=String(list.children.length); if($('v17-ckn').textContent!==n) $('v17-ckn').textContent=n;};
+  let t=0;
+  $('v17-ckre').addEventListener('click',async()=>{const b=$('v17-ckre'); b.classList.remove('spin'); void b.offsetWidth; b.classList.add('spin');
+    try{if(typeof loadExpDay==='function') await loadExpDay(true);}catch(e){}
+    try{live();}catch(e){}
+    document.dispatchEvent(new Event('change',{bubbles:true}));
+    await new Promise(r=>setTimeout(r,250)); count(); const d=new Date(), its=[...list.children], idle=its.filter(li=>li.classList.contains('v17-idle')).length, ok=its.filter(li=>!li.classList.contains('v17-idle')&&/^✓/.test(li.textContent.trim())).length;
+    msg.textContent='已重新檢查（'+String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')+'）：通過 '+ok+' 項'+(its.length-ok-idle?'、要處理 '+(its.length-ok-idle)+' 項':'')+(idle?'、還沒填 '+idle+' 項':'');
+    clearTimeout(t); t=setTimeout(()=>{msg.textContent='';},6000);});
+  setInterval(count,800); count();
+})();
 </script>
 
 <style id="v17f-css">
