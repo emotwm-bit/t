@@ -2639,7 +2639,7 @@ button.primary:active{box-shadow:0 1px 0 var(--fg)}
     [/收銀現金有誤差/,1,'點「我確認今日多／少錢」'],[/訂金/,1,'訂金的銷售單號'],[/實回現金都還沒填/,1,'實回現金'],
     [/支出單還沒讀到/,2,'支出單（按重新整理）'],[/沒放行/,2,'支出單還沒放行'],[/電資現金有誤差/,2,'點「我確認今日多／少錢」'],
     [/發票/,3,'刷卡發票'],[/已日結/,3,'勾「信用卡已日結」'],
-    [/要等於今日總現金/,4,'匯款＋留店現金對不上'],[/要先點/,4,'今天怎麼存'],[/已存入完成|要勾「明日預計」/,4,'勾「已存入完成」'],[/存款|匯款|明日預計|明天才存|那一筆/,4,'存款單'],
+    [/要等於今日總現金/,4,'留店現金比今天的現金還多'],[/要先點/,4,'今天怎麼存'],[/已存入完成|要勾「明日預計」/,4,'勾「已存入完成」'],[/存款|匯款|明日預計|明天才存|那一筆/,4,'存款單'],
     [/備註/,-1,'備註寫原因']];
   const miss=document.createElement('div'); miss.id='v17-miss'; miss.hidden=true; $('todo').after(miss);
   let missKey='';
@@ -2767,9 +2767,28 @@ button.primary:active{box-shadow:0 1px 0 var(--fg)}
     if(!m||r.deferred){plan.hidden=true; return;}
     const today=(r.slips||[]).reduce((a,x)=>a+(+x.amt||0),0), later=m==='part'?(+r.later||0):0, remit=+r.remit||0, sum=today+later, ok=remit>0&&sum===remit&&(m!=='part'||later>0);
     const html=(m==='part'?'今天存 '+f(today)+'　＋　明天存 '+f(later)+'　＝　'+f(sum):'今天存 '+f(today))
-      +'<small>'+(!remit?'上面的「匯款（銀行）」還沒填':ok?'✓ 跟匯款 '+f(remit)+' 一樣'+(m==='part'?'。明天一打開日結單，最上面會提醒要存 '+f(later)+'，最晚下午 1 點前':''):m==='part'&&today>=remit?'今天存的已經等於或超過匯款 '+f(remit)+'，沒有剩下的要明天存，請改點「今日存全部」':'跟匯款 '+f(remit)+' 差 '+f(Math.abs(remit-sum))+'，要一樣才能送')+'</small>';
+      +'<small>'+(!remit?'收銀、電資的實回現金還沒填，還不知道今天要存多少':ok?'✓ 跟今天要存的 '+f(remit)+' 一樣'+(m==='part'?'。明天一打開日結單，最上面會提醒要存 '+f(later)+'，最晚下午 1 點前':''):m==='part'&&today>=remit?'今天存的已經等於或超過要存的 '+f(remit)+'，沒有剩下的要明天存，請改點「今日存全部」':'跟今天要存的 '+f(remit)+' 差 '+f(Math.abs(remit-sum))+'，要一樣才能送')+'</small>';
     plan.hidden=false; plan.className=!remit?'':ok?'ok':'bad'; if(plan.dataset.h!==html){plan.dataset.h=html; plan.innerHTML=html;}}
   ['input','change','click'].forEach(ev=>document.addEventListener(ev,()=>setTimeout(paint,120)));
+  setInterval(paint,800); paint();
+})();
+
+/* ===== v17i（2026/12/06 總經理）：匯款那一格改成「今天全部要存的現金」，系統自動帶（收銀實回＋電資實回−留店現金），不用自己打 ===== */
+(function(){
+  const $=id=>document.getElementById(id), rm=$('f-remit'); if(!rm||typeof readForm!=='function') return;
+  const lab=rm.closest('.tile').querySelector('span');
+  rm.readOnly=true; rm.tabIndex=-1;
+  const css=document.createElement('style'); css.textContent='#f-remit[readonly]{background:#FFF8D9!important;border:2px solid #E3BF3A!important;border-style:solid!important;font-size:26px!important;font-weight:900!important;color:var(--fg)!important}';
+  document.head.appendChild(css);
+  let lt='';
+  function paint(){let r; try{r=readForm();}catch(e){return;}
+    const total=(+r.posBack||0)+(+r.etuBack||0), keep=+r.keep||0, v=total>0?Math.max(0,total-keep):0, t=v?String(v):'';
+    const bank=(lab.querySelector('.bank-l')||{}).textContent||'';
+    const h='今天全部要存的現金<small class="hn">自動帶：收銀實回 '+(+r.posBack||0).toLocaleString('en-US')+' ＋ 電資實回 '+(+r.etuBack||0).toLocaleString('en-US')+(keep?' − 留店現金 '+keep.toLocaleString('en-US'):'')+(bank?'　存到 '+bank.replace(/[（）()]/g,'').replace(/^匯款/,''):'')+'</small>';
+    if(lt!==h){lt=h; const b=lab.querySelector('.bank-l'); lab.innerHTML=h; if(b){b.hidden=true; lab.appendChild(b);}}
+    if(keep>total&&total>0){} 
+    if(rm.value!==t){rm.value=t; rm.dispatchEvent(new Event('input',{bubbles:true}));}}
+  ['input','change','click'].forEach(ev=>document.addEventListener(ev,e=>{if(e.target!==rm) setTimeout(paint,60);}));
   setInterval(paint,800); paint();
 })();
 </script>
