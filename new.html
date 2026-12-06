@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex">
-<title>門市日結檢核（新版試用）</title>
+<title>門市日結檢核</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chiron+GoRound+TC:wght@500;700;900&family=Noto+Sans+TC:wght@400;500;700&display=swap">
 <style>
 :root{
@@ -2216,6 +2216,8 @@ $('e-date').value=ymd(new Date());
 loadDraft(); renderWx(); renderCrew(); homeAsk(); renderCarry(); renderExpForm(); live(); route(); loadCarry();
 if(API_URL&&STAFF&&!STAFF.homes&&$('f-byId').value.trim()) loadStaff(); /* 改版前存的草稿：補上所屬門市 */
 </script>
+<!-- 2026/12/06 切換成新版；卡住時可以回舊版 -->
+<div id="v17-fallback" style="max-width:1200px;margin:10px auto 24px;padding:10px 14px;border:2px dashed #B9C6BD;border-radius:12px;font-size:15px;color:#48584D;text-align:center">這是 12/6 換上的新版。如果卡住沒辦法送出，<a href="old.html" style="font-weight:900;color:#B4540A">按這裡改用舊版</a>，並跟總部說卡在哪裡。</div>
 <!-- ===== v17（2026/12/06）：橫式兩欄、積木風、說明改灰色小字、少用的收款收合、訂金多筆、送回單據、明日存自動算 =====
      這一段是「疊上去」的：上面 v16 的計算、檢核、送出都沒有改。新欄位先寫進備註（〔附〕開頭），等後端下一版再搬到獨立欄位。 -->
 <style id="v17-css">
