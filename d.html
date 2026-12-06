@@ -2702,8 +2702,9 @@ button.primary:active{box-shadow:0 1px 0 var(--fg)}
   const stamp=()=>{const c=$('e-sig'), g=c.getContext('2d'); try{c.blank&&c.blank();}catch(e){} g.save(); g.fillStyle='#111'; g.font='bold '+Math.round(c.height/5)+'px sans-serif'; g.textBaseline='middle'; g.fillText('密碼確認 '+(($('e-id')||{}).value||'').trim().slice(0,12),c.width*.06,c.height/2); g.restore(); c.dataset.ink='99';};
   document.addEventListener('click',e=>{if(e.target&&e.target.id==='e-save') stamp();},true);
   /* 多張照片：後端一張支出單只收一張圖，所以把幾張由上到下接成一張再送 */
-  const MAX=3, fld=$('e-photo').closest('.field'), lab=fld.querySelector('span');
-  lab.textContent='單據照片'; const hint=document.createElement('small'); hint.className='hn'; hint.textContent='發票、收據、紙本支出單都拍進來，最多 '+MAX+' 張，主管放行時看得到'; lab.appendChild(hint);
+  const MAX=8, fld=$('e-photo').closest('.field'), lab=fld.querySelector('span');
+  lab.textContent='單據照片'; const hint=document.createElement('small'); hint.className='hn'; hint.textContent='選擇上傳單據的方式。主管放行時看得到';
+  {const bs=fld.querySelectorAll('label.btnlike'); const setT=(l,t)=>{[...l.childNodes].forEach(n=>{if(n.nodeType===3) n.remove();}); l.appendChild(document.createTextNode(t));}; if(bs[0]) setT(bs[0],'拍照'); if(bs[1]) setT(bs[1],'上傳圖片檔');} lab.appendChild(hint);
   $('e-photo-up').multiple=true;
   const cnt=document.createElement('div'); cnt.id='v17-phn'; const dup=document.createElement('div'); dup.id='v17-phdup'; dup.hidden=true; const box=document.createElement('div'); box.id='v17-ph';
   fld.append(cnt,dup,box);
@@ -2718,12 +2719,12 @@ button.primary:active{box-shadow:0 1px 0 var(--fg)}
       out=c.toDataURL('image/jpeg',q); if(out.length<=200000) return ep0(out); if(q>.4) q-=.1; else W=Math.round(W*.85);}
     throw new Error('這幾張照片合起來太大，請拿掉一張');
   }
-  function draw(){cnt.textContent=LIST.length?'已傳 '+LIST.length+' 張'+(LIST.length>=MAX?'（滿了）':''):''; box.innerHTML=LIST.map((x,i)=>'<div class="th"><img src="'+x.data+'" alt="第 '+(i+1)+' 張單據照片"><b>'+(i+1)+'</b><button type="button" data-rm="'+i+'" aria-label="拿掉第 '+(i+1)+' 張">×</button></div>').join('');}
+  function draw(){cnt.textContent=LIST.length?'已傳 '+LIST.length+' 張':''; box.innerHTML=LIST.map((x,i)=>'<div class="th"><img src="'+x.data+'" alt="第 '+(i+1)+' 張單據照片"><b>'+(i+1)+'</b><button type="button" data-rm="'+i+'" aria-label="拿掉第 '+(i+1)+' 張">×</button></div>').join('');}
   const sayDup=t=>{dup.textContent=t; dup.hidden=false; clearTimeout(dupT); dupT=setTimeout(()=>{dup.hidden=true;},5000);};
   document.addEventListener('change',async e=>{const t=e.target; if(!t||(t.id!=='e-photo'&&t.id!=='e-photo-up')) return; e.stopPropagation();
     const fs=[...(t.files||[])]; t.value=''; let nd=0;
     for(const f of fs){
-      if(LIST.length>=MAX){toast('最多 '+MAX+' 張，要換請先按照片右上角的 × 拿掉一張'); break;}
+      if(LIST.length>=MAX){toast('照片太多張，合起來字會看不清楚。請先按照片右上角的 × 拿掉一張'); break;}
       const key=[f.name,f.size,f.lastModified].join('|');
       try{const data=await shrink(f); if(LIST.some(x=>x.key===key||x.data===data)){nd++; continue;} LIST.push({key,data});}catch(err){toast(err.message);}
     }
@@ -2858,6 +2859,20 @@ button.primary:active{box-shadow:0 1px 0 var(--fg)}
     finally{b.disabled=false;}
   });
   setInterval(()=>{let f; try{f=FLOW;}catch(e){return;} box.hidden=!f.final; if(!f.final) $('v17-re-in').hidden=true; if(send.textContent==='正式送出日報表') send.textContent='送出就不能再改囉';},500);
+})();
+
+/* ===== v17m（2026/12/06 總經理）：支出單「事由」改叫「補充說明」並排進第 3 項；存檔按鈕改「支出單存檔」；相關文字一起改 ===== */
+(function(){
+  const $=id=>document.getElementById(id), why=$('e-why'), sv=$('e-save'); if(!why||!sv) return;
+  const f=why.closest('.field'); f.classList.remove('stp'); f.querySelector('span').innerHTML='補充說明<small class="hn">一句話寫清楚</small>';
+  sv.textContent='支出單存檔';
+  const fix=t=>String(t==null?'':t).replace(/請寫事由/g,'請寫補充說明').replace(/存檔開單/g,'支出單存檔');
+  try{const t0=toast; toast=function(m){return t0(typeof m==='string'?fix(m):m);};}catch(e){}
+  try{(function walk(a){for(let i=0;i<a.length;i++){if(typeof a[i]==='string') a[i]=fix(a[i]); else if(Array.isArray(a[i])) walk(a[i]);}})(GUIDE);}catch(e){}
+  const hw=$('h-why'); if(hw){const sp=hw.closest('.field').querySelector('span'); if(sp&&/^事由/.test(sp.textContent)) sp.innerHTML='補充說明<small class="hn">例：11 月電費、公務機電話費 4 支</small>';}
+  /* 清單、列印表頭的「事由」也跟著改名 */
+  const ren=()=>document.querySelectorAll('th').forEach(th=>{if(th.textContent==='事由') th.textContent='補充說明';});
+  setInterval(ren,1500); ren(); window.addEventListener('beforeprint',ren);
 })();
 </script>
 
