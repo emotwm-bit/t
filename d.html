@@ -2905,15 +2905,27 @@ button.primary:active{box-shadow:0 1px 0 var(--fg)}
   document.head.appendChild(css);
   const name=(k,t)=>{const b=hm.querySelector('[data-hm='+k+'] b'); if(b) b.textContent=t;};
   name('enter','登打支出單'); name('find','查詢日結單'); name('staff','權限設定');
-  const OPTS=[['day','某一天的日結單（五家店交了沒、每一張內容）','find',''],['sum','每月支出總表','report','全公司支出總表'],['chk','每天下午 1 點自動檢核','report','全公司每天下午'],['inv','現金沒開發票的金額','report','現金沒開發票的金額']];
+  const OPTS=[['day','某一天的日結單（五家店交了沒、每一張內容）','find',''],['sum','每月支出總表','report','全公司支出總表'],['chk','每天下午 1 點自動檢核','report','全公司每天下午'],['inv','現金沒開發票的金額','report','現金沒開發票的金額'],['petty','零用金用了多少','report','零用金使用狀況']];
   const pick=document.createElement('div'); pick.id='v17-hq-pick'; pick.hidden=true;
   pick.innerHTML='<label for="v17-hq-sel">要查什麼</label><select id="v17-hq-sel">'+OPTS.map(o=>'<option value="'+o[0]+'">'+o[1]+'</option>').join('')+'</select>';
   $('hm-find').before(pick);
+  const petty=document.createElement('div'); petty.className='panel pc6'; petty.id='v17-petty'; petty.hidden=true;
+  petty.innerHTML='<header>零用金使用狀況</header><div class="body"><p class="sub">登打時「怎麼付的」點零用金的支出單，照登打人加總。</p><div style="display:flex;flex-wrap:wrap;gap:10px;align-items:flex-end"><label class="field" style="max-width:220px"><span>月份</span><input type="month" id="v17-petty-m"></label><button type="button" class="primary" id="v17-petty-go">查這個月</button></div><div id="v17-petty-out" class="stack"></div></div>';
+  $('view-hq').appendChild(petty);
+  const e2=t=>String(t==null?'':t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])), f2=v=>Number(v||0).toLocaleString('en-US');
+  async function pettyLoad(quiet){const out=$('v17-petty-out'), mi=$('v17-petty-m'); if(!mi.value){const d=new Date(); mi.value=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0');}
+    const a=hid(); if(!a.id||(API_URL&&!a.code)){out.innerHTML='<p class="note">請先登入。</p>'; return;}
+    try{const j=await expApi({action:'hqSum',...a,month:mi.value}), seen=new Set(), g={};
+      (j.list||[]).filter(x=>/零用金〕/.test(x.why||'')).forEach(x=>{const k=x.by||'（沒記到人）'; (g[k]=g[k]||{n:new Set(),sum:0,rows:[]}); g[k].sum+=Number(x.amt)||0; g[k].n.add(x.no); g[k].rows.push(x);});
+      const ks=Object.keys(g);
+      out.innerHTML=ks.length?ks.map(k=>'<div class="blk"><div class="h">'+e2(k)+'　這個月用零用金 '+g[k].n.size+' 張，共 '+f2(g[k].sum)+' 元</div><table class="pivot det"><tr><th>日期</th><th>單位</th><th>分類</th><th>補充說明</th><th>金額</th></tr>'+g[k].rows.sort((a,b)=>String(a.date).localeCompare(String(b.date))).map(x=>'<tr><td>'+e2(String(x.date).slice(5).replace('-','/'))+'</td><td>'+e2(x.unit)+'</td><td>'+e2(x.cat)+'</td><td>'+e2(String(x.why).replace(/\s*〔[^〕]*〕/g,''))+'</td><td class="num">'+f2(x.amt)+'</td></tr>').join('')+'</table></div>').join(''):'<p class="note ok">這個月沒有用零用金付的支出單。</p>';
+    }catch(err){if(!quiet) toast(err.message); out.innerHTML='<p class="note">'+e2(err.message)+'</p>';}}
+  $('v17-petty-go').addEventListener('click',()=>pettyLoad(false));
   const hm0=hmShow; let inQ=false;
   function apply(){const o=OPTS.find(x=>x[0]===$('v17-hq-sel').value)||OPTS[0]; inQ=true; hm0(o[2]);
     if(o[2]==='report') document.querySelectorAll('#view-hq > .panel').forEach(pn=>{const t=pn.querySelector('header').textContent; if(OPTS.some(x=>x[3]&&t.indexOf(x[3])===0)) pn.hidden=t.indexOf(o[3])!==0;});
-    for(const b of hm.children) b.classList.toggle('on',b.dataset.hm==='find'); pick.hidden=false;}
-  hmShow=function(k){if(k==='find'||k==='report'){if(k==='find'&&!inQ) $('v17-hq-sel').value='day'; return apply();} inQ=false; pick.hidden=true; return hm0(k);};
+    for(const b of hm.children) b.classList.toggle('on',b.dataset.hm==='find'); pick.hidden=false; petty.hidden=o[0]!=='petty'; if(o[0]==='petty') pettyLoad(true);}
+  hmShow=function(k){if(k==='find'||k==='report'){if(k==='find'&&!inQ) $('v17-hq-sel').value='day'; return apply();} inQ=false; pick.hidden=true; petty.hidden=true; return hm0(k);};
   $('v17-hq-sel').addEventListener('change',apply);
 })();
 
@@ -2921,14 +2933,15 @@ button.primary:active{box-shadow:0 1px 0 var(--fg)}
 (function(){
   const $=id=>document.getElementById(id); if(!$('h-photo')||!$('h-save')) return;
   const css=document.createElement('style'); css.textContent='#h-photo-img,#h-photo-x{display:none!important}#v17-hph{display:flex;flex-wrap:wrap;gap:10px;align-items:flex-start;margin-top:8px}#v17-hph .th{position:relative;width:96px;height:96px;border:2px solid var(--fg);border-radius:10px;overflow:hidden;background:#fff}#v17-hph .th img{width:100%;height:100%;object-fit:cover;display:block}#v17-hph .th b{position:absolute;left:0;top:0;background:var(--fg);color:#fff;font-size:13px;padding:1px 7px;border-bottom-right-radius:8px}#v17-hph .th button{position:absolute;right:2px;top:2px;min-height:0;width:28px;height:28px;padding:0;border-radius:50%;border:0;background:#C0392B;color:#fff;font-size:16px;font-weight:900;line-height:1;cursor:pointer}#v17-hphn{font-size:16px;font-weight:900;margin-top:8px}#v17-hphdup{display:inline-block;margin-top:8px;padding:6px 12px;border-radius:8px;background:#C0392B;color:#fff;font-size:16px;font-weight:900}#v17-hphdup[hidden]{display:none}'
-    +'.v17-hs{display:flex;flex-direction:column;gap:8px;padding:12px 0;border-top:2px dashed #D5DDD7}.v17-hs:first-child{border-top:0;padding-top:0}.v17-hh{display:flex;align-items:center;gap:10px;font-size:18px;font-weight:900}.v17-hh b{flex:none;width:30px;height:30px;border-radius:8px;background:var(--fg);color:#fff;display:grid;place-items:center;font-size:16px}.v17-hh small{font-size:13px;font-weight:500;color:var(--muted)}#v17-pay{display:flex;flex-wrap:wrap;gap:10px}#v17-pay button{min-height:48px;padding:0 20px;border-radius:999px;border:2px solid #B9C6BD;background:#fff;font-size:17px;font-weight:900;color:var(--fg);box-shadow:0 3px 0 #B9C6BD;cursor:pointer}#v17-pay button[aria-pressed=true]{background:#1E6B3A;border-color:#14502A;color:#fff;box-shadow:0 3px 0 #14502A}#v17-pay button[data-p=no][aria-pressed=true]{background:#B4540A;border-color:#8A3F06;box-shadow:0 3px 0 #8A3F06}#v17-paydate[hidden]{display:none}#v17-paydate{max-width:320px}#v17-how[hidden],#v17-how .tip[hidden]{display:none}#v17-how{display:flex;flex-direction:column;gap:8px}#v17-how .lb{font-size:14px;font-weight:700}#v17-how .bs{display:flex;flex-wrap:wrap;gap:8px}#v17-how button{min-height:44px;padding:0 16px;border-radius:999px;border:2px solid #B9C6BD;background:#fff;font-size:16px;font-weight:900;color:var(--fg);box-shadow:0 3px 0 #B9C6BD;cursor:pointer}#v17-how button[aria-pressed=true]{background:var(--fg);border-color:var(--fg);color:#fff;box-shadow:0 3px 0 #000}#v17-how .tip{background:#FFF3E6;border-radius:10px;padding:8px 12px;font-size:14px;font-weight:700;color:#8A3F06}';
+    +'.v17-hs{display:flex;flex-direction:column;gap:8px;padding:12px 0;border-top:2px dashed #D5DDD7}.v17-hs:first-child{border-top:0;padding-top:0}.v17-hh{display:flex;align-items:center;gap:10px;font-size:18px;font-weight:900}.v17-hh b{flex:none;width:30px;height:30px;border-radius:8px;background:var(--fg);color:#fff;display:grid;place-items:center;font-size:16px}.v17-hh small{font-size:13px;font-weight:500;color:var(--muted)}#v17-pay{display:flex;flex-wrap:wrap;gap:10px}#v17-pay button{min-height:48px;padding:0 20px;border-radius:999px;border:2px solid #B9C6BD;background:#fff;font-size:17px;font-weight:900;color:var(--fg);box-shadow:0 3px 0 #B9C6BD;cursor:pointer}#v17-pay button[aria-pressed=true]{background:#1E6B3A;border-color:#14502A;color:#fff;box-shadow:0 3px 0 #14502A}#v17-pay button[data-p=no][aria-pressed=true]{background:#B4540A;border-color:#8A3F06;box-shadow:0 3px 0 #8A3F06}#v17-paydate[hidden]{display:none}#v17-paydate{max-width:320px}#v17-how[hidden],#v17-how .tip[hidden]{display:none}#v17-how{display:flex;flex-direction:column;gap:8px}#v17-how .lb{font-size:14px;font-weight:700}#v17-how .bs{display:flex;flex-wrap:wrap;gap:8px}#v17-how button{min-height:44px;padding:0 16px;border-radius:999px;border:2px solid #B9C6BD;background:#fff;font-size:16px;font-weight:900;color:var(--fg);box-shadow:0 3px 0 #B9C6BD;cursor:pointer}#v17-how button[aria-pressed=true]{background:var(--fg);border-color:var(--fg);color:#fff;box-shadow:0 3px 0 #000}#v17-how .tip2{background:#E6F0FF!important;color:#1F4F9A!important}#v17-how .tip{background:#FFF3E6;border-radius:10px;padding:8px 12px;font-size:14px;font-weight:700;color:#8A3F06}';
   document.head.appendChild(css);
   const body=$('h-save').closest('.body'), F=id=>$(id).closest('.field,.pair,label');
   const unit=F('h-unit'), date=F('h-date'), two=unit.parentElement, cats=$('h-cats').closest('.field'), pair=$('h-amt').closest('.pair'), why=F('h-why'), vendor=F('h-vendor'), doc=$('h-doc').closest('.field'), photo=$('h-photo').closest('.field'), act=$('h-save').closest('.actions');
   const step=(n,t,sub,els)=>{const d=document.createElement('div'); d.className='v17-hs'; d.innerHTML='<div class="v17-hh"><b>'+n+'</b><span>'+t+(sub?' <small>'+sub+'</small>':'')+'</span></div>'; els.forEach(e=>d.appendChild(e)); return d;};
   const pay=document.createElement('div'); pay.id='v17-pay'; pay.setAttribute('role','group'); pay.setAttribute('aria-label','繳款了嗎');
   pay.innerHTML='<button type="button" data-p="yes" aria-pressed="false">已繳款</button><button type="button" data-p="no" aria-pressed="false">還沒繳</button>';
-  const how=document.createElement('div'); how.id='v17-how'; how.hidden=true; how.innerHTML='<div class="lb">怎麼付的</div><div class="bs">'+['現金','匯款轉帳','支票','自動扣繳'].map(m=>'<button type="button" data-m="'+m+'" aria-pressed="false">'+m+'</button>').join('')+'</div><div class="tip" hidden>匯款、支票、自動扣繳通常沒有單據：第 6 項已經幫你點「無」。有匯款單、支票存根或轉帳畫面，可以拍下來留底。</div>';
+  const how=document.createElement('div'); how.id='v17-how'; how.hidden=true; how.innerHTML='<div class="lb">怎麼付的</div><div class="bs">'+['零用金','跟總經理請款','匯款轉帳','支票','自動扣繳'].map(m=>'<button type="button" data-m="'+m+'" aria-pressed="false">'+m+'</button>').join('')+'</div><div class="tip" hidden>匯款、支票、自動扣繳通常沒有單據：第 6 項已經幫你點「無」。有匯款單、支票存根或轉帳畫面，可以拍下來留底。</div><div class="tip tip2" hidden></div>';
+  const BANK=['匯款轉帳','支票','自動扣繳'];
   date.id='v17-paydate'; date.hidden=true;
   const hide=e=>{const sp=e.querySelector(':scope>span'); if(sp) sp.style.display='none';};
   hide(unit); hide(cats); hide(vendor); hide(doc);
@@ -2936,14 +2949,14 @@ button.primary:active{box-shadow:0 1px 0 var(--fg)}
   two.replaceWith(steps[0]); steps.slice(1).forEach(x=>body.insertBefore(x,act)); 
   $('h-save').textContent='支出單存檔';
   let P='', M='';
-  how.addEventListener('click',e=>{const b=e.target.closest('button'); if(!b) return; M=b.dataset.m; paintPay(); if(M!=='現金'){try{if(!H.doc){H.doc='無'; hqUi();}}catch(e){}}});
-  function paintPay(){how.hidden=P!=='yes'; how.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.m===M))); how.querySelector('.tip').hidden=!M||M==='現金';
+  how.addEventListener('click',e=>{const b=e.target.closest('button'); if(!b) return; M=b.dataset.m; paintPay(); if(BANK.includes(M)){try{if(!H.doc){H.doc='無'; hqUi();}}catch(e){}}});
+  function paintPay(){how.hidden=P!=='yes'; how.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.m===M))); how.querySelector('.tip').hidden=!BANK.includes(M); how.querySelector('.tip2').hidden=M!=='零用金'&&M!=='跟總經理請款'; how.querySelector('.tip2').textContent=M==='零用金'?'會記在你自己的零用金上。到「查詢日結單 → 零用金用了多少」可以看這個月用了多少。':'這筆是你先墊、要跟總經理請款的，不算零用金。';
     pay.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.p===P))); date.hidden=!P; const sp=date.querySelector(':scope>span'); if(sp){sp.style.display=''; sp.textContent=P==='yes'?'哪一天繳的':'帳單上的日期';}}
   pay.addEventListener('click',e=>{const b=e.target.closest('button'); if(!b) return; P=b.dataset.p; paintPay();});
   const tagOf=()=>{const d=$('h-date').value||''; return P==='yes'?'〔已繳款 '+d.slice(5).replace('-','/')+' '+M+'〕':'〔還沒繳款〕';};
   document.addEventListener('click',e=>{if(!e.target||e.target.id!=='h-save') return;
     if(!P){e.stopPropagation(); e.preventDefault(); toast('第 5 項還沒點：已繳款，還是還沒繳'); return;}
-    if(P==='yes'&&!M){e.stopPropagation(); e.preventDefault(); toast('第 5 項還沒點：怎麼付的（現金、匯款轉帳、支票、自動扣繳）'); return;}
+    if(P==='yes'&&!M){e.stopPropagation(); e.preventDefault(); toast('第 5 項還沒點：怎麼付的'); return;}
     const w=$('h-why'), old=w.value, base=old.replace(/\s*〔(已繳款[^〕]*|還沒繳款)〕/g,'').trim(); if(!base) return;
     const t=(base+' '+tagOf()).slice(0,200); w.value=t; setTimeout(()=>{if(w.value===t) w.value=base;},0);},true);
   const ok=$('h-ok'); if(ok) new MutationObserver(()=>{if(!ok.hidden&&!$('h-amt').value){P=''; M=''; paintPay();}}).observe(ok,{attributes:true,childList:true,characterData:true,subtree:true});
@@ -2998,7 +3011,7 @@ button.primary:active{box-shadow:0 1px 0 var(--fg)}
   async function load(quiet){const out=$('v17-paid-out'), month=$('v17-paid-m').value, a=hid();
     if(!a.id||(API_URL&&!a.code)){out.innerHTML='<p class="note">請先填最上面的登入代碼和密碼。</p>'; return;}
     try{const j=await expApi({action:'hqSum',...a,month}); const seen=new Set(), L=(j.list||[]).filter(x=>TAG.test(x.why||'')&&!seen.has(x.no)&&seen.add(x.no));
-      out.innerHTML=L.length?'<p class="note">'+month.replace('-',' 年 ')+' 月登打、還沒繳的有 '+L.length+' 張。</p>'+L.map(x=>'<div class="v17-pd" data-no="'+esc2(x.no)+'"><div class="hd"><span>'+esc2(x.paidBy||x.unit)+'　'+esc2(x.cat)+'</span><span>'+f(x.amt)+' 元</span></div><div class="sub2">'+esc2(String(x.why).replace(TAG,''))+'　單號 '+esc2(x.no)+'，'+esc2(x.date)+' 登打</div><div class="ln"><span>哪一天繳的</span><input type="date" value="'+today()+'" max="'+today()+'"></div><div class="ln ms"><span>怎麼付的</span>'+['現金','匯款轉帳','支票','自動扣繳'].map(m=>'<button type="button" data-m="'+m+'" aria-pressed="false">'+m+'</button>').join('')+'</div><div class="ln"><button type="button" class="ok">補登已繳款</button></div></div>').join('')
+      out.innerHTML=L.length?'<p class="note">'+month.replace('-',' 年 ')+' 月登打、還沒繳的有 '+L.length+' 張。</p>'+L.map(x=>'<div class="v17-pd" data-no="'+esc2(x.no)+'"><div class="hd"><span>'+esc2(x.paidBy||x.unit)+'　'+esc2(x.cat)+'</span><span>'+f(x.amt)+' 元</span></div><div class="sub2">'+esc2(String(x.why).replace(TAG,''))+'　單號 '+esc2(x.no)+'，'+esc2(x.date)+' 登打</div><div class="ln"><span>哪一天繳的</span><input type="date" value="'+today()+'" max="'+today()+'"></div><div class="ln ms"><span>怎麼付的</span>'+['零用金','跟總經理請款','匯款轉帳','支票','自動扣繳'].map(m=>'<button type="button" data-m="'+m+'" aria-pressed="false">'+m+'</button>').join('')+'</div><div class="ln"><button type="button" class="ok">補登已繳款</button></div></div>').join('')
         :'<p class="note ok">這個月登打的都繳了，沒有要補登的。</p>';
     }catch(err){if(!quiet) toast(err.message); out.innerHTML='<p class="note">'+esc2(err.message)+'</p>';}}
   $('v17-paid-go').addEventListener('click',()=>load(false));
