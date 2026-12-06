@@ -2897,6 +2897,25 @@ button.primary:active{box-shadow:0 1px 0 var(--fg)}
     hi.hidden=false; hi.className=stores.length?'':'ok'; if(hi.dataset.h!==html){hi.dataset.h=html; hi.innerHTML=html;}}
   setInterval(paint,1500);
 })();
+
+/* ===== v17p（2026/12/06 總經理）：總管理部只留三顆——登打支出單、查詢日結單、權限設定；報表併進「查詢」的下拉選單 ===== */
+(function(){
+  const $=id=>document.getElementById(id), hm=$('hm'); if(!hm||typeof hmShow!=='function') return;
+  const css=document.createElement('style'); css.textContent='#hm .mcard span{display:none}#hm .mcard[data-hm=report]{display:none!important}#hm{grid-template-columns:repeat(3,minmax(0,1fr))!important}#v17-hq-pick{background:#fff;border:2px solid var(--fg);border-radius:14px;padding:12px 14px;display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px}#v17-hq-pick[hidden]{display:none}#v17-hq-pick label{font-size:17px;font-weight:900}#v17-hq-sel{flex:1;min-width:240px;min-height:48px;font-size:18px;font-weight:700;padding:0 12px;border-radius:12px;border:2px solid #B9C6BD;box-shadow:0 4px 0 #B9C6BD;background:#fff}@media (max-width:560px){#hm{grid-template-columns:1fr!important}}';
+  document.head.appendChild(css);
+  const name=(k,t)=>{const b=hm.querySelector('[data-hm='+k+'] b'); if(b) b.textContent=t;};
+  name('enter','登打支出單'); name('find','查詢日結單'); name('staff','權限設定');
+  const OPTS=[['day','某一天的日結單（五家店交了沒、每一張內容）','find',''],['sum','每月支出總表','report','全公司支出總表'],['chk','每天下午 1 點自動檢核','report','全公司每天下午'],['inv','現金沒開發票的金額','report','現金沒開發票的金額']];
+  const pick=document.createElement('div'); pick.id='v17-hq-pick'; pick.hidden=true;
+  pick.innerHTML='<label for="v17-hq-sel">要查什麼</label><select id="v17-hq-sel">'+OPTS.map(o=>'<option value="'+o[0]+'">'+o[1]+'</option>').join('')+'</select>';
+  $('hm-find').before(pick);
+  const hm0=hmShow; let inQ=false;
+  function apply(){const o=OPTS.find(x=>x[0]===$('v17-hq-sel').value)||OPTS[0]; inQ=true; hm0(o[2]);
+    if(o[2]==='report') document.querySelectorAll('#view-hq > .panel').forEach(pn=>{const t=pn.querySelector('header').textContent; if(OPTS.some(x=>x[3]&&t.indexOf(x[3])===0)) pn.hidden=t.indexOf(o[3])!==0;});
+    for(const b of hm.children) b.classList.toggle('on',b.dataset.hm==='find'); pick.hidden=false;}
+  hmShow=function(k){if(k==='find'||k==='report'){if(k==='find'&&!inQ) $('v17-hq-sel').value='day'; return apply();} inQ=false; pick.hidden=true; return hm0(k);};
+  $('v17-hq-sel').addEventListener('change',apply);
+})();
 </script>
 
 <style id="v17f-css">
