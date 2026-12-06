@@ -2399,7 +2399,7 @@ body{background:var(--bg)}
     p.push('送回 日結單'+v('a')+' 簽單'+v('b')+' 發票'+v('c')+' 傳票'+v('d')+(X.retOk?' 已點':' 未點'));
     return '〔附〕'+p.join('；');
   }
-  window.v17Suffix=suffix;
+  window.v17Suffix=suffix; window.v17X=()=>X;
   const api0=api;
   api=async function(body){
     if(body&&body.action==='submit'){const s=suffix(), m=String(body.memo||'').replace(/\s*〔附〕[\s\S]*$/,''); body=Object.assign({},body,{memo:(m?m+' ':'')+s});
@@ -2426,6 +2426,112 @@ body{background:var(--bg)}
   new MutationObserver(()=>{if(!busy) setTimeout(tidy,0);}).observe(F,{childList:true,subtree:true});
   setInterval(tick,1000);
   load(); depPull(); draw(); tick();
+})();
+</script>
+<style id="v17b-css">
+/* ===== v17b：積木風（粗框、實心底邊、一區一個淡色）、六步驟進度、存檔打勾 ===== */
+:root,body,body[data-view]{--bg:#EEF3EE;--surface:#fff;--line:#B9C7BC;--fg:#17301F;--muted:#55665A;--head:#17301F;--head-ink:#fff;--brand:#1E6B3A;--brand-ink:#fff;--accent:#1E6B3A;--accent-ink:#fff;--accent-soft:#E3EFE6;--accent-deep:#14502A;--ok:#1E6B3A;--none-bg:#E6ECE7;--sans:"Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif}
+body{font-family:var(--sans);background:var(--bg);color:var(--fg)}
+h1{font-weight:900;color:var(--fg)}
+.top{border:2px solid var(--fg);border-bottom-width:5px;border-radius:12px;box-shadow:none;background:var(--surface);padding:12px 16px}
+.tabs a{border-radius:10px;border:2px solid var(--fg);background:var(--surface);color:var(--fg);box-shadow:none}
+.tabs a[aria-current="page"]{background:var(--fg);color:#fff;box-shadow:none}
+.panel,#view-fill .panel{border:2px solid var(--fg);border-bottom-width:5px;border-radius:12px;box-shadow:none}
+.panel>header{background:var(--pt,#E3EFE6);color:var(--fg);border-bottom:2px solid var(--fg);padding:10px 16px;font-weight:900}
+.panel>header::after,.due::after{display:none}
+.pc1{--pt:#FFE9D6}.pc2{--pt:#FFE3EC}.pc3{--pt:#DCEBFF}.pc4{--pt:#E9E4FF}.pc5{--pt:#D9F2EC}.pc6{--pt:#FFF1B8}.pc7{--pt:#DFF3E2}.pc8{--pt:#FFE1DE}.pc9{--pt:#E3E6FF}
+.mcard{border:2px solid var(--fg);border-bottom-width:5px;border-radius:12px;box-shadow:none;background:var(--surface)}
+.mcard.on{background:#E3EFE6}
+input,select,textarea{border:1.5px solid #8FA394;border-radius:8px;box-shadow:none}
+button.primary{background:var(--brand);border:2px solid var(--fg);color:#fff;border-radius:10px;box-shadow:0 4px 0 var(--fg)}
+button.primary:active{box-shadow:0 1px 0 var(--fg)}
+.due{background:#FFF1B8;border:2px solid var(--fg);border-radius:10px;box-shadow:none}
+.due .big{color:var(--fg)}
+.blk{box-shadow:none}
+.v17-no{display:inline-grid;place-items:center;width:30px;height:30px;border-radius:8px;background:var(--fg);color:#fff;font-size:17px;font-weight:900;margin-right:10px;flex:none}
+/* 六步驟進度 */
+#v17-steps{position:sticky;top:0;z-index:30;background:var(--bg);padding:8px 0;margin-bottom:6px;display:flex;align-items:center;gap:12px}
+#v17-steps ol{list-style:none;margin:0;padding:0;display:flex;flex:1;min-width:0}
+#v17-steps li{flex:1;min-width:0;position:relative}
+#v17-steps li+li::before{content:"";position:absolute;left:-50%;right:50%;top:17px;height:4px;background:#B9C7BC;z-index:0}
+#v17-steps li.done+li::before{background:#1E6B3A}
+#v17-steps button{position:relative;z-index:1;width:100%;background:none;border:0;box-shadow:none;padding:0;min-height:56px;display:flex;flex-direction:column;align-items:center;gap:2px;color:var(--muted);font-size:13px;font-weight:700}
+#v17-steps .dot{width:36px;height:36px;border-radius:50%;border:2px solid #8FA394;background:#fff;color:#55665A;display:grid;place-items:center;font-size:17px;font-weight:900}
+#v17-steps li.done .dot{background:#1E6B3A;border-color:#17301F;color:#fff}
+#v17-steps li.done button{color:#14502A}
+#v17-steps li.now .dot{border-color:#17301F;border-width:3px;color:#17301F;background:#FFF1B8}
+#v17-steps li.now button{color:#17301F}
+#v17-steps .cnt{flex:none;font-weight:900;font-size:15px;white-space:nowrap}
+@media (min-width:1000px){#v17-R{top:84px;max-height:calc(100vh - 92px)}}
+@media (max-width:560px){#v17-steps .lb{font-size:11px}#v17-steps .cnt{display:none}}
+@media print{#v17-steps,#v17-ok,#v17-wait{display:none!important}}
+/* 存檔打勾 */
+#v17-ok{position:fixed;inset:0;z-index:200;display:grid;place-items:center;background:rgba(23,48,31,.28)}
+#v17-ok[hidden],#v17-wait[hidden]{display:none}
+#v17-ok .card{background:#fff;border:2px solid #17301F;border-bottom-width:6px;border-radius:16px;padding:22px 30px;display:flex;flex-direction:column;align-items:center;gap:10px;min-width:220px;animation:v17pop .25s ease-out}
+#v17-ok svg{width:96px;height:96px}
+#v17-ok circle{fill:#1E6B3A;stroke:#17301F;stroke-width:3}
+#v17-ok path{fill:none;stroke:#fff;stroke-width:7;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:46;stroke-dashoffset:46;animation:v17draw .35s .2s ease-out forwards}
+#v17-ok .t{font-size:22px;font-weight:900;color:#17301F;text-align:center}
+#v17-ok .s{font-size:14px;color:#55665A;text-align:center;max-width:300px}
+#v17-wait{position:fixed;left:50%;top:14px;transform:translateX(-50%);z-index:190;background:#17301F;color:#fff;font-weight:700;border-radius:999px;padding:10px 20px;display:flex;gap:10px;align-items:center}
+#v17-wait i{width:16px;height:16px;border:3px solid #fff;border-right-color:transparent;border-radius:50%;animation:v17spin .8s linear infinite}
+@keyframes v17pop{from{transform:scale(.8);opacity:0}to{transform:scale(1);opacity:1}}
+@keyframes v17draw{to{stroke-dashoffset:0}}
+@keyframes v17spin{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){#v17-ok .card,#v17-ok path,#v17-wait i{animation:none}#v17-ok path{stroke-dashoffset:0}}
+</style>
+<div id="v17-ok" hidden role="status" aria-live="polite"><div class="card"><svg viewBox="0 0 72 72" aria-hidden="true"><circle cx="36" cy="36" r="32"/><path d="M21 37l10 10 20-22"/></svg><div class="t"></div><div class="s"></div></div></div>
+<div id="v17-wait" hidden role="status"><i aria-hidden="true"></i>處理中，請稍候</div>
+<script id="v17b-js">
+(function(){
+  const F=$('form'); if(!F||$('v17-steps')) return;
+  /* ---------- 存檔打勾：原本只有下面一行小字，容易沒看到 ---------- */
+  const OKS=[[/已放行/,'已放行'],[/已送主管覆核/,'已送主管覆核'],[/已正式送出|正式送出了/,'已正式送出'],[/已補登/,'已補登存款'],[/已開單/,'已開單存檔'],[/已入帳/,'已入帳'],[/已儲存/,'已儲存'],[/已設定/,'已設定'],[/已作廢/,'已作廢'],[/已新增/,'已新增'],[/已退回/,'已退回']];
+  let okT=0;
+  function okFlash(title,sub){const b=$('v17-ok'); b.querySelector('.t').textContent=title; b.querySelector('.s').textContent=sub||''; b.hidden=true; void b.offsetWidth; b.hidden=false; clearTimeout(okT); okT=setTimeout(()=>{b.hidden=true;},1700);}
+  $('v17-ok').addEventListener('click',()=>{$('v17-ok').hidden=true;});
+  window.v17Ok=okFlash;
+  const toast0=toast;
+  toast=function(m){toast0(m); const s=String(m||''); if(/^(先|請|還|示範模式沒有)/.test(s)) return; const hit=OKS.find(x=>x[0].test(s)); if(hit) okFlash(hit[1],s.replace(/^\S*\s?(?=已)/,'').slice(0,60));};
+  const busy0=busy; let waitT=0, waitN=0;
+  busy=async function(btn,fn){waitN++; clearTimeout(waitT); waitT=setTimeout(()=>{if(waitN>0)$('v17-wait').hidden=false;},350);
+    try{return await busy0(btn,fn);}finally{waitN=Math.max(0,waitN-1); if(!waitN){clearTimeout(waitT);$('v17-wait').hidden=true;}}};
+
+  /* ---------- 六步驟進度 ---------- */
+  const pc6s=F.querySelectorAll('.panel.pc6:not(#carry)');
+  const STEPS=[['開頭',F.querySelector('.panel.pc1')],['收銀',F.querySelector('.panel.pc3')],['電資',F.querySelector('.panel.pc4')],['憑證',F.querySelector('.panel.pc5:not(#v17-ret)')],['存款',pc6s[pc6s.length-1]],['送回單據',$('v17-ret')]];
+  STEPS.forEach(([l,p],i)=>{const h=p&&p.querySelector('header'); if(h&&!h.querySelector('.v17-no')){const b=document.createElement('b'); b.className='v17-no'; b.textContent=i+1; (h.firstElementChild&&h.firstElementChild.tagName==='SPAN'?h.firstElementChild:h).prepend(b);}});
+  const nav=document.createElement('nav'); nav.id='v17-steps'; nav.setAttribute('aria-label','填寫進度');
+  nav.innerHTML='<ol>'+STEPS.map(([l],i)=>'<li><button type="button" data-i="'+i+'"><span class="dot">'+(i+1)+'</span><span class="lb">'+l+'</span></button></li>').join('')+'</ol><div class="cnt" id="v17-cnt"></div>';
+  F.prepend(nav);
+  nav.addEventListener('click',e=>{const b=e.target.closest('button'); if(!b) return; const p=STEPS[+b.dataset.i][1]; if(p){const y=p.getBoundingClientRect().top+window.scrollY-nav.offsetHeight-6; window.scrollTo({top:y,behavior:'smooth'});}});
+  const has=id=>String(($(id)||{}).value||'').trim()!=='';
+  function doneList(){
+    let r; try{r=readForm();}catch(e){return [false,false,false,false,false,false];}
+    const card=r.bizCard+r.preCard+(r.depCard||0);
+    return [
+      !!$('f-store').value&&has('f-byId')&&!!r.weather&&(r.crew||[]).length>=2,
+      has('f-posBack')&&(r.e1===0||r.posAgree),
+      has('f-cnt')&&has('f-cash')&&has('f-etuBack')&&(r.e2===0||r.etuAgree),
+      r.nccc===card&&(card===0||(r.ncccDone&&has('f-nccc')))&&r.invBiz>=r.bizCard&&r.invPre>=r.preCard&&(card>0||has('f-nccc')||has('f-bizCash')),
+      !!r.done,
+      !!(window.v17X&&window.v17X().retOk)
+    ];
+  }
+  let last='';
+  function paint(){
+    const d=doneList(), key=d.join(); if(key===last) return; last=key;
+    const now=d.indexOf(false);
+    [...nav.querySelectorAll('li')].forEach((li,i)=>{li.className=d[i]?'done':i===now?'now':''; const dot=li.querySelector('.dot'); dot.textContent=d[i]?'✓':i+1; li.querySelector('button').setAttribute('aria-label','第 '+(i+1)+' 步 '+STEPS[i][0]+(d[i]?'，已完成':i===now?'，現在這一步':'，還沒完成'));});
+    const n=d.filter(Boolean).length; $('v17-cnt').textContent='已完成 '+n+'／6';
+  }
+  ['input','change','click'].forEach(ev=>F.addEventListener(ev,()=>setTimeout(paint,60)));
+  setInterval(paint,1200); paint();
+  /* 分頁、入口卡的表情符號拿掉 */
+  const EMO=/(?:[\u{1F300}-\u{1FAFF}]|✏)️?\s*/gu;
+  document.querySelectorAll('.tabs a, .mcard b, #acct').forEach(a=>{[...a.childNodes].forEach(t=>{if(t.nodeType===3) t.nodeValue=t.nodeValue.replace(EMO,'');}); a.querySelectorAll('span.o').forEach(o=>o.remove());});
+  document.querySelectorAll('.mcard span').forEach(x=>{x.textContent=x.textContent.replace('照 1 到 8 填','照 1 到 6 填');});
 })();
 </script>
 </body>
