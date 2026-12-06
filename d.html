@@ -2631,6 +2631,9 @@ button.primary:active{box-shadow:0 1px 0 var(--fg)}
   setInterval(wzPaint,700);
   {const d0=doneList(), f=d0.indexOf(false); go(f<0?5:f,false);}
 
+  /* 明天一開單就提醒：有前一天留下來要存的錢，直接回到第 1 步讓「早上先做」先出現 */
+  {let seen=false; setInterval(()=>{const c=$('carry'), on=!!c&&!c.hidden; if(on&&!seen&&cur!==0) go(0,false); seen=on;},700);}
+
   /* ---------- 忘了填什麼：短短一行，按了就跳到那一步（2026/12/06 總經理：字太多） ---------- */
   const MISS=[[/營業日/,0,'營業日'],[/門市還沒選/,0,'門市'],[/支援/,0,'是不是來支援'],[/登入代碼/,0,'填寫人代碼'],[/天氣/,0,'天氣'],[/上班人員/,0,'上班人員'],[/早上先做/,0,'早上先做的補登'],
     [/收銀現金有誤差/,1,'點「我確認今日多／少錢」'],[/訂金/,1,'訂金的銷售單號'],[/實回現金都還沒填/,1,'實回現金'],
@@ -2747,6 +2750,26 @@ button.primary:active{box-shadow:0 1px 0 var(--fg)}
     });}
   try{const live0=live; live=function(){const x=live0.apply(this,arguments); paint(); return x;};}catch(e){}
   ['input','change','click'].forEach(ev=>document.addEventListener(ev,()=>setTimeout(paint,80)));
+  setInterval(paint,800); paint();
+})();
+
+/* ===== v17h（2026/12/06 總經理）：存款改叫「今日日結現金存款計畫」；今天存＋明天存要等於匯款，一行算給他看 ===== */
+(function(){
+  const $=id=>document.getElementById(id), dm=$('dep-mode'); if(!dm||typeof readForm!=='function') return;
+  const css=document.createElement('style'); css.textContent='#v17-plan{border-radius:12px;padding:12px 14px;font-size:18px;font-weight:900;display:flex;flex-wrap:wrap;gap:4px 10px;align-items:baseline;background:#EEF1EE;color:var(--fg)}#v17-plan.ok{background:#DFF3E2;color:#1E6B3A}#v17-plan.bad{background:#FDECEA;color:#C0392B}#v17-plan small{font-size:13px;font-weight:700;flex-basis:100%}#v17-plan[hidden]{display:none}';
+  document.head.appendChild(css);
+  const lab=dm.closest('.field').querySelector('span'); lab.textContent='今日日結現金存款計畫'; const hn=document.createElement('small'); hn.className='hn'; hn.textContent='點一個。今天存不完的，先把明天要存多少排好'; lab.appendChild(hn);
+  dm.querySelector('[data-dm=all]').textContent='今日存全部'; dm.querySelector('[data-dm=part]').textContent='今日存部分';
+  const h2=document.querySelector('#later-box>.h'); if(h2) h2.textContent='② 明日存多少';
+  const plan=document.createElement('div'); plan.id='v17-plan'; plan.hidden=true; $('dep-in').insertBefore(plan,$('c-slips').closest('.row'));
+  const f=v=>Math.round(v).toLocaleString('en-US');
+  function paint(){let r,m; try{r=readForm(); m=DEPM;}catch(e){return;}
+    if(!m||r.deferred){plan.hidden=true; return;}
+    const today=(r.slips||[]).reduce((a,x)=>a+(+x.amt||0),0), later=m==='part'?(+r.later||0):0, remit=+r.remit||0, sum=today+later, ok=remit>0&&sum===remit&&(m!=='part'||later>0);
+    const html=(m==='part'?'今天存 '+f(today)+'　＋　明天存 '+f(later)+'　＝　'+f(sum):'今天存 '+f(today))
+      +'<small>'+(!remit?'上面的「匯款（銀行）」還沒填':ok?'✓ 跟匯款 '+f(remit)+' 一樣'+(m==='part'?'。明天一打開日結單，最上面會提醒要存 '+f(later)+'，最晚下午 1 點前':''):m==='part'&&today>=remit?'今天存的已經等於或超過匯款 '+f(remit)+'，沒有剩下的要明天存，請改點「今日存全部」':'跟匯款 '+f(remit)+' 差 '+f(Math.abs(remit-sum))+'，要一樣才能送')+'</small>';
+    plan.hidden=false; plan.className=!remit?'':ok?'ok':'bad'; if(plan.dataset.h!==html){plan.dataset.h=html; plan.innerHTML=html;}}
+  ['input','change','click'].forEach(ev=>document.addEventListener(ev,()=>setTimeout(paint,120)));
   setInterval(paint,800); paint();
 })();
 </script>
