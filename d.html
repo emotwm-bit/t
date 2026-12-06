@@ -2465,6 +2465,10 @@ button.primary:active{box-shadow:0 1px 0 var(--fg)}
 @media (min-width:1000px){#v17-R{top:84px;max-height:calc(100vh - 92px)}}
 @media (max-width:560px){#v17-steps .lb{font-size:11px}#v17-steps .cnt{display:none}}
 @media print{#v17-steps,#v17-ok,#v17-wait{display:none!important}}
+#live-checks li.v17-idle{opacity:.6}
+#live-checks li.v17-idle .mark{background:#E6ECE7;color:#55665A}
+#live-checks li.v17-idle .d{display:none}
+#live-checks li.v17-idle .t>.sub:not(.v17-idle-t){display:none}
 /* 存檔打勾 */
 #v17-ok{position:fixed;inset:0;z-index:200;display:grid;place-items:center;background:rgba(23,48,31,.28)}
 #v17-ok[hidden],#v17-wait[hidden]{display:none}
@@ -2528,6 +2532,24 @@ button.primary:active{box-shadow:0 1px 0 var(--fg)}
   }
   ['input','change','click'].forEach(ev=>F.addEventListener(ev,()=>setTimeout(paint,60)));
   setInterval(paint,1200); paint();
+
+  /* 自動檢核：還沒填的那一項先顯示灰色「還沒填」，免得空白表單就全部打勾 */
+  const LC=$('live-checks'), LS=$('live-status');
+  const note=document.createElement('p'); note.className='sub'; note.id='v17-live-note'; note.textContent='還沒開始填。填了哪一區，那一區的檢核才會亮燈。'; LS.before(note);
+  const NEED=[[/^收銀實回/,()=>has('f-posBack')],[/^電資實回/,()=>has('f-etuBack')],[/^總額/,()=>has('f-remit')||has('f-dAmt')],[/^刷卡＝/,()=>has('f-nccc')],[/^營業發票/,()=>has('f-bizCard')||has('f-invBiz')],[/^預繳發票/,()=>has('f-preCard')||has('f-invPre')],[/＝匯款$/,()=>has('f-remit')||has('f-dAmt')],[/^存款時間/,()=>has('f-remit')]];
+  let graying=false;
+  function gray(){
+    if(graying) return; graying=true;
+    try{let any=false;
+      [...LC.children].forEach(li=>{const t=li.querySelector('.t'); if(!t) return; const name=(t.firstChild&&t.firstChild.nodeValue||t.textContent||'').trim(); const rule=NEED.find(x=>x[0].test(name)); const ok=!rule||rule[1](); if(rule&&ok) any=true;
+        li.classList.toggle('v17-idle',!ok); const m=li.querySelector('.mark'); if(m&&!ok&&m.textContent!=='－') m.textContent='－';
+        let s=li.querySelector('.v17-idle-t'); if(!ok&&!s){s=document.createElement('span'); s.className='sub v17-idle-t'; s.textContent='　還沒填'; t.appendChild(s);} if(ok&&s) s.remove();});
+      LS.hidden=!any; note.hidden=any;
+    }finally{graying=false;}
+  }
+  new MutationObserver(()=>setTimeout(gray,0)).observe(LC,{childList:true});
+  ['input','change','click'].forEach(ev=>F.addEventListener(ev,()=>setTimeout(gray,80)));
+  gray();
   /* 分頁、入口卡的表情符號拿掉 */
   const EMO=/(?:[\u{1F300}-\u{1FAFF}]|✏)️?\s*/gu;
   document.querySelectorAll('.tabs a, .mcard b, #acct').forEach(a=>{[...a.childNodes].forEach(t=>{if(t.nodeType===3) t.nodeValue=t.nodeValue.replace(EMO,'');}); a.querySelectorAll('span.o').forEach(o=>o.remove());});
