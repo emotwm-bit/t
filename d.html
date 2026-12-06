@@ -2916,6 +2916,68 @@ button.primary:active{box-shadow:0 1px 0 var(--fg)}
   hmShow=function(k){if(k==='find'||k==='report'){if(k==='find'&&!inQ) $('v17-hq-sel').value='day'; return apply();} inQ=false; pick.hidden=true; return hm0(k);};
   $('v17-hq-sel').addEventListener('change',apply);
 })();
+
+/* ===== v17q（2026/12/06 總經理）：總管理部登打支出單——照 1 到 6 填；多一項「已繳款＋繳款日期」；單據／收據可拍多張；按鈕改「支出單存檔」 ===== */
+(function(){
+  const $=id=>document.getElementById(id); if(!$('h-photo')||!$('h-save')) return;
+  const css=document.createElement('style'); css.textContent='#h-photo-img,#h-photo-x{display:none!important}#v17-hph{display:flex;flex-wrap:wrap;gap:10px;align-items:flex-start;margin-top:8px}#v17-hph .th{position:relative;width:96px;height:96px;border:2px solid var(--fg);border-radius:10px;overflow:hidden;background:#fff}#v17-hph .th img{width:100%;height:100%;object-fit:cover;display:block}#v17-hph .th b{position:absolute;left:0;top:0;background:var(--fg);color:#fff;font-size:13px;padding:1px 7px;border-bottom-right-radius:8px}#v17-hph .th button{position:absolute;right:2px;top:2px;min-height:0;width:28px;height:28px;padding:0;border-radius:50%;border:0;background:#C0392B;color:#fff;font-size:16px;font-weight:900;line-height:1;cursor:pointer}#v17-hphn{font-size:16px;font-weight:900;margin-top:8px}#v17-hphdup{display:inline-block;margin-top:8px;padding:6px 12px;border-radius:8px;background:#C0392B;color:#fff;font-size:16px;font-weight:900}#v17-hphdup[hidden]{display:none}'
+    +'.v17-hs{display:flex;flex-direction:column;gap:8px;padding:12px 0;border-top:2px dashed #D5DDD7}.v17-hs:first-child{border-top:0;padding-top:0}.v17-hh{display:flex;align-items:center;gap:10px;font-size:18px;font-weight:900}.v17-hh b{flex:none;width:30px;height:30px;border-radius:8px;background:var(--fg);color:#fff;display:grid;place-items:center;font-size:16px}.v17-hh small{font-size:13px;font-weight:500;color:var(--muted)}#v17-pay{display:flex;flex-wrap:wrap;gap:10px}#v17-pay button{min-height:48px;padding:0 20px;border-radius:999px;border:2px solid #B9C6BD;background:#fff;font-size:17px;font-weight:900;color:var(--fg);box-shadow:0 3px 0 #B9C6BD;cursor:pointer}#v17-pay button[aria-pressed=true]{background:#1E6B3A;border-color:#14502A;color:#fff;box-shadow:0 3px 0 #14502A}#v17-pay button[data-p=no][aria-pressed=true]{background:#B4540A;border-color:#8A3F06;box-shadow:0 3px 0 #8A3F06}#v17-paydate[hidden]{display:none}#v17-paydate{max-width:320px}';
+  document.head.appendChild(css);
+  const body=$('h-save').closest('.body'), F=id=>$(id).closest('.field,.pair,label');
+  const unit=F('h-unit'), date=F('h-date'), two=unit.parentElement, cats=$('h-cats').closest('.field'), pair=$('h-amt').closest('.pair'), why=F('h-why'), vendor=F('h-vendor'), doc=$('h-doc').closest('.field'), photo=$('h-photo').closest('.field'), act=$('h-save').closest('.actions');
+  const step=(n,t,sub,els)=>{const d=document.createElement('div'); d.className='v17-hs'; d.innerHTML='<div class="v17-hh"><b>'+n+'</b><span>'+t+(sub?' <small>'+sub+'</small>':'')+'</span></div>'; els.forEach(e=>d.appendChild(e)); return d;};
+  const pay=document.createElement('div'); pay.id='v17-pay'; pay.setAttribute('role','group'); pay.setAttribute('aria-label','繳款了嗎');
+  pay.innerHTML='<button type="button" data-p="yes" aria-pressed="false">已繳款</button><button type="button" data-p="no" aria-pressed="false">還沒繳</button>';
+  date.id='v17-paydate'; date.hidden=true;
+  const hide=e=>{const sp=e.querySelector(':scope>span'); if(sp) sp.style.display='none';};
+  hide(unit); hide(cats); hide(vendor); hide(doc);
+  const steps=[step(1,'這筆是哪一家店的','',[unit]),step(2,'支出分類','點一個',[cats]),step(3,'金額','填兩次，再寫一句補充說明',[pair,why]),step(4,'廠商／收款單位','有就填',[vendor]),step(5,'繳款了嗎','',[pay,date]),step(6,'單據','發票、收據拍照留底',[doc,photo])];
+  two.replaceWith(steps[0]); steps.slice(1).forEach(x=>body.insertBefore(x,act)); 
+  $('h-save').textContent='支出單存檔';
+  let P='';
+  function paintPay(){pay.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.p===P))); date.hidden=!P; const sp=date.querySelector(':scope>span'); if(sp){sp.style.display=''; sp.textContent=P==='yes'?'哪一天繳的':'帳單上的日期';}}
+  pay.addEventListener('click',e=>{const b=e.target.closest('button'); if(!b) return; P=b.dataset.p; paintPay();});
+  const tagOf=()=>{const d=$('h-date').value||''; return P==='yes'?'〔已繳款 '+d.slice(5).replace('-','/')+'〕':'〔還沒繳款〕';};
+  document.addEventListener('click',e=>{if(!e.target||e.target.id!=='h-save') return;
+    if(!P){e.stopPropagation(); e.preventDefault(); toast('第 5 項還沒點：已繳款，還是還沒繳'); return;}
+    const w=$('h-why'), old=w.value, base=old.replace(/\s*〔(已繳款[^〕]*|還沒繳款)〕/g,'').trim(); if(!base) return;
+    const t=(base+' '+tagOf()).slice(0,200); w.value=t; setTimeout(()=>{if(w.value===t) w.value=base;},0);},true);
+  const ok=$('h-ok'); if(ok) new MutationObserver(()=>{if(!ok.hidden&&!$('h-amt').value){P=''; paintPay();}}).observe(ok,{attributes:true,childList:true,characterData:true,subtree:true});
+  paintPay();
+  /* 多張照片：後端一張支出單只收一張圖，所以把幾張由上到下接成一張再送 */
+  const MAX=8, fld=$('h-photo').closest('.field'), lab=fld.querySelector('span');
+  lab.textContent='單據／收據拍照'; const hint=document.createElement('small'); hint.className='hn'; hint.textContent='選擇上傳的方式。只是留底，系統不會讀上面的數字';
+  {const bs=fld.querySelectorAll('label.btnlike'); const setT=(l,t)=>{[...l.childNodes].forEach(n=>{if(n.nodeType===3) n.remove();}); l.appendChild(document.createTextNode(t));}; if(bs[0]) setT(bs[0],'拍照'); if(bs[1]) setT(bs[1],'上傳圖片檔');} lab.appendChild(hint);
+  $('h-photo-up').multiple=true;
+  const cnt=document.createElement('div'); cnt.id='v17-hphn'; const dup=document.createElement('div'); dup.id='v17-hphdup'; dup.hidden=true; const box=document.createElement('div'); box.id='v17-hph';
+  fld.append(cnt,dup,box);
+  let LIST=[], dupT=0;
+  const ep0=hPhoto; hPhoto=function(d){if(!d&&LIST.length){LIST=[]; draw();} ep0(d);};
+  const load=src=>new Promise((ok,no)=>{const im=new Image(); im.onload=()=>ok(im); im.onerror=()=>no(new Error('照片讀不到，請重拍')); im.src=src;});
+  async function merge(){
+    if(!LIST.length) return ep0(''); if(LIST.length===1) return ep0(LIST[0].data);
+    const ims=await Promise.all(LIST.map(x=>load(x.data))); let W=900, q=.6, out='';
+    for(let i=0;i<8;i++){const hs=ims.map(m=>Math.round(m.height*W/m.width)), c=document.createElement('canvas'); c.width=W; c.height=hs.reduce((a,b)=>a+b,0)+8*(ims.length-1);
+      const g=c.getContext('2d'); g.fillStyle='#fff'; g.fillRect(0,0,c.width,c.height); let y=0; ims.forEach((m,k)=>{g.drawImage(m,0,y,W,hs[k]); y+=hs[k]+8;});
+      out=c.toDataURL('image/jpeg',q); if(out.length<=200000) return ep0(out); if(q>.4) q-=.1; else W=Math.round(W*.85);}
+    throw new Error('這幾張照片合起來太大，請拿掉一張');
+  }
+  function draw(){cnt.textContent=LIST.length?'已傳 '+LIST.length+' 張':''; box.innerHTML=LIST.map((x,i)=>'<div class="th"><img src="'+x.data+'" alt="第 '+(i+1)+' 張單據照片"><b>'+(i+1)+'</b><button type="button" data-rm="'+i+'" aria-label="拿掉第 '+(i+1)+' 張">×</button></div>').join('');}
+  const sayDup=t=>{dup.textContent=t; dup.hidden=false; clearTimeout(dupT); dupT=setTimeout(()=>{dup.hidden=true;},5000);};
+  document.addEventListener('change',async e=>{const t=e.target; if(!t||(t.id!=='h-photo'&&t.id!=='h-photo-up')) return; e.stopPropagation();
+    const fs=[...(t.files||[])]; t.value=''; let nd=0;
+    for(const f of fs){
+      if(LIST.length>=MAX){toast('照片太多張，合起來字會看不清楚。請先按照片右上角的 × 拿掉一張'); break;}
+      const key=[f.name,f.size,f.lastModified].join('|');
+      try{const data=await shrink(f); if(LIST.some(x=>x.key===key||x.data===data)){nd++; continue;} LIST.push({key,data});}catch(err){toast(err.message);}
+    }
+    if(nd) sayDup('已重複：'+(nd>1?'有 '+nd+' 張':'這張')+'傳過了，沒有再加進去');
+    draw(); try{await merge();}catch(err){LIST.pop(); draw(); try{await merge();}catch(_){} toast(err.message);}
+  },true);
+  box.addEventListener('click',async e=>{const b=e.target.closest('[data-rm]'); if(!b) return; LIST.splice(+b.dataset.rm,1); draw(); try{await merge();}catch(err){toast(err.message);}});
+  window.v17HPh=()=>({n:LIST.length,len:(typeof HPHOTO==='string'?HPHOTO.length:0)});
+
+})();
 </script>
 
 <style id="v17f-css">
