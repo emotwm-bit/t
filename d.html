@@ -2633,8 +2633,8 @@ button.primary:active{box-shadow:0 1px 0 var(--fg)}
 
   /* ---------- 忘了填什麼：短短一行，按了就跳到那一步（2026/12/06 總經理：字太多） ---------- */
   const MISS=[[/營業日/,0,'營業日'],[/門市還沒選/,0,'門市'],[/支援/,0,'是不是來支援'],[/登入代碼/,0,'填寫人代碼'],[/天氣/,0,'天氣'],[/上班人員/,0,'上班人員'],[/早上先做/,0,'早上先做的補登'],
-    [/收銀現金有誤差/,1,'收銀現金有誤差'],[/訂金/,1,'訂金的銷售單號'],[/實回現金都還沒填/,1,'實回現金'],
-    [/支出單還沒讀到/,2,'支出單（按重新整理）'],[/沒放行/,2,'支出單還沒放行'],[/電資現金有誤差/,2,'電資現金有誤差'],
+    [/收銀現金有誤差/,1,'點「我確認今日多／少錢」'],[/訂金/,1,'訂金的銷售單號'],[/實回現金都還沒填/,1,'實回現金'],
+    [/支出單還沒讀到/,2,'支出單（按重新整理）'],[/沒放行/,2,'支出單還沒放行'],[/電資現金有誤差/,2,'點「我確認今日多／少錢」'],
     [/發票/,3,'刷卡發票'],[/已日結/,3,'勾「信用卡已日結」'],
     [/要等於今日總現金/,4,'匯款＋留店現金對不上'],[/要先點/,4,'今天怎麼存'],[/已存入完成|要勾「明日預計」/,4,'勾「已存入完成」'],[/存款|匯款|明日預計|明天才存|那一筆/,4,'存款單'],
     [/備註/,-1,'備註寫原因']];
@@ -2729,6 +2729,25 @@ button.primary:active{box-shadow:0 1px 0 var(--fg)}
   },true);
   box.addEventListener('click',async e=>{const b=e.target.closest('[data-rm]'); if(!b) return; LIST.splice(+b.dataset.rm,1); draw(); try{await merge();}catch(err){toast(err.message);}});
   window.v17Ph=()=>({n:LIST.length,len:(typeof EPHOTO==='string'?EPHOTO.length:0)});
+})();
+
+/* ===== v17g（2026/12/06 總經理）：實回現金多或少都可以填；誤差寫成「今日多／少 X 元」，要點一下確認，數字照實留著給隔天查核 ===== */
+(function(){
+  const $=id=>document.getElementById(id); if(!$('ag-pos')||typeof readForm!=='function') return;
+  const css=document.createElement('style'); css.textContent='.v17-over{color:#1F5FBF!important;font-weight:900}.v17-short{color:#C0392B!important;font-weight:900}#ag-pos,#ag-etu{border:2px solid #E8791A!important;background:#FFF3E6!important;border-radius:12px;padding:10px 12px}#ag-pos .chk,#ag-etu .chk{font-size:18px;font-weight:900;margin-top:6px}#ag-pos .chk input,#ag-etu .chk input{width:26px;height:26px}';
+  document.head.appendChild(css);
+  const f=v=>Math.abs(v).toLocaleString('en-US');
+  function paint(){let r; try{r=readForm();}catch(e){return;}
+    [['pos',r.e1,'posBack'],['etu',r.e2,'etuBack']].forEach(([k,d,b])=>{
+      const v=$('c-'+b+'-diff'), filled=String(($('f-'+b)||{}).value||'').trim()!=='';
+      if(v){const t=!filled?'—':d===0?'剛好，沒有多也沒有少':d>0?'今日多 '+f(d)+' 元':'今日少 '+f(d)+' 元'; if(v.textContent!==t) v.textContent=t; v.classList.toggle('v17-over',filled&&d>0); v.classList.toggle('v17-short',filled&&d<0);}
+      const box=$('ag-'+k), tip=box&&box.firstElementChild, lab=$('ag-'+k+'-t');
+      if(tip){const t='可以照實填。請先重新點一次；確定就是這個數字，點下面這一格，隔天總部查核會看到。'; if(tip.textContent!==t) tip.textContent=t;}
+      if(lab&&d!==0){const t='我確認：'+(d>0?'今日多 ':'今日少 ')+f(d)+' 元'; if(lab.textContent!==t) lab.textContent=t;}
+    });}
+  try{const live0=live; live=function(){const x=live0.apply(this,arguments); paint(); return x;};}catch(e){}
+  ['input','change','click'].forEach(ev=>document.addEventListener(ev,()=>setTimeout(paint,80)));
+  setInterval(paint,800); paint();
 })();
 </script>
 
