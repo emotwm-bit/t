@@ -2216,5 +2216,217 @@ $('e-date').value=ymd(new Date());
 loadDraft(); renderWx(); renderCrew(); homeAsk(); renderCarry(); renderExpForm(); live(); route(); loadCarry();
 if(API_URL&&STAFF&&!STAFF.homes&&$('f-byId').value.trim()) loadStaff(); /* 改版前存的草稿：補上所屬門市 */
 </script>
+<!-- ===== v17（2026/12/06）：橫式兩欄、積木風、說明改灰色小字、少用的收款收合、訂金多筆、送回單據、明日存自動算 =====
+     這一段是「疊上去」的：上面 v16 的計算、檢核、送出都沒有改。新欄位先寫進備註（〔附〕開頭），等後端下一版再搬到獨立欄位。 -->
+<style id="v17-css">
+body{background:var(--bg)}
+.buds{display:none}
+#orange{width:56px;height:56px;border-radius:50%;padding:0;font-size:24px;font-weight:900;background:#FF9F2E;color:#17301F;border:2px solid var(--fg);border-bottom-width:5px;display:grid;place-items:center}
+.hn{display:block;flex-basis:100%;font-size:12px;font-weight:400;color:var(--muted);line-height:1.4;letter-spacing:0;white-space:normal;margin-top:1px}
+#view-fill .panel{border:2px solid var(--fg);border-bottom-width:5px;border-radius:12px}
+#view-fill .panel>header{font-size:20px;font-weight:900;letter-spacing:.02em}
+#view-fill .blk{border-radius:10px}
+#view-fill .blk>.h{font-size:17px;white-space:normal}
+#view-fill .tile>span,#view-fill .field>span{font-size:13px}
+#view-fill .tile input{min-height:44px;font-size:18px;font-weight:700}
+#view-fill input[type=text].v17-t{font-size:16px;font-weight:500;text-align:left}
+#carry-body::before{content:'請在今天下午 1 點前存完，存完在這裡補登。';display:block;font-weight:700;color:var(--warn)}
+/* 欄位大小：單號要寬、筆數張數要窄 */
+#b-etu1{grid-template-columns:.6fr 1.4fr}
+#b-nccc{grid-template-columns:2fr 1fr}
+#b-settle{grid-template-columns:1.6fr .8fr}
+#view-fill .ivin .pair{grid-template-columns:2fr 1fr}
+.v17-rows{display:flex;flex-direction:column;gap:8px}
+.v17-row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr) 44px;gap:8px;align-items:end}
+.v17-row button{min-height:44px;padding:0}
+.v17-chips{display:flex;flex-wrap:wrap;gap:8px}
+.v17-chips button{min-height:44px;font-weight:700}
+.v17-chips button[aria-pressed="true"]{background:var(--fg);color:var(--surface);border-color:var(--fg)}
+.v17-ret{display:grid;grid-template-columns:repeat(4,minmax(0,130px));gap:12px}
+#v17-R .pair,#v17-R .two{grid-template-columns:1fr}
+#v17-due .due .big{font-size:44px;font-weight:900;line-height:1.1}
+#v17-due{padding:14px 16px;display:flex;flex-direction:column;gap:8px}
+@media (min-width:1000px){
+  body[data-view="fill"] .wrap{max-width:1240px}
+  #v17-cols{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:16px;align-items:start}
+  #v17-R{position:sticky;top:8px;max-height:calc(100vh - 16px);overflow:auto}
+}
+#v17-L,#v17-R{display:flex;flex-direction:column;gap:14px;min-width:0}
+@media (max-width:560px){.v17-ret{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media print{#v17-cols{display:block}}
+</style>
+<script id="v17-js">
+(function(){
+  const F=$('form'); if(!F||$('v17-cols')) return;
+  const el=(tag,attrs,html)=>{const e=document.createElement(tag);for(const k in (attrs||{}))e.setAttribute(k,attrs[k]);if(html!=null)e.innerHTML=html;return e;};
+  const fire=id=>$(id).dispatchEvent(new Event('input',{bubbles:true}));
+
+  /* ---------- 1. 兩欄：左邊照順序填，右邊固定看得到要存多少、檢核、送出 ---------- */
+  const L=el('div',{id:'v17-L'}), R=el('aside',{id:'v17-R','aria-label':'今日整理與送出'}), cols=el('div',{id:'v17-cols'});
+  const due=F.querySelector('.due'), how=$('c-due-how'), pc7=F.querySelector('.panel.pc7'), pc8=F.querySelector('.panel.pc8');
+  const memo=$('f-memo').closest('label'), todo=$('todo'), todoOk=$('todo-ok');
+  const dueCard=el('div',{id:'v17-due',class:'panel'});
+  [...F.children].forEach(c=>L.appendChild(c));
+  dueCard.append(due,how);
+  R.append(dueCard,pc7,memo,todo,todoOk,pc8);
+  cols.append(L,R); F.appendChild(cols);
+  F.style.display='block';
+
+  /* ---------- 2. 小橘子、標題下的灰色小字 ---------- */
+  $('orange').innerHTML='教'; $('orange').title='填寫教學';
+  const hint=(sel,t)=>{const h=F.querySelector(sel); if(h&&!h.querySelector('.hn')) h.appendChild(el('small',{class:'hn'},t));};
+  hint('.k-biz>.h','門市賣東西收到的錢'); hint('.k-pre>.h','客人預繳電信費');
+  hint('.k-top>.h','有開發票記得打勾'); hint('.k-swap>.h','向客人收的違約金');
+  hint('.k-dep>.h','客人預訂手機的訂金。一筆填一行');
+  const swapLbl=F.querySelector('#b-swap .tile>span'); if(swapLbl) swapLbl.textContent='現金';
+  const EMO=/(?:\u{1F4B5}|\u{1F4B3}|\u{1F9FE}|\u{1F4CB}|\u{1F305}|\u{1F4F7}|\u{1F5BC}|\u{1F4C5})️?\s*/gu;
+  const PAREN=/^([^（）]+)（([^（）]+)）\s*$/;
+  function tidy(){
+    const w=document.createTreeWalker(F,NodeFilter.SHOW_TEXT); const hit=[];
+    for(let t=w.nextNode();t;t=w.nextNode()) if(EMO.test(t.nodeValue)){EMO.lastIndex=0;hit.push(t);} else EMO.lastIndex=0;
+    hit.forEach(t=>{t.nodeValue=t.nodeValue.replace(EMO,'');});
+    F.querySelectorAll('.tile>span,.field>span,.sumline>span:first-child,.panel>header,.panel>header>span').forEach(s=>{
+      if(s.children.length&&!(s.children.length===1&&s.firstElementChild.id==='c-dow')) return;
+      const t=[...s.childNodes].filter(x=>x.nodeType===3).pop(); if(!t) return;
+      const m=t.nodeValue.match(PAREN); if(!m) return;
+      t.nodeValue=m[1]; s.appendChild(el('small',{class:'hn'},esc(m[2])));
+    });
+  }
+
+  /* ---------- 3. 附加欄位：先存在這台裝置，送出時寫進備註 ---------- */
+  const blank=()=>({dep:[],off:[],swapNo:'',other:'',otherNote:'',invFrom:'',invTo:'',ret:{},retOk:false,laterWhy:'',open:{}});
+  let X=blank(), KEY='';
+  const keyOf=()=>'dc-v17|'+$('f-store').value+'|'+$('f-date').value;
+  const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(X));}catch(e){}};
+  const load=()=>{KEY=keyOf();X=blank();try{Object.assign(X,JSON.parse(localStorage.getItem(KEY)||'{}'));}catch(e){} X.ret=X.ret||{}; X.open=X.open||{};};
+
+  /* 訂金：一筆一行，合計寫回原本的訂金現金、單號用「、」接起來 */
+  $('b-dep').style.display='none';
+  const depBox=el('div',{class:'v17-rows',id:'v17-dep'}); $('b-dep').after(depBox);
+  const offBox=el('div',{class:'v17-rows',id:'v17-off'});
+  function rowsUi(box,list,cashCls,noLbl,max){
+    box.innerHTML=list.map((x,i)=>'<div class="v17-row" data-i="'+i+'"><label class="tile '+cashCls+'"><span>'+(cashCls?'現金':'金額')+'</span><input class="amt" type="text" inputmode="numeric" data-k="amt" value="'+esc(x.amt||'')+'" autocomplete="off"></label>'
+      +'<label class="tile"><span>'+noLbl+'</span><input class="v17-t" type="text" data-k="no" maxlength="14" value="'+esc(x.no||'')+'" placeholder="Z20261205001A" autocomplete="off"></label>'
+      +'<button type="button" data-del="'+i+'" aria-label="刪除這一筆"'+(list.length>1?'':' hidden')+'>✕</button></div>').join('')
+      +(list.length<max?'<div><button type="button" data-add="1">再加一筆</button></div>':'');
+  }
+  function depPush(){
+    const rows=X.dep.filter(x=>n(x.amt)||String(x.no||'').trim());
+    const sum=rows.reduce((s,x)=>s+n(x.amt),0), nos=rows.map(x=>String(x.no||'').trim()).filter(Boolean).join('、');
+    if(n($('f-depCash').value)!==sum||$('f-depNo').value!==nos){$('f-depCash').value=sum||'';$('f-depNo').value=nos;fire('f-depCash');}
+  }
+  function depPull(){ /* 叫回、帶入暫存後：原本欄位有值、我這邊對不上，就照原本欄位重排 */
+    const sum=X.dep.reduce((s,x)=>s+n(x.amt),0), nos=X.dep.map(x=>String(x.no||'').trim()).filter(Boolean).join('、');
+    if(n($('f-depCash').value)===sum&&$('f-depNo').value===nos&&X.dep.length) return false;
+    const a=$('f-depNo').value.split('、').filter(Boolean);
+    X.dep=a.length>1&&sum!==n($('f-depCash').value)?a.map((no,i)=>({amt:i?'':$('f-depCash').value,no})):[{amt:$('f-depCash').value,no:a.join('、')}];
+    return true;
+  }
+  function bindRows(box,get,after,max){
+    box.addEventListener('input',e=>{const r=e.target.closest('.v17-row'); if(!r) return; get()[+r.dataset.i][e.target.dataset.k]=e.target.value; save(); after();});
+    box.addEventListener('click',e=>{const b=e.target.closest('button'); if(!b) return;
+      if(b.dataset.add&&get().length<max) get().push({amt:'',no:''});
+      else if(b.dataset.del!=null) get().splice(+b.dataset.del,1); else return;
+      save(); draw(); after();});
+  }
+  bindRows(depBox,()=>X.dep,depPush,4);
+  bindRows(offBox,()=>X.off,()=>{},4);
+
+  /* 少用的收款：點了才展開，有填的會留著 */
+  const kTop=F.querySelector('.blk.k-top'), kSwap=F.querySelector('.blk.k-swap'), oldPair=kTop.parentElement;
+  const more=el('div',{class:'blk',id:'v17-more'},'<div class="h">今天還有其他收款<small class="hn">點了才展開。有填金額的會留在畫面上</small></div><div class="v17-chips" id="v17-chips" role="group" aria-label="其他收款"></div>');
+  F.querySelector('.blk.k-dep').after(more);
+  const kOff=el('div',{class:'blk',id:'v17-koff'},'<div class="h">用訂金抵貨款<small class="hn">不算現金，只做紀錄。一筆填一行</small></div>');
+  kOff.appendChild(offBox);
+  const kOther=el('div',{class:'blk',id:'v17-kother'},'<div class="h">其他收款<small class="hn">支票、電匯、行動支付。不算現金</small></div><div class="pair" style="grid-template-columns:1fr 2fr"><label class="tile"><span>金額</span><input class="amt" type="text" inputmode="numeric" id="v17-other" autocomplete="off"></label><label class="tile"><span>是哪一種</span><input class="v17-t" type="text" id="v17-otherNote" maxlength="20" placeholder="例：電匯" autocomplete="off"></label></div>');
+  more.append(kTop,kSwap,kOff,kOther); if(oldPair&&!oldPair.children.length) oldPair.remove();
+  $('b-swap').after(el('label',{class:'tile'},'<span>大禾單號</span><input class="v17-t" type="text" id="v17-swapNo" maxlength="14" placeholder="Z20261205001A" autocomplete="off">'));
+  const MORE=[['top','預付卡儲值',kTop,()=>n($('f-topup').value)>0],['swap','拆挽違約金',kSwap,()=>n($('f-swap').value)>0||!!X.swapNo],
+    ['off','用訂金抵貨款',kOff,()=>X.off.some(x=>n(x.amt)||x.no)],['other','其他收款',kOther,()=>n(X.other)>0||!!X.otherNote]];
+  $('v17-chips').addEventListener('click',e=>{const b=e.target.closest('button'); if(!b) return; const k=b.dataset.k, m=MORE.find(x=>x[0]===k);
+    if(m[3]()){toast('這一項有填金額，要先清掉才能收起來');return;} X.open[k]=!X.open[k]; if(k==='off'&&X.open[k]&&!X.off.length) X.off.push({amt:'',no:''}); save(); draw();});
+
+  /* 發票起訖號 */
+  const invBlk=$('c-inv-card').closest('.blk');
+  invBlk.appendChild(el('div',{class:'pair'},'<label class="tile"><span>發票起號</span><input class="v17-t" type="text" id="v17-invFrom" maxlength="12" placeholder="XY12345601" autocomplete="off"></label><label class="tile"><span>發票迄號</span><input class="v17-t" type="text" id="v17-invTo" maxlength="12" placeholder="XY12345604" autocomplete="off"></label>'));
+
+  /* 明天才存：金額自動算、寫原因 */
+  const later=$('f-later'); later.readOnly=true; later.tabIndex=-1;
+  const lt=later.closest('.tile').querySelector('span'); lt.textContent='明日存金額'; lt.appendChild(el('small',{class:'hn'},'自動算：匯款減掉今天存的'));
+  $('later-box').appendChild(el('label',{class:'tile'},'<span>為什麼留到明天</span><input class="v17-t" type="text" id="v17-laterWhy" maxlength="40" placeholder="例：存款機單筆上限" autocomplete="off">'));
+  const laterTip=el('div',{class:'sub',id:'v17-laterTip'}); $('c-later-due').after(laterTip);
+  function laterSync(){
+    if(typeof DEPM==='undefined'||DEPM!=='part') return;
+    const paid=[...$('slips').children].reduce((s,d)=>s+Math.max(0,n(d.children[0].value)),0), v=Math.max(0,n($('f-remit').value)-paid);
+    if(n(later.value)!==v){later.value=v||'';fire('f-later');}
+    laterTip.textContent=v?'最晚明天下午 1 點前存完。明天一登入，最上面「早上先做」會提醒。':'';
+  }
+
+  /* 送回總部的單據：張數系統先帶，數過再按正確 */
+  const pc6s=F.querySelectorAll('.panel.pc6'), pc6=pc6s[pc6s.length-1];
+  const RET=[['a','刷卡日結單'],['b','信用卡簽單'],['c','刷卡發票副聯'],['d','客人簽名的傳票']];
+  const retP=el('div',{class:'panel pc5',id:'v17-ret'},'<header>送回總部的單據</header><div class="body"><p class="sub">張數系統先帶好。數過實際的張數，一樣就勾「張數正確」；不一樣就直接改數字。</p><div class="v17-ret">'
+    +RET.map(([k,l])=>'<label class="tile"><span>'+l+'</span><input class="amt" type="text" inputmode="numeric" id="v17-ret-'+k+'" autocomplete="off"></label>').join('')
+    +'</div><label class="chk" for="v17-retOk"><input type="checkbox" id="v17-retOk"> 張數正確</label></div>');
+  pc6.after(retP);
+  const retAuto=()=>({a:n($('f-nccc').value)>0?1:0,b:n($('f-ncccCnt').value),c:['Biz','Pre','Top'].reduce((s,K)=>s+n(($('f-inv'+K+'Cnt')||{}).value),0),d:(typeof EXPDAY!=='undefined'&&EXPDAY||[]).filter(x=>x.status==='已放行'&&x.sigCust).length});
+  function retSync(){const a=retAuto(); for(const [k] of RET){const i=$('v17-ret-'+k); if(document.activeElement===i) continue; const v=X.ret[k]!=null&&X.ret[k]!==''?X.ret[k]:a[k]; if(String(i.value)!==String(v)) i.value=v;}}
+  retP.addEventListener('input',e=>{const m=e.target.id.match(/^v17-ret-(\w)$/); if(m){X.ret[m[1]]=e.target.value===''?null:n(e.target.value); X.retOk=false; $('v17-retOk').checked=false; save();}});
+  $('v17-retOk').addEventListener('change',e=>{X.retOk=e.target.checked; save();});
+
+  /* 單格的附加欄位 */
+  const ONE=[['v17-swapNo','swapNo'],['v17-other','other'],['v17-otherNote','otherNote'],['v17-invFrom','invFrom'],['v17-invTo','invTo'],['v17-laterWhy','laterWhy']];
+  ONE.forEach(([id,k])=>$(id).addEventListener('input',e=>{X[k]=e.target.value.trim(); save();}));
+
+  function draw(){
+    if(!X.dep.length) X.dep=[{amt:'',no:''}];
+    rowsUi(depBox,X.dep,'cashk','大禾單號',4); rowsUi(offBox,X.off.length?X.off:(X.off=[{amt:'',no:''}]),'','訂金單號',4);
+    ONE.forEach(([id,k])=>{if(document.activeElement!==$(id)) $(id).value=X[k]||'';});
+    $('v17-retOk').checked=!!X.retOk;
+    $('v17-chips').innerHTML=MORE.map(([k,l,b,has])=>{const on=!!X.open[k]||has(); b.hidden=!on; return '<button type="button" data-k="'+k+'" aria-pressed="'+on+'">'+(on?'－ ':'＋ ')+l+'</button>';}).join('');
+    retSync();
+  }
+
+  /* ---------- 4. 送出時把附加欄位寫進備註；列印也印出來 ---------- */
+  function suffix(){
+    const p=[], rows=a=>a.filter(x=>n(x.amt)||x.no).map(x=>fmt(x.amt)+(x.no?'('+x.no+')':'')).join('、');
+    if(X.swapNo&&n($('f-swap').value)) p.push('拆挽單號 '+X.swapNo);
+    if(rows(X.off)) p.push('訂金抵貨款 '+rows(X.off));
+    if(n(X.other)) p.push('其他收款 '+fmt(X.other)+(X.otherNote?' '+X.otherNote:''));
+    if(X.invFrom||X.invTo) p.push('發票 '+X.invFrom+'～'+X.invTo);
+    if(typeof DEPM!=='undefined'&&DEPM==='part'&&n(later.value)&&X.laterWhy) p.push('明日存原因 '+X.laterWhy);
+    const a=retAuto(), v=k=>X.ret[k]!=null&&X.ret[k]!==''?X.ret[k]:a[k];
+    p.push('送回 日結單'+v('a')+' 簽單'+v('b')+' 發票'+v('c')+' 傳票'+v('d')+(X.retOk?' 已點':' 未點'));
+    return '〔附〕'+p.join('；');
+  }
+  window.v17Suffix=suffix;
+  const api0=api;
+  api=async function(body){
+    if(body&&body.action==='submit'){const s=suffix(), m=String(body.memo||'').replace(/\s*〔附〕[\s\S]*$/,''); body=Object.assign({},body,{memo:(m?m+' ':'')+s});
+      if(body.memo.length>480) throw new Error('備註太長了（連同系統附加的說明超過 480 個字），請把備註寫短一點');}
+    return api0(body);
+  };
+  const bp0=buildPrint;
+  buildPrint=function(){bp0.apply(this,arguments); const p=$('print'); if(p) p.insertAdjacentHTML('beforeend','<p style="margin:6px 0 0;font-size:11px">'+esc(suffix())+'</p>');};
+
+  /* ---------- 5. 跟著原本的畫面一起更新 ---------- */
+  let busy=false;
+  function tick(){
+    if(busy) return; busy=true;
+    try{
+      if(keyOf()!==KEY){load(); depPull(); draw();}
+      else if(!depBox.contains(document.activeElement)&&depPull()){save(); draw();}
+      laterSync(); retSync(); tidy();
+      const on=MORE.map(m=>!!X.open[m[0]]||m[3]()); MORE.forEach((m,i)=>{if(m[2].hidden===on[i]) draw();});
+    }finally{busy=false;}
+  }
+  F.addEventListener('input',()=>setTimeout(tick,0));
+  F.addEventListener('change',()=>setTimeout(tick,0));
+  F.addEventListener('click',()=>setTimeout(tick,30));
+  new MutationObserver(()=>{if(!busy) setTimeout(tidy,0);}).observe(F,{childList:true,subtree:true});
+  setInterval(tick,1000);
+  load(); depPull(); draw(); tick();
+})();
+</script>
 </body>
 </html>
