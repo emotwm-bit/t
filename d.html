@@ -2874,6 +2874,29 @@ button.primary:active{box-shadow:0 1px 0 var(--fg)}
   const ren=()=>document.querySelectorAll('th').forEach(th=>{if(th.textContent==='事由') th.textContent='補充說明';});
   setInterval(ren,1500); ren(); window.addEventListener('beforeprint',ren);
 })();
+
+/* ===== v17n（2026/12/06 總經理）：主管放行區——分頁加鑰匙、紅色圓點數字；登入後一句「○○辛苦了，記得幫哪幾家店放行」 ===== */
+(function(){
+  const $=id=>document.getElementById(id), tab=$('tab-rv'), sum=$('r-sum'); if(!tab||!sum) return;
+  const KEY='<svg class="v17-key" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><circle cx="8" cy="8" r="5" fill="none" stroke="currentColor" stroke-width="2.6"/><path d="M11.6 11.6 21 21M17 17l2.6-2.6M14 14l2-2" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg>';
+  const css=document.createElement('style'); css.textContent='.v17-key{vertical-align:-3px;margin-right:5px}#tab-rv{position:relative}#rv-badge{position:absolute;top:-8px;right:-6px;min-width:26px;height:26px;padding:0 6px;border-radius:13px;background:#E02B2B;color:#fff;font-size:15px;font-weight:900;display:grid;place-items:center;box-shadow:0 0 0 3px #fff;line-height:1}#rv-badge[hidden]{display:none}#v17-rvhi{border-radius:14px;padding:14px 16px;background:#FFF3E6;border:2px solid #E8791A;display:flex;flex-direction:column;gap:6px}#v17-rvhi.ok{background:#DFF3E2;border-color:#1E6B3A}#v17-rvhi[hidden]{display:none}#v17-rvhi .t{font-size:20px;font-weight:900;line-height:1.5}#v17-rvhi .t b{color:#C0392B}#v17-rvhi ul{margin:0;padding:0;list-style:none;display:flex;flex-wrap:wrap;gap:6px 10px}#v17-rvhi li{background:#fff;border-radius:999px;padding:4px 12px;font-size:14px;font-weight:700}';
+  document.head.appendChild(css);
+  const bd=$('rv-badge'); [...tab.childNodes].forEach(n=>{if(n!==bd) n.remove();}); tab.insertAdjacentHTML('afterbegin',KEY+'<span>主管放行區</span>');
+  const h=document.querySelector('#view-rv .panel>header'); if(h) h.innerHTML=KEY+'主管放行區';
+  const hi=document.createElement('div'); hi.id='v17-rvhi'; hi.hidden=true; sum.before(hi);
+  const ORDER=['鼎山','陽明','後昌','仁雄','凱旋'], esc2=t=>String(t==null?'':t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+  let J=null;
+  try{const a0=api; api=async function(b){const j=await a0.apply(this,arguments); if(b&&b.action==='pending'){J=j; setTimeout(paint,50);} return j;};}catch(e){}
+  function paint(){let rv; try{rv=RV;}catch(e){return;} if(!rv){hi.hidden=true; J=null; return;}
+    let j=J; if(!j){try{if(API_URL) return; j={name:rv.name,list:[],exps:DEMO_EXP.filter(x=>x.status==='待放行').map(x=>({...x,mine:x.byId===rv.id}))};}catch(e){return;}}
+    const m={}; (j.exps||[]).filter(x=>x.can!==false&&!x.mine).forEach(x=>{(m[x.store]=m[x.store]||{e:0,r:0}).e++;}); (j.list||[]).filter(x=>!x.mine).forEach(x=>{(m[x.store]=m[x.store]||{e:0,r:0}).r++;});
+    const stores=Object.keys(m).sort((a,b)=>(ORDER.indexOf(a)+9)%9-(ORDER.indexOf(b)+9)%9), nm=String(j.name||rv.name||''), ti=String(j.title||j.role||'');
+    const who=ti==='督導'?'督導':ti?nm.slice(0,1)+ti:nm;
+    const html='<div class="t">'+esc2(who)+'辛苦了，'+(stores.length?'記得幫 <b>'+stores.map(esc2).join('、')+'</b> 放行':'目前沒有要放行的')+'</div>'
+      +(stores.length?'<ul>'+stores.map(s=>'<li>'+esc2(s)+'：'+[m[s].e?'支出單 '+m[s].e+' 張':'',m[s].r?'日報表 '+m[s].r+' 張':''].filter(Boolean).join('、')+'</li>').join('')+'</ul>':'');
+    hi.hidden=false; hi.className=stores.length?'':'ok'; if(hi.dataset.h!==html){hi.dataset.h=html; hi.innerHTML=html;}}
+  setInterval(paint,1500);
+})();
 </script>
 
 <style id="v17f-css">
