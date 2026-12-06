@@ -2811,6 +2811,22 @@ button.primary:active{box-shadow:0 1px 0 var(--fg)}
     clearTimeout(t); t=setTimeout(()=>{msg.textContent='';},6000);});
   setInterval(count,800); count();
 })();
+
+/* ===== v17k（2026/12/06 總經理）：正式送出日報表之後，整張鎖住不能再改 ===== */
+(function(){
+  const $=id=>document.getElementById(id), L=$('v17-L'); if(!L) return;
+  const css=document.createElement('style'); css.textContent='#v17-lock{border:3px solid #1E6B3A;background:#DFF3E2;color:#17301F;border-radius:14px;padding:14px 16px;font-size:18px;font-weight:900;display:flex;flex-direction:column;gap:4px}#v17-lock small{font-size:14px;font-weight:700}#v17-lock[hidden]{display:none}.v17-locked #v17-clr,.v17-locked #v17-miss,.v17-locked #todo-ok{display:none!important}.v17-locked #v17-L [data-v17lock]{opacity:.75;cursor:not-allowed}';
+  document.head.appendChild(css);
+  const ban=document.createElement('div'); ban.id='v17-lock'; ban.hidden=true; L.prepend(ban);
+  const KEEP=new Set(['f-date','f-store','v17-prev','v17-next']);
+  let was=null;
+  function paint(){let f; try{f=FLOW;}catch(e){return;} const on=!!f.final; if(on===was&&!on) return;
+    if(on){L.querySelectorAll('input,select,textarea,button').forEach(e=>{if(KEEP.has(e.id)||e.disabled) return; e.disabled=true; e.dataset.v17lock='1';}); const m=$('f-memo'); if(m&&!m.disabled){m.disabled=true; m.dataset.v17lock='1';}
+      const t='已正式送出，不能再改<small>報表編號 '+(f.id||'')+'。發現有錯請聯絡總部處理。要填別天的日報表，到第 1 步改營業日。</small>'; if(ban.dataset.h!==t){ban.dataset.h=t; ban.innerHTML=t;}}
+    else document.querySelectorAll('[data-v17lock]').forEach(e=>{e.disabled=false; delete e.dataset.v17lock;});
+    ban.hidden=!on; document.body.classList.toggle('v17-locked',on); was=on;}
+  setInterval(paint,500); paint();
+})();
 </script>
 
 <style id="v17f-css">
