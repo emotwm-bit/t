@@ -2688,6 +2688,48 @@ button.primary:active{box-shadow:0 1px 0 var(--fg)}
   document.querySelectorAll('.tabs a, .mcard b, #acct').forEach(a=>{[...a.childNodes].forEach(t=>{if(t.nodeType===3) t.nodeValue=t.nodeValue.replace(EMO,'');}); a.querySelectorAll('span.o').forEach(o=>o.remove());});
   document.querySelectorAll('.mcard span').forEach(x=>{x.textContent=x.textContent.replace('照 1 到 8 填','照 1 到 6 填');});
 })();
+
+/* ===== v17e（2026/12/06 總經理）：支出單不用承辦人簽名；單據照片可傳多張、看得到小圖和張數、重複會擋 ===== */
+(function(){
+  const $=id=>document.getElementById(id); if(!$('e-sig')||!$('e-photo')) return;
+  const css=document.createElement('style'); css.textContent='#e-photo-img,#e-photo-x{display:none!important}#v17-ph{display:flex;flex-wrap:wrap;gap:10px;align-items:flex-start;margin-top:8px}#v17-ph .th{position:relative;width:96px;height:96px;border:2px solid var(--fg);border-radius:10px;overflow:hidden;background:#fff}#v17-ph .th img{width:100%;height:100%;object-fit:cover;display:block}#v17-ph .th b{position:absolute;left:0;top:0;background:var(--fg);color:#fff;font-size:13px;padding:1px 7px;border-bottom-right-radius:8px}#v17-ph .th button{position:absolute;right:2px;top:2px;min-height:0;width:28px;height:28px;padding:0;border-radius:50%;border:0;background:#C0392B;color:#fff;font-size:16px;font-weight:900;line-height:1;cursor:pointer}#v17-phn{font-size:16px;font-weight:900;margin-top:8px}#v17-phdup{display:inline-block;margin-top:8px;padding:6px 12px;border-radius:8px;background:#C0392B;color:#fff;font-size:16px;font-weight:900}#v17-phdup[hidden]{display:none}';
+  document.head.appendChild(css);
+  /* 承辦人簽名：整格收起來。開單本來就要打開單人的密碼，所以改由系統蓋一個「密碼確認」的章代替簽名（後端仍要求有簽名圖） */
+  const sigF=$('e-sig').closest('.field'); sigF.style.display='none';
+  const stamp=()=>{const c=$('e-sig'), g=c.getContext('2d'); try{c.blank&&c.blank();}catch(e){} g.save(); g.fillStyle='#111'; g.font='bold '+Math.round(c.height/5)+'px sans-serif'; g.textBaseline='middle'; g.fillText('密碼確認 '+(($('e-id')||{}).value||'').trim().slice(0,12),c.width*.06,c.height/2); g.restore(); c.dataset.ink='99';};
+  document.addEventListener('click',e=>{if(e.target&&e.target.id==='e-save') stamp();},true);
+  /* 多張照片：後端一張支出單只收一張圖，所以把幾張由上到下接成一張再送 */
+  const MAX=3, fld=$('e-photo').closest('.field'), lab=fld.querySelector('span');
+  lab.textContent='單據照片'; const hint=document.createElement('small'); hint.className='hn'; hint.textContent='發票、收據、紙本支出單都拍進來，最多 '+MAX+' 張，主管放行時看得到'; lab.appendChild(hint);
+  $('e-photo-up').multiple=true;
+  const cnt=document.createElement('div'); cnt.id='v17-phn'; const dup=document.createElement('div'); dup.id='v17-phdup'; dup.hidden=true; const box=document.createElement('div'); box.id='v17-ph';
+  fld.append(cnt,dup,box);
+  let LIST=[], dupT=0;
+  const ep0=ePhoto; ePhoto=function(d){if(!d&&LIST.length){LIST=[]; draw();} ep0(d);};
+  const load=src=>new Promise((ok,no)=>{const im=new Image(); im.onload=()=>ok(im); im.onerror=()=>no(new Error('照片讀不到，請重拍')); im.src=src;});
+  async function merge(){
+    if(!LIST.length) return ep0(''); if(LIST.length===1) return ep0(LIST[0].data);
+    const ims=await Promise.all(LIST.map(x=>load(x.data))); let W=900, q=.6, out='';
+    for(let i=0;i<8;i++){const hs=ims.map(m=>Math.round(m.height*W/m.width)), c=document.createElement('canvas'); c.width=W; c.height=hs.reduce((a,b)=>a+b,0)+8*(ims.length-1);
+      const g=c.getContext('2d'); g.fillStyle='#fff'; g.fillRect(0,0,c.width,c.height); let y=0; ims.forEach((m,k)=>{g.drawImage(m,0,y,W,hs[k]); y+=hs[k]+8;});
+      out=c.toDataURL('image/jpeg',q); if(out.length<=200000) return ep0(out); if(q>.4) q-=.1; else W=Math.round(W*.85);}
+    throw new Error('這幾張照片合起來太大，請拿掉一張');
+  }
+  function draw(){cnt.textContent=LIST.length?'已傳 '+LIST.length+' 張'+(LIST.length>=MAX?'（滿了）':''):''; box.innerHTML=LIST.map((x,i)=>'<div class="th"><img src="'+x.data+'" alt="第 '+(i+1)+' 張單據照片"><b>'+(i+1)+'</b><button type="button" data-rm="'+i+'" aria-label="拿掉第 '+(i+1)+' 張">×</button></div>').join('');}
+  const sayDup=t=>{dup.textContent=t; dup.hidden=false; clearTimeout(dupT); dupT=setTimeout(()=>{dup.hidden=true;},5000);};
+  document.addEventListener('change',async e=>{const t=e.target; if(!t||(t.id!=='e-photo'&&t.id!=='e-photo-up')) return; e.stopPropagation();
+    const fs=[...(t.files||[])]; t.value=''; let nd=0;
+    for(const f of fs){
+      if(LIST.length>=MAX){toast('最多 '+MAX+' 張，要換請先按照片右上角的 × 拿掉一張'); break;}
+      const key=[f.name,f.size,f.lastModified].join('|');
+      try{const data=await shrink(f); if(LIST.some(x=>x.key===key||x.data===data)){nd++; continue;} LIST.push({key,data});}catch(err){toast(err.message);}
+    }
+    if(nd) sayDup('已重複：'+(nd>1?'有 '+nd+' 張':'這張')+'傳過了，沒有再加進去');
+    draw(); try{await merge();}catch(err){LIST.pop(); draw(); try{await merge();}catch(_){} toast(err.message);}
+  },true);
+  box.addEventListener('click',async e=>{const b=e.target.closest('[data-rm]'); if(!b) return; LIST.splice(+b.dataset.rm,1); draw(); try{await merge();}catch(err){toast(err.message);}});
+  window.v17Ph=()=>({n:LIST.length,len:(typeof EPHOTO==='string'?EPHOTO.length:0)});
+})();
 </script>
 </body>
 </html>
