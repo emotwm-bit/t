@@ -2731,5 +2731,22 @@ button.primary:active{box-shadow:0 1px 0 var(--fg)}
   window.v17Ph=()=>({n:LIST.length,len:(typeof EPHOTO==='string'?EPHOTO.length:0)});
 })();
 </script>
+
+<style id="v17f-css">
+/* ===== v17f（2026/12/06 總經理）：欄位只留一層框。底色區塊是平的，要填的格子是立體的白色方塊，顏色只用一條邊告訴你是現金、刷卡還是支出 ===== */
+body .blk,body .blk.k-cash{box-shadow:none!important;border:0!important;border-radius:16px!important;padding:14px 16px!important}
+body .tile,body .tile.cashk,body .tile.cardk,body .tile.expk,body .tile.cashk.has,body .tile.cardk.has,body .tile.expk.has{background:none!important;box-shadow:none!important;border:0!important;padding:0!important;border-radius:0!important;gap:6px!important}
+body .pair>.tile,body .blk>div>.tile{padding:0!important}
+body .tile>span{display:block;font-size:14px!important;font-weight:700!important;color:var(--fg)!important}
+body .tile.cashk>span::before,body .tile.cardk>span::before,body .tile.expk>span::before{content:'';display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:7px;vertical-align:1px}
+body .tile.cashk>span::before{background:#E9B10C} body .tile.cardk>span::before{background:#4F8FE6} body .tile.expk>span::before{background:#E26464}
+body .tile input,body .field input[type=text],body .field input[type=password],body .field input[type=date],body .field select,body textarea{
+  --e:#B9C6BD;background:#fff!important;color:var(--fg)!important;border:2px solid var(--e)!important;border-radius:12px!important;box-shadow:0 4px 0 var(--e)!important;margin-bottom:4px;transition:transform .08s,box-shadow .08s,border-color .08s;outline:0}
+body .tile.cashk input{--e:#E3BF3A} body .tile.cardk input{--e:#7FAEEC} body .tile.expk input,body .tile.exp input{--e:#EE9A9A}
+body .tile input:focus,body .field input:focus,body .field select:focus,body textarea:focus{--e:var(--fg);transform:translateY(2px);box-shadow:0 2px 0 var(--e),0 0 0 4px rgba(30,107,58,.18)!important}
+body .tile input[readonly],body .field input[readonly]{background:#EEF1EE!important;border-style:dashed!important;box-shadow:none!important;margin-bottom:0;color:#48584D!important}
+body .tile.cashk.has input{background:#FFF8D9!important} body .tile.cardk.has input{background:#EAF3FF!important} body .tile.expk.has input{background:#FFECEC!important}
+body .chips button,body .chips .chip{box-shadow:0 3px 0 #B9C6BD}
+</style>
 </body>
 </html>
