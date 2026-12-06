@@ -3015,6 +3015,33 @@ button.primary:active{box-shadow:0 1px 0 var(--fg)}
     }catch(err){toast(/unknown|不認得|沒有這個|未知/i.test(err.message)?'後台還沒開「繳費後補登」這個功能，請先聯絡總部':err.message); e.target.disabled=false;}
   });
 })();
+
+/* ===== v17s（2026/12/06 總經理）：總管理部登入一次就好，可以一張接一張登打；30 分鐘沒操作自動登出 ===== */
+(function(){
+  const $=id=>document.getElementById(id), V=$('view-hq'), hid0=$('h-id'), hc=$('h-code'); if(!V||!hid0||!hc) return;
+  const IDLE=30*60*1000;
+  const css=document.createElement('style'); css.textContent='#view-hq.v17-hq-out #hm,#view-hq.v17-hq-out>.panel:not(#v17-hq-login),#view-hq.v17-hq-out #hm-find,#view-hq.v17-hq-out #v17-hq-pick{display:none!important}#v17-hq-in{display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px}#v17-hq-in[hidden],#v17-hq-form[hidden]{display:none}#v17-hq-in .who{font-size:19px;font-weight:900}#v17-hq-in .sub3{font-size:13px;color:var(--muted);flex-basis:100%}#v17-hq-go{min-height:50px;padding:0 26px;border-radius:12px;border:2px solid #14502A;background:#1E6B3A;color:#fff;font-size:18px;font-weight:900;cursor:pointer;box-shadow:0 4px 0 #14502A}#v17-hq-out{min-height:42px;padding:0 16px;border-radius:999px;border:2px solid #B9C6BD;background:#fff;font-size:15px;font-weight:900;cursor:pointer}';
+  document.head.appendChild(css);
+  const pn=hid0.closest('.panel'), body=pn.querySelector('.body'); pn.id='v17-hq-login';
+  const form=document.createElement('div'); form.id='v17-hq-form'; form.className='stack'; while(body.firstChild) form.appendChild(body.firstChild); body.appendChild(form);
+  const act=document.createElement('div'); act.className='actions'; act.innerHTML='<button type="button" id="v17-hq-go">登入</button>'; form.appendChild(act);
+  const bar=document.createElement('div'); bar.id='v17-hq-in'; bar.hidden=true; bar.innerHTML='<span class="who" id="v17-hq-who"></span><button type="button" id="v17-hq-out">登出</button><span class="sub3">登入一次就好，可以一張接一張登打，不用再打密碼。30 分鐘沒有操作會自動登出；離開座位請按登出。</span>'; body.appendChild(bar);
+  let on=false, last=0, timer=0;
+  function setOn(v,name){on=v; V.classList.toggle('v17-hq-out',!v); form.hidden=v; bar.hidden=!v; if(v){$('v17-hq-who').textContent=(name||hid0.value.trim())+' 已登入'; last=Date.now(); clearInterval(timer); timer=setInterval(()=>{if(on&&Date.now()-last>IDLE) out('30 分鐘沒有操作，已自動登出');},20000);} else clearInterval(timer);}
+  function out(msg){hc.value=''; setOn(false); try{$('h-out').innerHTML=''; $('v17-paid-out').innerHTML='';}catch(e){} if(msg) toast(msg);}
+  async function login(){const id=hid0.value.trim(), code=hc.value, b=$('v17-hq-go'); if(!id){toast('請填大禾登入代碼');return;} if(API_URL&&!code){toast('請填密碼');return;}
+    b.disabled=true;
+    try{let name=id;
+      if(API_URL){const d=new Date(); await api({action:'hqSum',id,code,month:d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')}); try{name=(await api({action:'whoami',id})).name||id;}catch(e){}}
+      setOn(true,name); try{hmShow('enter');}catch(e){}
+    }catch(err){toast(err.message);}finally{b.disabled=false;}}
+  $('v17-hq-go').addEventListener('click',login);
+  hc.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault(); login();}});
+  $('v17-hq-out').addEventListener('click',()=>out('已登出'));
+  ['click','keydown','input','touchstart'].forEach(ev=>V.addEventListener(ev,()=>{if(on) last=Date.now();},true));
+  window.addEventListener('pagehide',()=>{hc.value='';});
+  setOn(false);
+})();
 </script>
 
 <style id="v17f-css">
