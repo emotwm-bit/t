@@ -856,7 +856,7 @@ const GUIDE=[
   ['替誰付','本店的就點「本店」。替別家店或總部付的，點「替別家店或總部付」，再填各自多少錢。'],
   ['簽名','用手指或筆簽在框裡，簽不好按「重簽」。簽名會跟著這張單存起來。'],
   ['存檔開單','存檔後系統自動給單號（門市－日期－第幾張）。存檔就不能改；寫錯了在下面按「寫錯了要作廢」並寫原因，再重開一張。'],
-  ['🔑 主管放行','每一張都要主管放行並簽名。現金進貨只有「代訂主管」能放行。開單人不能放行自己開的單。'],
+  ['🔑 主管放行','每一張都要主管放行並簽名。現金進貨只有「代訂主管」能放行。開單人不能放行自己開的單；主管自己開單時，可以在開單時指定一位來放行。'],
   ['和日報表的關係','主管放行的支出單，金額會自動加進日報表的「支出」。還有單子沒放行，日報表不能送出。']]],
  ['🏢 總管理部（管理部人員用）',[
   ['登打費用','收到帳單、繳完費之後，選這筆是哪一家店的（或管理部自己的）、分類、金額填兩次、事由，按「存檔入帳」。不用主管放行，也不會算進門市當天的現金支出。'],
@@ -895,7 +895,7 @@ const GUIDE=[
   ['燈號','綠燈＝相符；黃燈＝待確認；紅燈＝不符。有黃燈或紅燈時，備註一定要寫原因。'],
   ['第 1 步　先列印','印出來簽名，連同存款單和憑證用迴紋針整理好送回總部。不可用訂書機。支出單和兩個簽名會一起印在報表上。'],
   ['還沒完成的清單','送出區上面的紅框會列出所有還沒完成的項目，全部處理完才能列印。'],
-  ['第 2 步　🔑 主管放行','填寫人先輸入自己的密碼，按「送主管覆核」。主管在店裡就直接在這台輸入登入代碼和密碼按「主管放行」；不在店裡就用自己的手機開這個網頁，點「🔑 主管放行」分頁（可以按「用 LINE 通知主管」）。主管放行後這裡會自動更新。填寫人不能放行自己。'],
+  ['第 2 步　🔑 主管放行','填寫人先輸入自己的密碼，按「送主管覆核」。主管在店裡就直接在這台輸入登入代碼和密碼按「主管放行」；不在店裡就用自己的手機開這個網頁，點「🔑 主管放行」分頁（可以按「用 LINE 通知主管」）。主管放行後這裡會自動更新。填寫人不能放行自己；主管自己填單時，可以在送出前指定一位（同仁、別店主管或督導）來放行。'],
   ['第 3 步　正式送出','主管覆核通過後，這顆按鈕才能按。按了才算完成。'],
   ['清空重填','最上面和最下面各有一顆，要連按兩次才會清空。']]]
 ];
@@ -1175,7 +1175,7 @@ function slipHtml(x,mode){
    +'<div class="sgrow">'+(x.sigCust?'<span>客人簽收 '+esc(x.custName||'')+'</span>'+sigImg(x.sigCust):'')+'<span>開單人 '+esc(x.by)+'</span>'+sigImg(x.sigBy)+(x.reviewer?'<span>'+(x.status==='已退回'?'退回':'🔑 放行')+' '+esc(x.reviewer)+'</span>'+sigImg(x.sigRv):'')+'</div>'
    +(x.note?'<div class="note">主管說明：'+esc(x.note)+'</div>':'')+(x.voidWhy?'<div class="note">作廢原因：'+esc(x.voidWhy)+'</div>':'');
   if(mode==='mine'&&x.status==='待放行'&&x.mine) h+='<details><summary>寫錯了要作廢</summary><div class="stack" style="gap:6px;margin-top:6px"><input type="text" data-vr placeholder="作廢原因（必填）" maxlength="200" aria-label="作廢原因"><div class="actions"><button type="button" data-void>確定作廢這張</button></div></div></details>';
-  if(mode==='review') h+=x.mine?'<div class="note">這張是您自己開的，要請另一位主管放行。</div>'
+  if(mode==='review') h+=x.mine?'<div class="note">這張是您自己開的，要請另一位主管或您指定的人放行。</div>'
     :!x.can?'<div class="note">這張是現金進貨，要由代訂主管 '+esc(x.mgr)+' 放行。</div>'
     :'<div class="field"><span>主管簽名（放行時要簽）</span><div class="sigbox"><canvas class="sig" aria-label="主管簽名"></canvas><button type="button" class="sig-clear">重簽</button></div></div>'
      +'<label class="field"><span>說明（退回時必填）</span><input type="text" data-xnote maxlength="200"></label>'
@@ -1283,7 +1283,7 @@ $('e-save').addEventListener('click',async()=>{
   const b=slipOf(), btn=$('e-save'); if(typeof b==='string'){toast(b);return;}
   btn.disabled=true;
   try{
-    const j=await expApi({action:'expNew',...b});
+    const j=await expApi({action:'expNew',...b,appr:($('v17-appr-e')||{}).value||''});
     ePhoto('');
     $('e-ok').hidden=false; $('e-ok').textContent='✓ 已開單，單號 '+j.no+(j.photo?'（單據照片已存）':'')+'。請主管到「🔑 主管放行」分頁放行（主管的頁面開著會自動跳出數字）。';
     $('e-line-box').hidden=false; $('line-exp').href=LINE+encodeURIComponent(b.store+'店有一張支出單等主管放行：'+j.no+'（'+b.cat+' '+fmt(b.amt)+' 元，'+(j.by||'')+' 開）。\n請打開 '+SITE+'/#rv 點「主管放行」。');
@@ -1968,13 +1968,13 @@ $('btn-review').addEventListener('click',()=>busy($('btn-review'),async()=>{
   const r=readForm();
   if(!API_URL){FLOW.id='示範-0001';FLOW.status='待覆核';toast('示範模式：已送主管覆核（資料沒有儲存）');return;}
   const code=$('by-code').value; if(!code) throw new Error('請填寫人輸入自己的密碼');
-  const j=await api({action:'submit',store:$('f-store').value,date:$('f-date').value,...r,code});
-  $('by-code').value=''; FLOW.id=j.id; FLOW.status='待覆核'; NAMES={by:j.by}; toast('已送主管覆核，報表編號 '+j.id+(j.dphoto?'（存款收據照片已存）':''));
+  const j=await api({action:'submit',store:$('f-store').value,date:$('f-date').value,...r,code,appr:($('v17-appr')||{}).value||''});
+  $('by-code').value=''; FLOW.id=j.id; FLOW.status='待覆核'; NAMES={by:j.by}; toast('已送主管覆核'+(j.appr?'，指定 '+j.appr+' 放行':'')+'，報表編號 '+j.id+(j.dphoto?'（存款收據照片已存）':''));
 }));
 $('m-ok').addEventListener('click',()=>busy($('m-ok'),async()=>{
   const id=$('m-id').value.trim(), code=$('m-code').value;
   if(!id||!code) throw new Error('請主管輸入登入代碼和密碼');
-  if(id===$('f-byId').value.trim()) throw new Error('填寫人不能放行自己的報表，要請另一位主管');
+  if(id===$('f-byId').value.trim()) throw new Error('填寫人不能放行自己的報表，要請另一位主管，或您指定的放行人');
   if(API_URL) await api({action:'review',id,code,reportId:FLOW.id,decision:'approve',note:''});
   FLOW.status='已覆核'; $('m-code').value=''; toast(API_URL?'🔑 主管已放行，可以正式送出':'示範模式：🔑 主管已放行');
 }));
@@ -2043,7 +2043,7 @@ function card(o){
    +o.slips.map((x,i)=>kv('存款單 '+(i+1)+'　'+esc(x.at),x.amt)).join('')
    +'<ul class="checks">'+o.checks.map(c=>{const lv=LV[c.r]||'warn';return '<li><span class="mark '+lv+'" aria-hidden="true">'+MARK[lv]+'</span><div><div class="t">'+esc(c.t)+'<span class="sub">（'+esc(c.r)+'）</span></div><div class="d num">'+esc(c.d)+'</div></div></li>';}).join('')+'</ul>'
    +(o['門市備註']?'<div class="note">門市備註：'+esc(o['門市備註'])+'</div>':'')
-   +(o.mine?'<div class="note">這張是您自己填的，要請另一位主管覆核。</div>'
+   +(o.mine?'<div class="note">這張是您自己填的，要請另一位主管或您指定的人覆核。</div>'
      :'<label class="field"><span>覆核說明（退回時必填）</span><textarea data-note="'+id+'"></textarea></label>'
       +'<div class="actions"><button type="button" class="primary" data-act="approve" data-id="'+id+'">覆核通過</button><button type="button" data-act="reject" data-id="'+id+'">退回</button></div>')
    +'</div></div>';
@@ -2059,7 +2059,7 @@ async function loadPending(){
     const can=ex.filter(x=>x.can!==false&&!x.mine), cant=ex.length-can.length; RVALL=can.map(x=>x.no);
     const sumHtml=!ex.length?'':'<div class="panel pc4" id="r-all"><header>🧾 支出總表（等您放行的）</header><div class="body">'
       +'<div class="sumline"><span>共 '+ex.length+' 筆</span><span class="v">'+fmt(ex.reduce((t,x)=>t+n(x.amt),0))+' 元</span></div>'
-      +ex.map((x,i)=>'<div class="xrow" data-no="'+esc(x.no)+'"><div class="xline"><span><b>支出單 '+(i+1)+'</b>　'+esc(when(x.date))+' '+esc(x.store)+'　'+esc(x.cat)+'　'+esc(x.why)+'<span class="sub">　'+esc(x.by)+' 開，單號 '+esc(x.no)+(x.mine?'（自己開的，要請別的主管放行）':x.can===false?'（要由代訂主管放行）':'')+'</span></span><span class="num"><b>'+fmt(x.amt)+'</b> '
+      +ex.map((x,i)=>'<div class="xrow" data-no="'+esc(x.no)+'"><div class="xline"><span><b>支出單 '+(i+1)+'</b>　'+esc(when(x.date))+' '+esc(x.store)+'　'+esc(x.cat)+'　'+esc(x.why)+'<span class="sub">　'+esc(x.by)+' 開，單號 '+esc(x.no)+(x.mine?'（自己開的，要請別的主管或指定的人放行）':x.can===false?'（要由代訂主管放行）':'')+'</span></span><span class="num"><b>'+fmt(x.amt)+'</b> '
         +(x.photo?'<button type="button" data-rph="'+esc(x.no)+'">📷 看單據</button>':'<span class="pill warn">沒拍照</span>')+'</span></div><div data-rphbox></div></div>').join('')
       +(can.length?'<div class="field"><span>主管簽名（簽一次，放行'+(cant?'自己可以放行的 ':'全部 ')+can.length+' 筆，共 '+fmt(can.reduce((t,x)=>t+n(x.amt),0))+' 元）</span><div class="sigbox"><canvas class="sig" id="r-all-sig" aria-label="主管簽名"></canvas><button type="button" class="sig-clear">重簽</button></div></div>'
         +'<div class="actions"><button type="button" class="primary" id="r-all-ok">🔑 一次放行這 '+can.length+' 筆</button></div><p class="sub">有哪一張不對：往下找到那一張，寫原因按「退回」，其他的再一次放行。</p>':'<p class="note">這幾筆都不是您可以放行的。</p>')
@@ -3087,5 +3087,39 @@ body .mcard[data-fm="new"] span,body .mcard[data-hm="enter"] span{color:#DDEFE2!
 body .mcard.on{outline:3px solid #17301F!important;outline-offset:3px}
 body .mcard:active{transform:translateY(2px)}
 </style>
+<script id="v17u-js">
+/* ===== v17u（2026/12/07 總經理）：主管自己填日結單、自己開支出單時，可以指定一位來放行（同仁、別店主管、督導都可以）。
+   不指定＝照舊，請另一位主管或督導放行。後端 v15 才認得 appr 這個欄位。 ===== */
+(function(){
+  if(typeof API_URL==='undefined'||!API_URL) return;
+  const cache={};
+  async function info(id){ if(!id) return null; if(cache[id]) return cache[id]; try{const j=await api({action:'staff',id}); return cache[id]={me:j.me,list:j.list||[],mgrs:j.mgrs||[]};}catch(e){return null;} }
+  function make(selId,note){
+    const w=document.createElement('label'); w.className='field'; w.hidden=true; w.style.cssText='max-width:420px;margin-top:8px';
+    w.innerHTML='<span>🔑 指定放行人（可以不選）</span><select id="'+selId+'"></select><span class="sub" style="font-weight:400">'+note+'</span>';
+    return w;
+  }
+  async function fill(w,id){
+    const sel=w.querySelector('select'), keep=sel.value, j=await info(String(id||'').trim());
+    if(!j||!j.mgrs.includes(j.me)){ w.hidden=true; sel.innerHTML=''; return; }
+    const others=j.list.filter(n=>n!==j.me), m=others.filter(n=>j.mgrs.includes(n)), s=others.filter(n=>!j.mgrs.includes(n));
+    const opt=(n,t)=>'<option value="'+esc(n)+'">'+esc(n)+(t||'')+'</option>';
+    sel.innerHTML='<option value="">不指定（請另一位主管或督導放行）</option>'+m.map(n=>opt(n,'（主管）')).join('')+s.map(n=>opt(n)).join('');
+    if([...sel.options].some(o=>o.value===keep)) sel.value=keep;
+    w.hidden=false;
+  }
+  const NOTE='您是主管，自己填的單不能自己放行。選了以後，那一位用自己的登入代碼和密碼就能放行這一張。';
+  const by=document.getElementById('by-code'), fid=document.getElementById('f-byId');
+  if(by&&fid){
+    const w=make('v17-appr',NOTE); by.closest('label').before(w);
+    const go=()=>fill(w,fid.value); fid.addEventListener('change',go); fid.addEventListener('blur',go); by.addEventListener('focus',go); setTimeout(go,1500);
+  }
+  const ec=document.getElementById('e-code'), eid=document.getElementById('e-id');
+  if(ec&&eid){
+    const w=make('v17-appr-e',NOTE.replace('這一張','這一張支出單')+'現金進貨照舊由代訂主管放行。'); (ec.closest('.two')||ec.closest('label')).after(w);
+    const go=()=>fill(w,eid.value); eid.addEventListener('change',go); eid.addEventListener('blur',go); ec.addEventListener('focus',go); setTimeout(go,1500);
+  }
+})();
+</script>
 </body>
 </html>
