@@ -22,6 +22,7 @@
 .yp-btn:disabled{opacity:.5;cursor:not-allowed}
 .yp-msg{margin-top:10px;font-weight:700;min-height:1.6em;white-space:pre-wrap}
 .yp-msg.bad{color:#b91c1c}.yp-msg.ok{color:#15803d}
+.yp-h{padding:6px 0;border-top:1px solid #eeedf5}.yp-h button{font:inherit;font-size:13px;font-weight:700;border:1px solid #cfcde0;border-radius:8px;background:#fff;padding:2px 10px;margin-left:6px;cursor:pointer}.yp-h .w{color:#b45309;font-weight:700}
 #yp-admin textarea{width:100%;min-height:110px;font:14px/1.5 ui-monospace,Consolas,monospace;padding:8px;border:1.5px solid #e5e3ee;border-radius:10px;box-sizing:border-box}
 #yp-admin label{display:block;font-weight:800;margin-top:10px}
 #yp-admin ul{margin:6px 0;padding-left:20px;color:#56556a;font-size:14px}
@@ -31,7 +32,7 @@ html.yp-store [data-z="t"],html.yp-store [data-z="h"],html.yp-store #z-t,html.yp
 </style>
 </head>
 <body class="yp-pre">
-<div id="yp-bar" hidden><b>倚盟園區</b><span id="yp-who"></span><span class="yp-role" id="yp-role"></span><span class="yp-sp"></span><button type="button" id="yp-adm" hidden>管理</button><button type="button" id="yp-out">登出</button></div>
+<div id="yp-bar" hidden><b>倚盟園區</b><span id="yp-who"></span><span class="yp-role" id="yp-role"></span><span id="yp-vbar" style="opacity:.8;font-size:12px"></span><span class="yp-sp"></span><button type="button" id="yp-adm" hidden>管理</button><button type="button" id="yp-out">登出</button></div>
 <div id="yp-gate">
   <h1>倚盟園區</h1>
   <p>倚盟電訊內部系統，請用公司指定的 Google 帳號登入。</p>
@@ -46,9 +47,16 @@ html.yp-store [data-z="t"],html.yp-store [data-z="h"],html.yp-store #z-t,html.yp
   <p id="yp-ver"></p>
   <div class="yp-card">
     <h2>① 上傳新版手機園區</h2>
-    <ul><li>在 Claude 的手機園區頁面，左上角標題 → Export → HTML，下載的檔案選進來。</li><li>外銷價、空線成本會自動分開存，只有總部帳號讀得到。</li><li>上傳完，各店重新整理就是新版；已經存的空線、訂貨紀錄不會動。</li></ul>
-    <input type="file" id="yp-file" accept=".html,.htm,.txt">
+    <ul><li><b>要改園區，一定先按「下載目前版本」，拿這個檔去改</b>，改好再選進來上傳。</li><li><b>不是從這裡下載的檔案一律不收</b>（例如從舊的 Claude 頁面匯出的檔、以前存在電腦裡的檔）。</li><li>中間有別人上傳過，會擋下來請你用最新版重改，不會蓋掉別人改的。</li><li>上傳前會列出「線上有、你的檔案沒有」的規則，確認過才會上傳。</li><li>每次上傳都會留備份，傳錯可以在下面「最近上傳」按還原。</li><li>外銷價、空線成本會自動分開存，只有總部帳號讀得到。</li><li>上傳完，各店重新整理就是新版；已經存的空線、訂貨紀錄不會動。</li></ul>
+    <p><button type="button" class="yp-btn g" id="yp-dl">下載目前版本</button></p>
+    <div class="yp-msg" id="yp-edit" style="font-weight:400;font-size:14px;color:#8a4b00"></div>
+    <label for="yp-note" style="display:block;font-weight:700;margin:6px 0 4px">這次改了什麼（必填，大家看得到）</label>
+    <textarea id="yp-note" rows="3" style="width:100%;font-size:15px;padding:8px;border:1px solid #ccc;border-radius:8px" placeholder="例如：iPad mini 收價改 19,500；擋掉展示用假線"></textarea>
+    <p style="margin:8px 0 4px">寫好再選檔案上傳：</p>
+    <input type="file" id="yp-file" accept=".html,.htm,.txt" aria-label="上傳新版手機園區">
     <div class="yp-msg" id="yp-umsg"></div>
+    <div id="yp-force" hidden><button type="button" class="yp-btn" id="yp-fgo">確定上傳</button> <button type="button" class="yp-btn g" id="yp-fno">取消</button></div>
+    <div id="yp-hist" style="margin-top:10px;font-size:14px;color:#56556a"></div>
   </div>
   <div class="yp-card" id="yp-rolecard" hidden>
     <h2>② 誰可以進來</h2>
@@ -77,6 +85,13 @@ html.yp-store [data-z="t"],html.yp-store [data-z="h"],html.yp-store #z-t,html.yp
 var CFG={apiKey:"AIzaSyD0O31mxx2mCm0VwgWEe_c9zgko8o7nE7E",authDomain:"emo-park.firebaseapp.com",projectId:"emo-park",storageBucket:"emo-park.firebasestorage.app",messagingSenderId:"838586673336",appId:"1:838586673336:web:652a74f905dd3cc0aaac4d"};
 var OWNER=null;
 var CHUNK=200000;
+var KEEPN=6; /* 線上版＋前 5 版留備份 */
+/* 沒有寫日期註記的重要修改，在這裡補登記：[名稱, 檔案裡一定要有的字] */
+var KEEP=[
+  ['12/5 A27、A37、A57 只放指定月租費','__g=/Galaxy A57 /'],
+  ['12/8 督導：按鈕改成「momo／現金盤／倚盟家電」','momo／現金盤／倚盟家電'],
+  ['12/8 督導：特維在這個月租沒有折價時照一般排線','__c0=aq?']
+];
 var $=function(id){return document.getElementById(id)};
 var gate=$('yp-gate'),bar=$('yp-bar'),adminEl=$('yp-admin'),appEl=$('yp-app');
 function gmsg(t,cls){var m=$('yp-gmsg');m.textContent=t||'';m.className='yp-msg'+(cls?' '+cls:'')}
@@ -108,6 +123,7 @@ async function boot(u){
   $('yp-adm').hidden=role!=='hq';$('yp-rolecard').hidden=me!==OWNER;
   try{var ms=await fs.doc('app/meta').get();meta=ms.exists?ms.data():null}catch(e){meta=null}
   if(!meta){if(role==='hq'){gate.hidden=true;openAdmin('還沒有上傳手機園區，請先做 ①。')}else gmsg('系統還沒上線，請等總部通知。','bad');return}
+  if(role==='hq')$('yp-vbar').textContent='版本 '+when(meta.at)+(meta.by?' '+String(meta.by).split('@')[0]:'');
   gmsg('載入手機園區…');
   try{await loadApp()}catch(e){console.error(e);gate.hidden=false;gmsg('載入失敗：'+(e&&(e.code||e.message)||e)+'\n請重新整理；還是不行就截圖給總部。','bad')}
 }
@@ -146,9 +162,55 @@ function installPlatform(){
 }
 
 /* ── 管理 ── */
+function when(t){return new Date(t).toLocaleString('zh-TW',{month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit',hour12:false})}
+function who(e){e=norm(e);return e?(e===OWNER?'老闆（'+e+'）':e):'不明'}
+function verLine(m){return when(m.at)+' '+who(m.by)+' 上傳'+(m.note?'（'+m.note+'）':'')}
+async function freshMeta(){var s=await fs.doc('app/meta').get({source:'server'});return s.exists?s.data():null}
+async function getHist(){try{var s=await fs.doc('app/history').get({source:'server'});return s.exists?(s.data().list||[]):[]}catch(e){return []}}
+async function showHist(){var el=$('yp-hist');el.textContent='';
+  try{var l=await getHist();if(!l.length)return;
+    var cur=meta&&meta.ver,seen={},head=document.createElement('div');head.textContent='最近上傳（傳錯可以按「還原成這一版」）：';head.style.fontWeight='800';el.appendChild(head);
+    l.slice(-12).reverse().forEach(function(h){
+      var d=document.createElement('div');d.className='yp-h';
+      var s=document.createElement('span');s.textContent=when(h.at)+' '+who(h.by)+'：'+(h.note||'（沒寫改了什麼）')+(h.file?'　檔名 '+h.file:'');d.appendChild(s);
+      if(h.lost&&h.lost.length){var w=document.createElement('div');w.className='w';w.textContent='⚠ 這次上傳拿掉了：'+h.lost.join('；');d.appendChild(w)}
+      if(h.ver===cur&&!seen[h.ver]){var c=document.createElement('b');c.textContent='　← 線上現在是這一版';d.appendChild(c)}
+      else if(!h.gone&&!seen[h.ver]&&h.ver!==cur){var bt=document.createElement('button');bt.type='button';bt.textContent='還原成這一版';
+        bt.addEventListener('click',function(){if(bt.dataset.ok!=='1'){bt.dataset.ok='1';bt.textContent='再按一次確定還原';bt.style.background='#f7953e';bt.style.color='#fff';setTimeout(function(){bt.dataset.ok='';bt.textContent='還原成這一版';bt.style.background='';bt.style.color=''},6000);return}
+          restore(h,bt)});d.appendChild(bt)}
+      seen[h.ver]=1;el.appendChild(d)})}catch(e){console.warn('上傳紀錄',e)}}
+async function saveBackup(m){if(!m||!m.ver)return;await fs.doc('app/'+m.ver+'_meta').set({t:JSON.stringify(m)})}
+async function pushHist(entry,cur){
+  var hr=fs.doc('app/history'),l=await getHist();
+  if(cur&&cur.ver&&!l.some(function(h){return h.ver===cur.ver}))l.push({ver:cur.ver,at:cur.at,by:cur.by||'',file:cur.file||'',note:cur.note||'',base:cur.base||null});
+  l.push(entry);
+  /* 只留線上版＋前幾版的備份，更舊的清掉 */
+  var order=[];for(var i=l.length-1;i>=0;i--){if(order.indexOf(l[i].ver)<0)order.push(l[i].ver)}
+  var keep=order.slice(0,KEEPN),drop=[];
+  l.forEach(function(h){if(keep.indexOf(h.ver)<0&&!h.gone){h.gone=true;if(drop.indexOf(h.ver)<0)drop.push(h.ver)}});
+  await hr.set({list:l.slice(-40)});
+  for(var k=0;k<drop.length;k++){try{var qs=await Promise.all(['app','hq'].map(function(col){return fs.collection(col).where(firebase.firestore.FieldPath.documentId(),'>=',drop[k]+'_').where(firebase.firestore.FieldPath.documentId(),'<',drop[k]+'_').get()}));qs.forEach(function(q){q.forEach(function(d){d.ref.delete()})})}catch(e){console.warn('清舊備份',e)}}
+}
+async function restore(h,bt){
+  try{bt.disabled=true;umsg('還原中…');
+    var s=await fs.doc('app/'+h.ver+'_meta').get({source:'server'});if(!s.exists)throw new Error('這一版的備份已經不在了');
+    var old=JSON.parse(s.data().t),first=await fs.doc('app/'+old.ver+'_h_0').get({source:'server'});if(!first.exists)throw new Error('這一版的備份已經不在了');
+    var cur=await freshMeta();if(cur)await saveBackup(cur);
+    var note='還原成 '+when(old.at)+' '+who(old.by)+' 的版本';
+    old.restoredAt=Date.now();old.restoredBy=me;await fs.doc('app/meta').set(old);
+    try{await pushHist({ver:old.ver,at:Date.now(),by:me,file:old.file||'',note:note,restore:true},cur)}catch(e){console.warn('上傳紀錄',e)}
+    umsg('已還原。3 秒後重新載入…','ok');setTimeout(function(){location.reload()},3000)}
+  catch(e){console.error(e);bt.disabled=false;umsg('還原失敗：'+(e&&(e.code||e.message)||e),'bad')}}
+/* 誰下載了目前版本、可能正在改 */
+async function showEditing(){var el=$('yp-edit');el.textContent='';if(!meta)return;
+  try{var s=await fs.doc('app/editing').get({source:'server'});var l=s.exists?(s.data().list||[]):[];
+    l=l.filter(function(x){return x.ver===meta.ver&&norm(x.by)!==me});
+    if(l.length)el.textContent='注意：'+l.map(function(x){return who(x.by)+' 在 '+when(x.at)+' 下載了目前版本'}).join('；')+'，可能正在改。要改之前先跟對方說一聲，免得兩個人各改各的、後上傳的那個要重改。'}catch(e){}}
+async function markEditing(m){try{var r=fs.doc('app/editing'),s=await r.get(),l=s.exists?(s.data().list||[]):[];
+  l=l.filter(function(x){return x.ver===m.ver&&norm(x.by)!==me});l.push({ver:m.ver,by:me,at:Date.now()});await r.set({list:l.slice(-10)})}catch(e){console.warn('下載登記',e)}}
 function openAdmin(note){adminEl.hidden=false;appEl.style.display='none';window.scrollTo(0,0);
-  $('yp-ver').textContent=(note?note+'　':'')+(meta?'目前版本：'+new Date(meta.at).toLocaleString('zh-TW')+'（'+(meta.by||'')+' 上傳）':'');
-  $('yp-hq').value=roles.hq.join('\n');$('yp-store').value=roles.store.join('\n')}
+  $('yp-ver').textContent=(note?note+'　':'')+(meta?'目前版本：'+verLine(meta):'');
+  $('yp-hq').value=roles.hq.join('\n');$('yp-store').value=roles.store.join('\n');showHist();showEditing()}
 $('yp-adm').addEventListener('click',function(){openAdmin('')});
 $('yp-back').addEventListener('click',function(){if(!appEl.firstChild){location.reload();return}adminEl.hidden=true;appEl.style.display=''});
 
@@ -161,15 +223,92 @@ function parseExport(t){
     var tmp=document.createElement('div');tmp.innerHTML='<i '+m[1]+'></i>';var a={};Array.from(tmp.firstChild.attributes).forEach(function(x){a[x.name]=x.value});
     scripts.push({a:a,text:body.slice(re.lastIndex,end)});pos=end+9;re.lastIndex=pos}
   html+=body.slice(pos);
+  var base=null;scripts=scripts.filter(function(s){if(s.a.id!=='yp-base')return true;try{base=JSON.parse(s.text)}catch(e){}return false});
   if(!scripts.some(function(s){return s.a.id==='d-items'}))throw new Error('檔案裡找不到價格表（d-items），請確認是手機園區的 Export → HTML');
-  return{html:html,scripts:scripts}}
+  return{html:html,scripts:scripts,base:base}}
+function esc(v){return String(v).replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;')}
+function attrs(a){return Object.keys(a||{}).map(function(k){return ' '+k+'="'+esc(a[k])+'"'}).join('')}
+
+/* 把某一版整份讀回來 */
+async function readVer(m){
+  var v=m.ver,jobs=[getParts('app',v+'_h',m.html)];
+  m.scripts.forEach(function(sc,i){jobs.push(sc.src||!sc.n?Promise.resolve(''):getParts(sc.hq?'hq':'app',v+'_s'+i,sc.n))});
+  var res=await Promise.all(jobs),shouTxt=m.shou?await getParts('hq',v+'_shou',m.shou):'';
+  var body=res[0],scripts=[];
+  m.scripts.forEach(function(sc,i){var txt=res[i+1];
+    if(sc.src){body+='<script'+attrs(sc.a)+'><\/script>';return}
+    if(sc.a&&sc.a.id==='d-items'&&shouTxt){var items=JSON.parse(txt),sh=JSON.parse(shouTxt);items.forEach(function(it,k){if(sh[k]!=null)it.shou=sh[k]});txt=JSON.stringify(items)}
+    scripts.push({a:sc.a||{},text:txt});
+    body+='<script'+attrs(sc.a)+'>'+txt+'<\/script>'});
+  return{body:body,html:res[0],scripts:scripts}}
+/* 檔案裡有哪些規則註記、機型，拿來比「少了什麼」 */
+function facts(p){
+  var all=p.html+'\n'+p.scripts.map(function(s){return s.text}).join('\n'),notes={},re=/\/\*\s*(\d{1,2}\/\d{1,2}[^*]*?)\*\//g,m;
+  while((m=re.exec(all))){var k=m[1].replace(/\s+/g,' ').trim();if(k)notes[k]=1}
+  var models=[];p.scripts.forEach(function(s){if(s.a.id==='d-items'){try{models=JSON.parse(s.text).map(function(it){return String(it.n||'')})}catch(e){}}});
+  var keep=KEEP.filter(function(k){return all.indexOf(k[1])>=0}).map(function(k){return k[0]});
+  return{notes:Object.keys(notes),models:models,keep:keep,size:all.length}}
+function compare(live,up){
+  var a=facts(live),b=facts(up),has={},hk={},hm={};
+  b.notes.forEach(function(k){has[k]=1});b.keep.forEach(function(k){hk[k]=1});b.models.forEach(function(k){hm[k]=1});
+  var lost=a.keep.filter(function(k){return !hk[k]}).concat(a.notes.filter(function(k){return !has[k]}).map(function(k){return k.length>70?k.slice(0,70)+'…':k}));
+  var ha={};a.notes.forEach(function(k){ha[k]=1});
+  return{lost:lost,added:b.notes.filter(function(k){return !ha[k]}).map(function(k){return k.length>70?k.slice(0,70)+'…':k}),
+    lostModels:a.models.filter(function(k){return !hm[k]}),nA:a.models.length,nB:b.models.length,sA:a.size,sB:b.size}}
+
+/* 下載目前版本：檔案裡蓋上版本章（yp-base），上傳時拿來比對 */
+$('yp-dl').addEventListener('click',async function(){var msg=$('yp-umsg'),btn=this;
+  var say=function(t,c){msg.textContent=t;msg.className='yp-msg'+(c?' '+c:'')};
+  btn.disabled=true;
+  try{say('讀取線上版本…');var m=await freshMeta();if(!m)throw new Error('線上還沒有版本');
+    var body=(await readVer(m)).body;
+    body+='<script type="application/json" id="yp-base">'+JSON.stringify({ver:m.ver,at:m.at,by:m.by})+'<\/script>';
+    var doc='<!doctype html>\n<html lang="zh-Hant"><head><meta charset="utf-8"><title>倚盟園區</title></head><body>'+body+'</body></html>';
+    var d=new Date(m.at),p=function(n){return String(n).padStart(2,'0')};
+    var name='手機園區_'+d.getFullYear()+p(d.getMonth()+1)+p(d.getDate())+'_'+p(d.getHours())+p(d.getMinutes())+'版.html';
+    var a=document.createElement('a');a.href=URL.createObjectURL(new Blob([doc],{type:'text/html'}));a.download=name;document.body.appendChild(a);a.click();
+    setTimeout(function(){URL.revokeObjectURL(a.href);a.remove()},5000);
+    meta=m;$('yp-ver').textContent='目前版本：'+verLine(m);await showEditing();markEditing(m);
+    say('已下載「'+name+'」。用這個檔去改，改好再選進來上傳。','ok')}
+  catch(e){console.error(e);say('下載失敗：'+(e&&(e.code||e.message)||e),'bad')}
+  btn.disabled=false});
 function chunks(s){var out=[];for(var i=0;i<s.length;i+=CHUNK)out.push(s.slice(i,i+CHUNK));return out.length?out:['']}
 
+var pend=null;
+function umsg(t,c){var msg=$('yp-umsg');msg.textContent=t;msg.className='yp-msg'+(c?' '+c:'')}
+$('yp-fno').addEventListener('click',function(){pend=null;$('yp-force').hidden=true;umsg('已取消，線上版本沒有動。')});
+$('yp-fgo').addEventListener('click',function(){var p=pend;pend=null;$('yp-force').hidden=true;if(p)doUpload(p.f,p.p,p.cur,p.lost)});
+
 $('yp-file').addEventListener('change',async function(ev){
-  var f=ev.target.files[0],msg=$('yp-umsg');ev.target.value='';if(!f)return;
-  var say=function(t,c){msg.textContent=t;msg.className='yp-msg'+(c?' '+c:'')};
-  try{say('讀取檔案…');var p=parseExport(await f.text());
-    var ver='v'+Date.now().toString(36),writes=[],m={ver:ver,at:Date.now(),by:me,file:f.name,scripts:[]};
+  var f=ev.target.files[0];ev.target.value='';if(!f)return;
+  pend=null;$('yp-force').hidden=true;
+  if(!$('yp-note').value.trim()){umsg('沒有上傳：請先在上面寫「這次改了什麼」，再選檔案。','bad');$('yp-note').focus();return}
+  try{umsg('讀取檔案…');var p=parseExport(await f.text());
+    umsg('檢查線上版本…');var cur=await freshMeta();
+    if(cur&&p.base&&p.base.ver!==cur.ver){
+      var mid='';try{var hs=await fs.doc('app/history').get();var l=hs.exists?(hs.data().list||[]):[];l=l.filter(function(h){return h.at>(p.base.at||0)});if(l.length)mid='\n中間上傳過：\n'+l.map(function(h){return '・'+when(h.at)+' '+who(h.by)}).join('\n')}catch(e){}
+      umsg('沒有上傳：你拿的是舊版。\n你的檔案是從「'+verLine(p.base)+'」的版本改的，\n之後 '+verLine(cur)+' 過，線上比你的新。'+mid+'\n\n請按「下載目前版本」，用最新版重改後再上傳，免得蓋掉別人改的。','bad');
+      meta=cur;$('yp-ver').textContent='目前版本：'+verLine(cur);return}
+    if(cur&&!p.base){
+      umsg('沒有上傳：這個檔案不是從這裡「下載目前版本」拿的，看不出是哪一版，所以不收。\n（從舊的 Claude 頁面匯出的檔、以前存在電腦的檔，都會少掉後來的修改。）\n\n線上目前是 '+verLine(cur)+' 的版本。\n請按上面「下載目前版本」，用那個檔重改一次再上傳。','bad');return}
+    if(cur){
+      umsg('跟線上版本比對中…');var c=compare(await readVer(cur),p),lines=[];
+      lines.push('機型：線上 '+c.nA+' 個 → 你的檔案 '+c.nB+' 個');
+      if(c.added.length)lines.push('\n這次新增的規則註記（'+c.added.length+' 項）：\n'+c.added.map(function(x){return '＋ '+x}).join('\n'));
+      if(c.lostModels.length)lines.push('\n⚠ 線上有、你的檔案沒有的機型（'+c.lostModels.length+' 個）：\n'+c.lostModels.slice(0,15).map(function(x){return '－ '+x}).join('\n')+(c.lostModels.length>15?'\n…還有 '+(c.lostModels.length-15)+' 個':''));
+      if(c.lost.length)lines.push('\n⚠ 線上有、你的檔案沒有的規則（'+c.lost.length+' 項），上傳後這些就不見了：\n'+c.lost.map(function(x){return '－ '+x}).join('\n'));
+      if(c.sB<c.sA*0.97)lines.push('\n⚠ 你的檔案比線上版本小了 '+Math.round((1-c.sB/c.sA)*100)+'%，請確認沒有漏掉東西。');
+      var warn=c.lost.length||c.lostModels.length||c.sB<c.sA*0.97;
+      pend={f:f,p:p,cur:cur,lost:c.lost.concat(c.lostModels.length?['機型少 '+c.lostModels.length+' 個']:[])};
+      $('yp-fgo').textContent=warn?'上面這些是故意拿掉的，確定上傳':'確定上傳';$('yp-force').hidden=false;
+      umsg((warn?'還沒上傳：你的檔案比線上版本少了東西，請先看清楚。\n不是故意拿掉的，請按「取消」，重新下載目前版本再改。\n\n':'還沒上傳：檢查通過，請看一下內容對不對，再按「確定上傳」。\n\n')+lines.join('\n'),warn?'bad':'ok');return}
+    await doUpload(f,p,cur,null)}
+  catch(e){console.error(e);umsg('上傳失敗：'+(e&&(e.code||e.message)||e),'bad')}});
+
+async function doUpload(f,p,cur,lost){
+  var say=umsg;
+  try{
+    var ver='v'+Date.now().toString(36),writes=[],m={ver:ver,at:Date.now(),by:me,file:f.name,note:$('yp-note').value.trim().slice(0,500),base:p.base?p.base.ver:null,scripts:[]};
     var put=function(col,prefix,text){var cs=chunks(text);cs.forEach(function(c,j){writes.push([col+'/'+prefix+'_'+j,{t:c}])});return cs.length};
     m.html=put('app',ver+'_h',p.html);m.shou=0;
     p.scripts.forEach(function(sc,i){
@@ -180,11 +319,19 @@ $('yp-file').addEventListener('change',async function(ev){
         e.n=put('app',ver+'_s'+i,txt)}
       m.scripts.push(e)});
     for(var k=0;k<writes.length;k++){say('上傳中 '+(k+1)+' / '+writes.length+' …');await fs.doc(writes[k][0]).set(writes[k][1])}
-    var old=meta&&meta.ver;await fs.doc('app/meta').set(m);
-    say('上傳完成。3 秒後重新載入…','ok');
-    if(old&&old!==ver){try{var del=[];['app','hq'].forEach(function(col){del.push(fs.collection(col).where(firebase.firestore.FieldPath.documentId(),'>=',old+'_').where(firebase.firestore.FieldPath.documentId(),'<',old+'_').get())});(await Promise.all(del)).forEach(function(q){q.forEach(function(d){d.ref.delete()})})}catch(e){console.warn('清舊版',e)}}
+    /* 寫入前最後再確認一次：上傳途中有人搶先上傳，就不蓋 */
+    var now=await freshMeta();
+    if((now&&now.ver)!==(cur&&cur.ver)){
+      writes.forEach(function(w){fs.doc(w[0]).delete().catch(function(){})});
+      meta=now;$('yp-ver').textContent=now?'目前版本：'+verLine(now):'';
+      say('沒有上傳：你上傳的同時，'+(now?verLine(now):'有人改了線上版本')+'。\n你的修改沒有寫進去。請按「下載目前版本」，用最新版重改後再上傳。','bad');return}
+    if(cur){try{await saveBackup(cur)}catch(e){console.warn('備份',e)}}
+    await fs.doc('app/meta').set(m);
+    try{await pushHist({ver:ver,at:m.at,by:me,file:f.name,note:m.note,base:m.base,lost:(lost||[]).slice(0,30)},cur)}catch(e){console.warn('上傳紀錄',e)}
+    try{await fs.doc('app/editing').set({list:[]})}catch(e){}
+    say('上傳完成，上一版已留備份。3 秒後重新載入…','ok');
     setTimeout(function(){location.reload()},3000);
-  }catch(e){console.error(e);say('上傳失敗：'+(e&&(e.code||e.message)||e),'bad')}});
+  }catch(e){console.error(e);say('上傳失敗：'+(e&&(e.code||e.message)||e),'bad')}}
 
 $('yp-rsave').addEventListener('click',async function(){var msg=$('yp-rmsg');
   var list=function(id){return Array.from(new Set($(id).value.split(/[\s,;]+/).map(norm).filter(function(x){return x.indexOf('@')>0})))};
