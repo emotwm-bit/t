@@ -18,7 +18,7 @@ body {
 /* ── Header ── */
 .hero {
   background: linear-gradient(135deg, #2d4a8a 0%, #3d6cb5 60%, #4a7fd4 100%);
-  padding: 36px 20px 32px;
+  padding: 14px 16px 12px;
   text-align: center;
   position: relative;
   overflow: hidden;
@@ -29,17 +29,22 @@ body {
   inset: 0;
   background: radial-gradient(ellipse at 70% 30%, rgba(255,255,255,0.08) 0%, transparent 60%);
 }
-.hero-icon { font-size: 36px; margin-bottom: 8px; }
+.hero-icon { display: inline-block; font-size: 20px; margin: 0 6px 0 0; vertical-align: middle; position: relative; }
 .hero h1 {
+  display: inline-block;
+  vertical-align: middle;
   color: #fff;
-  font-size: clamp(20px, 5vw, 28px);
+  font-size: clamp(17px, 4.6vw, 21px);
   font-weight: 900;
   letter-spacing: 1px;
-  margin-bottom: 6px;
+  margin: 0;
+  position: relative;
 }
 .hero p {
   color: rgba(255,255,255,0.75);
-  font-size: 14px;
+  font-size: 12px;
+  margin-top: 3px;
+  position: relative;
 }
 
 /* ── Selector Card ── */
@@ -473,19 +478,20 @@ select:focus { outline: none; border-color: #3d6cb5; }
 
 /* ── Today banner ── */
 .today-banner {
-  background: linear-gradient(135deg, #2d4a8a 0%, #3d5ba0 100%);
+  background: linear-gradient(135deg, #fffaf0 0%, #fff1d6 100%);
+  border: 1.5px solid #f6d58e;
   border-radius: 12px;
   padding: 11px 16px;
   margin-bottom: 12px;
-  color: white;
-  display: flex; justify-content: center; align-items: center; gap: 14px;
+  color: #7c4a03;
+  display: flex; justify-content: center; align-items: center; gap: 6px 14px;
   font-size: 13px;
-  box-shadow: 0 2px 8px rgba(45,74,138,0.15);
+  box-shadow: 0 2px 8px rgba(217,119,6,0.10);
   flex-wrap: wrap;
 }
 .today-banner .today-icon { font-size: 16px; }
-.today-banner .today-divider { opacity: 0.4; }
-.today-banner strong { font-weight: 700; color: #fef3c7; }
+.today-banner .today-divider { opacity: 0.35; }
+.today-banner strong { font-weight: 800; color: #d9480f; }
 
 /* ── Footer ── */
 .page-footer {
@@ -696,6 +702,45 @@ select:focus { outline: none; border-color: #3d6cb5; }
 }
 
 .cheer-store{background:#eef2ff;color:#4338ca;border:1px solid #c7d2fe;}
+
+/* ── 最佳得分戰略（2026/12/08 EMO 加） ── */
+.strat-wrap { margin-top: 26px; }
+.strat-intro { font-size: 13px; color: #64748b; margin: -6px 0 14px; line-height: 1.6; }
+.strat-top3 { background: linear-gradient(135deg, #1e3a75 0%, #2d4a8a 55%, #3d6cb5 100%); border-radius: 16px; padding: 18px 16px 14px; color: #fff; box-shadow: 0 6px 20px rgba(45,74,138,0.25); margin-bottom: 14px; }
+.strat-top3 h3 { font-size: 15px; font-weight: 900; margin-bottom: 12px; letter-spacing: .5px; }
+.strat-step { display: flex; gap: 12px; align-items: flex-start; background: rgba(255,255,255,0.10); border-radius: 12px; padding: 11px 12px; margin-bottom: 8px; }
+.strat-step:last-child { margin-bottom: 0; }
+.strat-no { flex: 0 0 28px; height: 28px; border-radius: 50%; background: #FFD84D; color: #1e3a75; font-weight: 900; display: flex; align-items: center; justify-content: center; font-size: 15px; }
+.strat-step.danger .strat-no { background: #ff5a6e; color: #fff; }
+.strat-step-main { flex: 1; min-width: 0; }
+.strat-step-title { font-size: 15px; font-weight: 800; line-height: 1.45; }
+.strat-step-sub { font-size: 12.5px; color: rgba(255,255,255,0.78); margin-top: 3px; line-height: 1.5; }
+.strat-step-gain { flex: 0 0 auto; font-size: 13px; font-weight: 900; color: #FFD84D; white-space: nowrap; padding-top: 3px; }
+.strat-allok { font-size: 14px; font-weight: 700; padding: 6px 2px; }
+.strat-grid { display: grid; grid-template-columns: 1fr; gap: 12px; }
+.strat-card { background: #fff; border-radius: 14px; padding: 14px 14px 10px; box-shadow: 0 2px 10px rgba(45,74,138,0.07); }
+.strat-card h4 { font-size: 14px; font-weight: 800; color: #1e293b; margin-bottom: 4px; display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.strat-card h4 .strat-tag { font-size: 12px; font-weight: 700; padding: 2px 9px; border-radius: 999px; background: #eef2fb; color: #3d6cb5; white-space: nowrap; }
+.strat-card .strat-note { font-size: 12px; color: #94a3b8; margin-bottom: 8px; line-height: 1.5; }
+.strat-row { display: flex; align-items: center; gap: 10px; padding: 9px 0; border-top: 1px dashed #e5eaf2; }
+.strat-row:first-of-type { border-top: none; }
+.strat-row .sr-name { flex: 0 0 74px; font-size: 13.5px; font-weight: 700; color: #334155; }
+.strat-row .sr-mid { flex: 1; min-width: 0; font-size: 13px; color: #475569; line-height: 1.5; }
+.strat-row .sr-mid b { color: #c2185b; }
+.strat-row .sr-right { flex: 0 0 auto; font-size: 12.5px; font-weight: 800; padding: 3px 9px; border-radius: 8px; white-space: nowrap; }
+.sr-ok   { background: #e7f7ee; color: #15803d; }
+.sr-risk { background: #ffe4e8; color: #be123c; }
+.sr-gain { background: #fff4d6; color: #a16207; }
+.sr-bar { height: 5px; border-radius: 3px; background: #eef2f7; margin-top: 5px; overflow: hidden; }
+.sr-bar i { display: block; height: 100%; border-radius: 3px; background: linear-gradient(90deg, #3d6cb5, #4a7fd4); }
+.sr-bar i.ok { background: linear-gradient(90deg, #22c55e, #16a34a); }
+.sr-bar i.risk { background: linear-gradient(90deg, #fb7185, #e11d48); }
+.strat-hr { display: flex; justify-content: space-between; align-items: center; background: #f6f8fc; border-radius: 10px; padding: 9px 12px; margin: 4px 0 6px; font-size: 13px; color: #334155; }
+.strat-hr b { font-size: 16px; color: #1e3a75; }
+.strat-foot { font-size: 11.5px; color: #94a3b8; margin-top: 10px; line-height: 1.6; }
+.strat-top-pos { margin: 0 0 22px; }
+.strat-more { display: block; text-align: center; margin-top: 10px; font-size: 13px; font-weight: 700; color: #FFD84D; text-decoration: none; }
+@media (min-width: 640px) { .strat-grid { grid-template-columns: 1fr 1fr; } .strat-grid .strat-card.wide { grid-column: 1 / -1; } }
 </style>
 </head>
 <body>
@@ -2838,7 +2883,7 @@ function renderTodayBanner(extra) {
       <span>今日 <strong>${m}/${d}</strong></span>
       <span class="today-divider">|</span>
       <span>${periodTxt}</span>
-      ${extra ? `<span class="today-divider">|</span><span class="today-work">${extra}</span>` : ''}
+      ${extra ? `<span class="today-work" style="flex-basis:100%;text-align:center;">${extra}</span>` : ''}
     </div>`;
 }
 
@@ -2921,6 +2966,7 @@ function renderResult(store, emp) {
   const _workLeft = periodWorkdaysLeft(d);
   const _calLeft = getDaysLeftInclusive();
   const _showWork = (_period === 'first' || _period === 'second');
+  const _strat = renderStrategy(d, _lower, _workLeft);
   const isSupervisor = (store === '區督導');
   document.getElementById('emptyState').style.display = 'none';
   const area = document.getElementById('resultArea');
@@ -2972,12 +3018,9 @@ function renderResult(store, emp) {
       </div>
     </div>
 
-    <div class="cutoff-banner">
-      <span class="cutoff-dot"></span>
-      上下半場切點：<strong style="margin-left:2px;">12/14 24:00</strong>
-    </div>
-
     ${renderTodayBanner(_showWork ? `${_pName}上班還剩 <strong>${_workLeft}</strong> 天` : '')}
+
+    ${_strat.top}
 
     <div class="section-title">📈 業績目標 ｜ ${_pName} (${_pRange}) 衝刺進度</div>
     <div class="metric-grid">`;
@@ -3022,7 +3065,133 @@ function renderResult(store, emp) {
   });
 
   html += `</div>`;
+  html += _strat.detail;
   area.innerHTML = html;
+}
+
+/* ══════════ 最佳得分戰略（2026/12/08 EMO 加）══════════
+   只用 DATA 裡已有的目標與實績算，不用另外帶資料；規則照 12 月獎金檔：
+   ・基礎獎金門檻：該半場 AQ 達成率未到 80% → 該半場基礎獎金全部歸零；RT 件數未到 60% → 升轉／RT1399／特維 歸零
+   ・全壘打（全月，結算照實際）：RT點數、RT件數 各 4 分（≥100% 4 分、≥90% 2 分）；升轉、RT1399、特維 各 2 分；手機案、保險 各 3 分（達標才給）
+     總分 20→9,000／18→8,000／16→7,000／14→6,000／12→5,000／10→4,000／8→3,000／8 以下 0
+   ・KPI 獎扣（該半場）：手機案、保險、配件、5G 沒達標各 −500 */
+const HR_TIERS = [[20,9000],[18,8000],[16,7000],[14,6000],[12,5000],[10,4000],[8,3000]];
+function hrBonus(s){ for (const [p,b] of HR_TIERS) if (s >= p - 1e-9) return b; return 0; }
+function stratNum(v){ const r = Math.round(v*10)/10; return Number.isInteger(r) ? r.toLocaleString() : r.toFixed(1); }
+function stratCeil(v, step){ return Math.ceil(v/step - 1e-9)*step; }
+function stratPerDay(gap, days, unit){
+  if (!(days > 0) || gap <= 0) return '';
+  const p = gap / days;
+  const t = (p >= 10 || unit === '元') ? Math.ceil(p).toLocaleString() : (Math.ceil(p*10)/10).toString();
+  return `，平均每天 ${t}${unit}`;
+}
+function renderStrategy(d, lower, workLeft){
+  const hi = lower ? 1 : 0, half = lower ? '下半場' : '上半場';
+  const act = lower ? (d.aDn || {}) : (d.aUp || {});
+  const up = d.aUp || {}, dn = d.aDn || {};
+  const full = k => (up[k] || 0) + (dn[k] || 0);
+  const days = Math.max(0, workLeft || 0);
+  const steps = [];     // 給 TOP3 用：pri＝能拿到的錢 ÷ 還缺的比例（缺越少、錢越多越前面）；門檻風險永遠最前
+
+  /* ① 先保住基礎獎金 */
+  const gate = [];
+  [['aq','AQ點數',0.8,'點',0.5,'沒到的話，'+half+'基礎獎金全部歸零'],
+   ['rtc','RT件數',0.6,'件',1,'沒到的話，'+half+'升轉／RT1399／特維獎金歸零']].forEach(([k,lab,th,unit,step,why])=>{
+    const T = d[k][hi], A = act[k] || 0;
+    if (!(T > 0)) return;
+    const need = Math.max(0, stratCeil(T*th - A, step));
+    const pct = Math.min(100, A/T*100);
+    if (need <= 0) {
+      gate.push(`<div class="strat-row"><div class="sr-name">${lab}</div><div class="sr-mid">已過 ${Math.round(th*100)}% 門檻（${stratNum(A)} / ${stratNum(T)}）<div class="sr-bar"><i class="ok" style="width:${pct}%"></i></div></div><div class="sr-right sr-ok">✅ 保住</div></div>`);
+    } else {
+      gate.push(`<div class="strat-row"><div class="sr-name">${lab}</div><div class="sr-mid">還差 <b>${stratNum(need)}${unit}</b> 到 ${Math.round(th*100)}%${stratPerDay(need, days, unit)}<br><span style="font-size:12px;color:#94a3b8">${why}</span><div class="sr-bar"><i class="risk" style="width:${pct}%"></i></div></div><div class="sr-right sr-risk">⚠ 先補</div></div>`);
+      steps.push({pri: 1e9 + (k==='aq'?1:0), danger:true, title:`${lab} 先補 ${stratNum(need)}${unit}（到 ${Math.round(th*100)}% 門檻）`, sub: why + stratPerDay(need, days, unit), gain:'保住獎金'});
+    }
+  });
+
+  /* ② 全壘打（全月） */
+  const HR = [['rt','RT點數',4,'點',true],['rtc','RT件數',4,'件',true],['up','升轉',2,'件'],['rt1399','RT1399',2,'件'],['sp','特維',2,'件'],['dev','手機案',3,'件'],['ins','保險',3,'點']];
+  let hrNow = 0; const hrRows = [], hrGains = [];
+  HR.forEach(([k,lab,pts,unit,tiered])=>{
+    const T = (d[k] ? d[k][0] + d[k][1] : 0), A = full(k);
+    if (!(T > 0)) return;
+    const r = A / T, pct = Math.min(100, r*100);
+    let got = 0;
+    if (tiered) got = r >= 1 ? pts : (r >= 0.9 ? pts/2 : 0); else got = r >= 1 ? pts : 0;
+    hrNow += got;
+    if (got >= pts) {
+      hrRows.push(`<div class="strat-row"><div class="sr-name">${lab}</div><div class="sr-mid">全月已達標（${stratNum(A)} / ${stratNum(T)}）<div class="sr-bar"><i class="ok" style="width:100%"></i></div></div><div class="sr-right sr-ok">✅ ${pts} 分</div></div>`);
+      return;
+    }
+    const step = (k==='ins') ? 0.5 : 1;
+    const gapFull = Math.max(0, stratCeil(T - A, step));
+    let mid = `差 <b>${stratNum(gapFull)}${unit}</b> 拿滿 ${pts} 分`;
+    if (tiered && got === 0) {
+      const gap90 = Math.max(0, stratCeil(T*0.9 - A, step));
+      mid = `差 <b>${stratNum(gap90)}${unit}</b> 先拿 ${pts/2} 分，差 ${stratNum(gapFull)}${unit} 拿滿 ${pts} 分`;
+      hrGains.push({k, lab, gap: gap90, T, pts: pts/2, unit});
+    } else {
+      hrGains.push({k, lab, gap: gapFull, T, pts: pts - got, unit});
+    }
+    hrRows.push(`<div class="strat-row"><div class="sr-name">${lab}</div><div class="sr-mid">${mid}<div class="sr-bar"><i style="width:${pct}%"></i></div></div><div class="sr-right sr-gain">+${tiered && got===0 ? pts/2 : pts-got} 分</div></div>`);
+  });
+  // 依「每補 1% 目標能拿幾分」排，越划算越前面
+  hrGains.sort((a,b)=> (b.pts/(b.gap/b.T)) - (a.pts/(a.gap/a.T)));
+  const nowBonus = hrBonus(hrNow);
+  const nextTier = HR_TIERS.slice().reverse().find(([p]) => p > hrNow + 1e-9);
+  hrGains.slice(0,3).forEach((g,i)=>{
+    const after = hrBonus(hrNow + g.pts) - nowBonus;
+    steps.push({pri: (500*g.pts) / Math.max(g.gap/g.T, 0.02), title:`${g.lab} 再 ${stratNum(g.gap)}${g.unit}（全壘打 +${g.pts} 分）`, sub: `全月目標 ${stratNum(g.T)}`, gain: after > 0 ? `+$${after.toLocaleString()}` : `+${g.pts} 分`});
+  });
+
+  /* ③ KPI 少扣錢（該半場） */
+  const KPI = [['dev','手機案','件'],['ins','保險','點'],['acc','配件','元'],['fg','5G','件']];
+  const kpiRows = [];
+  KPI.forEach(([k,lab,unit])=>{
+    if (!d[k]) return;
+    const T = d[k][hi], A = act[k] || 0;
+    if (!(T > 0)) return;
+    const pct = Math.min(100, A/T*100);
+    if (A >= T) {
+      kpiRows.push(`<div class="strat-row"><div class="sr-name">${lab}</div><div class="sr-mid">${half}已達標（${stratNum(A)} / ${stratNum(T)}）<div class="sr-bar"><i class="ok" style="width:100%"></i></div></div><div class="sr-right sr-ok">✅ 不扣</div></div>`);
+      return;
+    }
+    const step = unit==='元' ? 1 : (k==='ins' ? 0.5 : 1);
+    const gap = stratCeil(T - A, step);
+    kpiRows.push(`<div class="strat-row"><div class="sr-name">${lab}</div><div class="sr-mid">還差 <b>${stratNum(gap)}${unit}</b>${stratPerDay(gap, days, unit)}<div class="sr-bar"><i class="risk" style="width:${pct}%"></i></div></div><div class="sr-right sr-risk">−$500</div></div>`);
+    steps.push({pri: 500 / Math.max(gap/T, 0.02), title:`${lab} 再 ${stratNum(gap)}${unit}（${half}達標）`, sub:`沒達標會扣 500${stratPerDay(gap, days, unit)}`, gain:'少扣 $500'});
+  });
+
+  /* ④ 每做一件直接加錢 */
+  const cashRows = `<div class="strat-row"><div class="sr-name">AQ</div><div class="sr-mid">每 1 點 = <b>$100</b>（要過 80% 門檻才拿得到）</div><div class="sr-right sr-gain">$100/點</div></div>
+    <div class="strat-row"><div class="sr-name">升轉</div><div class="sr-mid">每 1 件 = <b>$100</b>，同時算全壘打</div><div class="sr-right sr-gain">$100/件</div></div>
+    <div class="strat-row"><div class="sr-name">RT1399</div><div class="sr-mid">每 1 件 = <b>$100</b>，同時算全壘打</div><div class="sr-right sr-gain">$100/件</div></div>
+    <div class="strat-row"><div class="sr-name">特維</div><div class="sr-mid">每 1 件 = <b>$100</b>，同時算全壘打</div><div class="sr-right sr-gain">$100/件</div></div>
+    <div class="strat-row"><div class="sr-name">寬頻</div><div class="sr-mid">每 1 點 = <b>$500</b></div><div class="sr-right sr-gain">$500/點</div></div>`;
+
+  steps.sort((a,b)=> b.pri - a.pri);
+  const top = steps.slice(0,3);
+  const topHtml = top.length ? top.map((s,i)=>`<div class="strat-step${s.danger?' danger':''}"><div class="strat-no">${i+1}</div><div class="strat-step-main"><div class="strat-step-title">${s.title}</div><div class="strat-step-sub">${s.sub}</div></div><div class="strat-step-gain">${s.gain}</div></div>`).join('')
+    : `<div class="strat-allok">🎉 門檻、全壘打、KPI 全部都達標了，接下來每多做一件都是直接加錢！</div>`;
+
+  const topBlock = `
+  <div class="strat-top3 strat-top-pos"><h3>🎯 最佳得分戰略｜現在最該衝的 3 件事</h3>${topHtml}
+    <a class="strat-more" href="#stratDetail">看完整戰略（門檻／KPI／全壘打） ↓</a></div>`;
+  const detail = `
+  <div class="strat-wrap" id="stratDetail">
+    <div class="section-title">🧭 最佳得分戰略 ｜ 完整明細</div>
+    <div class="strat-intro">依目前實績和剩下的上班天數（${half}還剩 ${days} 天）幫你算好：先保住獎金，再搶全壘打分數，最後把 KPI 補齊少扣錢。</div>
+    <div class="strat-grid">
+      <div class="strat-card"><h4>🚨 先保住基礎獎金<span class="strat-tag">${half}</span></h4><div class="strat-note">AQ 沒到 80%、RT 件數沒到 60%，獎金會直接歸零</div>${gate.join('')}</div>
+      <div class="strat-card"><h4>💸 KPI 少扣錢<span class="strat-tag">${half}・每項 −500</span></h4><div class="strat-note">手機案、保險、配件、5G 沒達標各扣 500</div>${kpiRows.join('') || '<div class="strat-row"><div class="sr-mid">沒有 KPI 目標</div></div>'}</div>
+      <div class="strat-card wide"><h4>⚾ 全壘打搶分<span class="strat-tag">全月 11/29–12/29</span></h4>
+        <div class="strat-hr"><span>全月到今天實際 <b>${stratNum(hrNow)}</b> 分 ＝ $${nowBonus.toLocaleString()}</span><span>${nextTier ? `再 ${stratNum(nextTier[0]-hrNow)} 分 → $${nextTier[1].toLocaleString()}` : '🏆 已滿分'}</span></div>
+        ${hrRows.join('')}</div>
+      <div class="strat-card wide"><h4>💰 每做一件直接加錢<span class="strat-tag">基礎獎金</span></h4>${cashRows}</div>
+    </div>
+    <div class="strat-foot">※ 全壘打照「全月目標」算實際達成（結算規則）：RT點數、RT件數到 90% 先拿一半分數、100% 拿滿；其他項目要達標才給分。實際金額以月底結算為準。</div>
+  </div>`;
+  return { top: topBlock, detail };
 }
 </script>
 </body>

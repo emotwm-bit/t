@@ -971,6 +971,130 @@
         .sup-person .sup-sum b{display:block;font-size:1.25em;color:#FFD75E}
         .sup-person .sup-sum span{font-size:.75em;color:var(--text-2,#9aa3c7)}
         .sup-person .sup-note{font-size:.78em;color:var(--text-2,#9aa3c7);margin-top:10px;line-height:1.6}
+        /* ══════════ 2026/12/08 EMO 改版：昨日毛利王／最差毛利／我的獎金，排行榜與追星移到下方按鈕 ══════════ */
+        .tab-btn.king-tab { border-color: rgba(255,200,69,0.45); color: var(--neon-yellow); }
+        .tab-btn.king-tab:hover { border-color: var(--neon-yellow); color: #fff; background: rgba(255,200,69,0.12); }
+        .tab-btn.king-tab.active { background: linear-gradient(135deg, #C98A00, #FFD84D); border-color: #FFE9A8; color: #3A2600;
+            box-shadow: 0 6px 26px rgba(255,200,69,0.45), inset 0 1px 0 rgba(255,255,255,0.45); }
+        .tab-btn.worst-tab { border-color: rgba(140,160,210,0.45); color: #B9C6EA; }
+        .tab-btn.worst-tab:hover { border-color: #9FB2E6; color: #fff; background: rgba(120,140,200,0.14); }
+        .tab-btn.worst-tab.active { background: linear-gradient(135deg, #2B3550, #56627F); border-color: #AEBBDD; color: #fff;
+            box-shadow: 0 6px 26px rgba(40,55,95,0.55), inset 0 1px 0 rgba(255,255,255,0.25); }
+        .nav-link-btn.nav-rank { background: linear-gradient(135deg, #5A1E00 0%, #B84300 55%, #E85D04 100%);
+            border-color: rgba(255,179,122,0.45); box-shadow: 0 6px 22px rgba(232,93,4,0.40), inset 0 1px 0 rgba(255,255,255,0.14); }
+        .nav-link-btn.nav-rank:hover { border-color: #FFB37A; }
+        .nav-link-btn.nav-rank .nav-desc, .nav-link-btn.nav-rank .nav-arrow { color: #FFD2AE; }
+        .nav-link-btn.nav-star { background: linear-gradient(135deg, #4A3300 0%, #9C6B00 55%, #C98A00 100%);
+            border-color: rgba(255,216,77,0.45); box-shadow: 0 6px 22px rgba(201,138,0,0.40), inset 0 1px 0 rgba(255,255,255,0.14); }
+        .nav-link-btn.nav-star:hover { border-color: #FFD84D; }
+        .nav-link-btn.nav-star .nav-desc, .nav-link-btn.nav-star .nav-arrow { color: #FFE9A8; }
+        .page-back { display: block; width: 100%; margin: 0 0 14px; padding: 10px; border-radius: 14px; border: 1.5px solid var(--border);
+            background: var(--bg-card); color: var(--text-2); font-weight: 800; font-size: 0.9em; cursor: pointer; font-family: inherit; }
+        #starTab .page-back, #rankingTab .page-back { display: block; width: 100%; margin: 0 0 14px; padding: 10px; border-radius: 14px; border: 1.5px solid rgba(120,150,255,0.16);
+            background: rgba(22,32,72,0.88); color: #A8B2E0; font-weight: 800; font-size: 15px; line-height: 1.4; cursor: pointer; position: relative; z-index: 2; }
+        /* 昨日毛利王 */
+        .king-head { text-align: center; margin: 2px 0 14px; }
+        .king-head h2 { color: var(--neon-yellow); font-size: 1.25em; font-weight: 900; letter-spacing: 2px; text-shadow: 0 0 16px rgba(255,200,69,0.45); }
+        .king-head p { color: var(--text-2); font-size: 0.8em; margin-top: 4px; font-weight: 600; }
+        .king-card { position: relative; border-radius: 26px; padding: 4px; margin-bottom: 18px; overflow: hidden;
+            background: conic-gradient(from var(--kang, 0deg), #FFD84D, #FF8A00, #FFF3B0, #FFC845, #FF8A00, #FFD84D);
+            animation: kingSpin 4s linear infinite; box-shadow: 0 0 34px rgba(255,200,69,0.45); }
+        @property --kang { syntax: '<angle>'; inherits: false; initial-value: 0deg; }
+        @keyframes kingSpin { to { --kang: 360deg; } }
+        .king-inner { position: relative; border-radius: 22px; padding: 22px 16px 20px; text-align: center;
+            background: radial-gradient(ellipse at 50% 0%, rgba(255,216,77,0.28) 0%, rgba(22,32,72,0.98) 62%), #16204A; }
+        .king-crown { font-size: 2.6em; line-height: 1; animation: crownBob 2.2s ease-in-out infinite; filter: drop-shadow(0 4px 10px rgba(255,200,69,0.6)); }
+        @keyframes crownBob { 0%,100% { transform: translateY(0) rotate(-4deg); } 50% { transform: translateY(-6px) rotate(4deg); } }
+        .king-avatar { width: 84px; height: 84px; margin: 6px auto 10px; border-radius: 50%; display: flex; align-items: center; justify-content: center;
+            font-size: 2.1em; font-weight: 900; color: #3A2600; background: linear-gradient(135deg, #FFF3B0, #FFC845 60%, #E0A100);
+            box-shadow: 0 0 0 4px rgba(255,216,77,0.35), 0 0 26px rgba(255,200,69,0.65); }
+        .king-label { display: inline-block; font-size: 0.78em; font-weight: 900; color: #3A2600; background: #FFD84D; padding: 3px 12px; border-radius: 999px; letter-spacing: 2px; }
+        .king-name { color: #fff; font-size: 1.7em; font-weight: 900; margin-top: 8px; letter-spacing: 2px; }
+        .king-store { color: var(--text-2); font-size: 0.85em; font-weight: 700; margin-top: 2px; }
+        .king-amount { font-family: 'Baloo 2', sans-serif; color: var(--neon-yellow); font-size: 2.4em; font-weight: 800; margin-top: 8px;
+            text-shadow: 0 0 22px rgba(255,200,69,0.6); }
+        .king-sub { color: var(--text-3); font-size: 0.75em; font-weight: 700; }
+        .king-spark { position: absolute; color: #FFE9A8; font-size: 0.9em; animation: spark 2.4s ease-in-out infinite; pointer-events: none; }
+        @keyframes spark { 0%,100% { opacity: 0; transform: scale(.4); } 50% { opacity: 1; transform: scale(1.1); } }
+        .gp-list { background: var(--bg-card); border: 1px solid var(--border); border-radius: 20px; overflow: hidden; margin-bottom: 15px; }
+        .gp-list-head { display: flex; justify-content: space-between; align-items: center; padding: 12px 15px; border-bottom: 1px solid var(--border);
+            color: var(--text-1); font-weight: 800; font-size: 0.92em; }
+        .gp-list-head span { color: var(--text-3); font-size: 0.85em; }
+        .gp-row { display: flex; align-items: center; gap: 12px; padding: 11px 15px; border-bottom: 1px solid var(--border); }
+        .gp-row:last-child { border-bottom: none; }
+        .gp-no { flex: 0 0 30px; height: 30px; border-radius: 50%; display: flex; align-items: center; justify-content: center;
+            font-weight: 900; font-size: 0.85em; color: var(--text-2); background: rgba(255,255,255,0.06); }
+        .gp-no.n2 { background: linear-gradient(135deg, #E8EDF7, #AEB9CF); color: #27324D; }
+        .gp-no.n3 { background: linear-gradient(135deg, #F3C49B, #C98552); color: #3B1D06; }
+        .gp-who { flex: 1; min-width: 0; }
+        .gp-who b { color: var(--text-1); font-size: 0.98em; }
+        .gp-who small { display: block; color: var(--text-3); font-size: 0.72em; font-weight: 700; margin-top: 1px; }
+        .gp-amt { font-family: 'Baloo 2', sans-serif; font-weight: 800; color: var(--gp); font-size: 1.1em; white-space: nowrap; }
+        .gp-amt.zero { color: var(--text-3); font-size: 0.95em; }
+        .gp-bar { height: 5px; border-radius: 3px; background: rgba(255,255,255,0.07); margin-top: 6px; overflow: hidden; }
+        .gp-bar i { display: block; height: 100%; border-radius: 3px; background: linear-gradient(90deg, var(--gp-deep), var(--gp)); }
+        /* 最差毛利（⛈️） */
+        .worst-head { text-align: center; margin: 2px 0 14px; }
+        .worst-head h2 { color: #C9D4F2; font-size: 1.2em; font-weight: 900; letter-spacing: 2px; }
+        .worst-head p { color: var(--text-2); font-size: 0.8em; margin-top: 4px; font-weight: 600; line-height: 1.5; }
+        .storm-card { position: relative; border-radius: 24px; overflow: hidden; margin-bottom: 16px; padding: 20px 16px 18px; text-align: center;
+            background: linear-gradient(180deg, #11172B 0%, #222B45 55%, #2E3A5C 100%); border: 2px solid #5B6A93;
+            box-shadow: 0 8px 30px rgba(10,14,39,0.7); }
+        .storm-flash { position: absolute; inset: 0; background: #E8F0FF; opacity: 0; pointer-events: none; z-index: 3; }
+        .storm-card.boom .storm-flash { animation: flash 1.6s ease-out; }
+        .storm-card .storm-flash.loop { animation: flashLoop 5.5s infinite; }
+        @keyframes flash { 0% { opacity: 0; } 4% { opacity: .85; } 9% { opacity: .1; } 14% { opacity: .65; } 30%,100% { opacity: 0; } }
+        @keyframes flashLoop { 0%,86%,100% { opacity: 0; } 88% { opacity: .55; } 90% { opacity: .05; } 92% { opacity: .4; } 95% { opacity: 0; } }
+        .storm-cloud { position: relative; z-index: 2; font-size: 3.4em; line-height: 1; animation: cloudShake 3s ease-in-out infinite; filter: drop-shadow(0 6px 10px rgba(0,0,0,0.5)); }
+        @keyframes cloudShake { 0%,100% { transform: translateX(0); } 25% { transform: translateX(-5px); } 75% { transform: translateX(5px); } }
+        .storm-rain { position: absolute; inset: 0; z-index: 1; pointer-events: none; overflow: hidden; }
+        .storm-rain i { position: absolute; top: -20px; width: 2px; height: 16px; border-radius: 1px;
+            background: linear-gradient(180deg, rgba(160,190,255,0), rgba(160,190,255,0.85)); animation: rainDrop linear infinite; }
+        @keyframes rainDrop { to { transform: translate(-18px, 360px); } }
+        .storm-tag { position: relative; z-index: 2; display: inline-block; margin-top: 8px; font-size: 0.75em; font-weight: 900; letter-spacing: 2px;
+            color: #fff; background: #D00000; padding: 3px 12px; border-radius: 999px; box-shadow: 0 0 14px rgba(255,59,92,0.55); }
+        .storm-name { position: relative; z-index: 2; color: #fff; font-size: 1.6em; font-weight: 900; margin-top: 8px; letter-spacing: 2px; }
+        .storm-store { position: relative; z-index: 2; color: var(--text-2); font-size: 0.85em; font-weight: 700; }
+        .storm-num { position: relative; z-index: 2; display: flex; justify-content: center; gap: 10px; margin-top: 12px; }
+        .storm-num div { flex: 1; max-width: 150px; background: rgba(0,0,0,0.25); border: 1px solid rgba(255,255,255,0.1); border-radius: 14px; padding: 8px 6px; }
+        .storm-num b { display: block; font-family: 'Baloo 2', sans-serif; font-size: 1.35em; color: #FF8FA3; }
+        .storm-num span { color: var(--text-2); font-size: 0.72em; font-weight: 700; }
+        .storm-sound { position: relative; z-index: 2; margin-top: 12px; background: rgba(255,255,255,0.1); color: #DDE6FF; border: 1px solid rgba(255,255,255,0.2);
+            border-radius: 999px; padding: 6px 14px; font-weight: 800; font-size: 0.8em; cursor: pointer; font-family: inherit; }
+        .worst-amt { text-align: right; white-space: nowrap; }
+        .worst-amt b { display: block; font-family: 'Baloo 2', sans-serif; font-weight: 800; color: #FF8FA3; font-size: 1.05em; }
+        .worst-amt small { color: var(--text-3); font-size: 0.7em; font-weight: 700; }
+        .worst-bar i { background: linear-gradient(90deg, #C9184A, #FF4D6D); }
+        .gp-empty { text-align: center; padding: 26px 16px; color: var(--text-2); font-weight: 700; }
+        /* 毛利王揭曉儀式 */
+        .king-card { cursor: default; }
+        .king-cover { position: absolute; inset: 4px; border-radius: 22px; z-index: 5; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px;
+            background: radial-gradient(ellipse at 50% 30%, #3A2A00 0%, #16204A 70%); cursor: pointer; transition: opacity .5s, transform .5s; }
+        .king-cover .kc-q { font-size: 3.2em; font-weight: 900; color: #FFD84D; text-shadow: 0 0 24px rgba(255,200,69,0.7); letter-spacing: 6px; }
+        .king-cover .kc-btn { background: linear-gradient(135deg, #FFD84D, #FF8A00); color: #3A2600; font-weight: 900; font-size: 1.05em; border-radius: 999px; padding: 11px 26px;
+            box-shadow: 0 0 24px rgba(255,200,69,0.6); animation: kcPulse 1.3s ease-in-out infinite; }
+        .king-cover .kc-tip { color: var(--text-3); font-size: 0.75em; font-weight: 700; }
+        @keyframes kcPulse { 0%,100% { transform: scale(1); } 50% { transform: scale(1.07); } }
+        .king-card.rolling .king-cover { animation: coverShake .12s linear infinite; }
+        .king-card.rolling .kc-btn { animation: none; opacity: .6; }
+        @keyframes coverShake { 0%,100% { transform: translate(0,0); } 25% { transform: translate(-3px,1px); } 75% { transform: translate(3px,-1px); } }
+        .king-card.revealed .king-cover { opacity: 0; transform: scale(1.15); pointer-events: none; }
+        .king-card.revealed .king-avatar { animation: kingPop .9s cubic-bezier(.2,1.6,.4,1) both; }
+        .king-card.revealed .king-amount { animation: kingPop .9s .25s cubic-bezier(.2,1.6,.4,1) both; }
+        .king-card.revealed .king-name { animation: kingPop .8s .15s cubic-bezier(.2,1.6,.4,1) both; }
+        @keyframes kingPop { 0% { transform: scale(0); opacity: 0; } 100% { transform: scale(1); opacity: 1; } }
+        .king-rays { position: absolute; left: 50%; top: 34%; width: 520px; height: 520px; margin: -260px 0 0 -260px; z-index: 0; pointer-events: none; opacity: 0;
+            background: repeating-conic-gradient(rgba(255,216,77,0.20) 0 8deg, transparent 8deg 22deg); border-radius: 50%; }
+        .king-card.revealed .king-rays { opacity: 1; animation: raySpin 14s linear infinite; transition: opacity 1s; }
+        @keyframes raySpin { to { transform: rotate(360deg); } }
+        .king-inner > *:not(.king-rays):not(.king-confetti) { position: relative; z-index: 1; }
+        .king-confetti { position: absolute; inset: 0; z-index: 4; pointer-events: none; overflow: hidden; border-radius: 22px; }
+        .king-confetti i { position: absolute; top: -12px; width: 8px; height: 13px; border-radius: 2px; animation: confFall linear forwards; }
+        @keyframes confFall { 0% { transform: translate(0,0) rotate(0); opacity: 1; } 100% { transform: translate(var(--dx), 520px) rotate(var(--rot)); opacity: .9; } }
+        .king-rest { transition: opacity .6s; }
+        .king-rest.hide { opacity: 0; pointer-events: none; height: 0; overflow: hidden; }
+        .king-again { display: block; margin: 12px auto 0; background: rgba(255,216,77,0.14); color: #FFE9A8; border: 1px solid rgba(255,216,77,0.4);
+            border-radius: 999px; padding: 6px 14px; font-weight: 800; font-size: 0.8em; cursor: pointer; font-family: inherit; position: relative; z-index: 6; }
 </style>
 </head>
 <body>
@@ -982,11 +1106,13 @@
             </div>
         </div>
         <div class="tab-container">
-            <button class="tab-btn bonus-tab active" onclick="switchTab('personal')">💰 我的獎金</button>
-            <button class="tab-btn rank-tab" onclick="switchTab('ranking')">🏆 排行榜</button>
-            <button class="tab-btn star-tab" onclick="switchTab('star')">⭐ 追星獎</button>
+            <button class="tab-btn king-tab active" data-tab="king" onclick="switchTab('king')">👑 昨日毛利王</button>
+            <button class="tab-btn worst-tab" data-tab="worst" onclick="switchTab('worst')">⛈️ 最差毛利</button>
+            <button class="tab-btn bonus-tab" data-tab="personal" onclick="switchTab('personal')">💰 我的獎金</button>
         </div>
-        <div class="tab-content active" id="personalTab">
+        <div class="tab-content active" id="kingTab"><div id="kingBox"></div></div>
+        <div class="tab-content" id="worstTab"><div id="worstBox"></div></div>
+        <div class="tab-content" id="personalTab">
             <div class="select-area">
                 <div class="select-row">
                     <div class="select-group"><label>🏪 店點</label><select id="storeSelect" onchange="updateEmployeeList()"><option value="">選擇店點</option><option value="鼎山店">鼎山店</option><option value="陽明店">陽明店</option><option value="後昌店">後昌店</option><option value="仁雄店">仁雄店</option><option value="凱旋店">凱旋店</option><option value="區督導">區督導</option></select></div>
@@ -1077,6 +1203,7 @@
 <div class="result-card" id="resultCard"></div>
         </div>
         <div class="tab-content" id="rankingTab">
+            <button class="page-back" onclick="switchTab('king')">← 回到首頁</button>
             <div class="store-stats">
                 <div class="section-header">🏪 各店毛利排行</div>
                 <div class="store-list" id="storeList"></div>
@@ -1094,6 +1221,7 @@
             <div id="bonusRanking" style="display: none;"><div class="leaderboard"><div class="leaderboard-header bonus-header"><h3>🏆 總獎金排行榜</h3><span class="total">共19人</span></div><div id="rankingList"></div></div></div>
         </div>
         <div class="tab-content" id="starTab">
+<button class="page-back" onclick="switchTab('king')">← 回到首頁</button>
 <div class="sky"></div>
 <div class="wrap">
 
@@ -1144,6 +1272,22 @@
             </span>
             <span class="nav-arrow">→</span>
         </a>
+        <a href="#" class="nav-link-btn nav-rank" onclick="switchTab('ranking');return false;">
+            <span class="nav-icon">🏆</span>
+            <span class="nav-body">
+                <span class="nav-title">排行榜</span>
+                <span class="nav-desc">各店毛利・個人毛利／獎金排行</span>
+            </span>
+            <span class="nav-arrow">→</span>
+        </a>
+        <a href="#" class="nav-link-btn nav-star" onclick="switchTab('star');return false;">
+            <span class="nav-icon">⭐</span>
+            <span class="nav-body">
+                <span class="nav-title">追星獎</span>
+                <span class="nav-desc">誰賣最多星？</span>
+            </span>
+            <span class="nav-arrow">→</span>
+        </a>
         <a href="class.html.html" class="nav-link-btn nav-shift">
             <span class="nav-icon">📅</span>
             <span class="nav-body">
@@ -1159,7 +1303,7 @@
         window.employeeData=[];const totalPeople=20;const avgBonus=19658;const avgGP=25883;const totalGP=517657;
         let lastQueried=null;
         const employeeData=window.employeeData=[{"店點": "區督導", "姓名": "黃庭鈞", "職級": "黃金級", "AQ": 1950, "AQ999": 300, "RT升轉": 800, "RT999": 0, "RT1399": 400, "特維": 400, "手機台獎": 0, "寬頻": 0, "OP": 0, "基礎獎金": 3850, "毛利分潤": 41824, "追星獎": 8000, "全壘打分數": 20.0, "全壘打獎金": 9000, "KPI淨獎金": -3500, "總獎金": 62674, "KPI分數": 7.18, "總積分": 933231, "戰力": "L1", "毛利": 60343, "責任毛利": 100000}, {"店點": "鼎山店", "姓名": "陳亭安", "職級": "銀級", "AQ": 4750, "AQ999": 600, "RT升轉": 1100, "RT999": 0, "RT1399": 600, "特維": 400, "手機台獎": 0, "寬頻": 1000, "OP": 0, "基礎獎金": 8450, "毛利分潤": 19975, "追星獎": 5500, "全壘打分數": 18.73, "全壘打獎金": 8000, "KPI淨獎金": -4500, "總獎金": 41925, "KPI分數": 4.55, "總積分": 591257, "戰力": "L3", "毛利": 43429, "責任毛利": 90000}, {"店點": "陽明店", "姓名": "劉芳廷", "職級": "銀級", "AQ": 3450, "AQ999": 600, "RT升轉": 700, "RT999": 0, "RT1399": 600, "特維": 800, "手機台獎": 0, "寬頻": 1250, "OP": 0, "基礎獎金": 7400, "毛利分潤": 19758, "追星獎": 3000, "全壘打分數": 18.91, "全壘打獎金": 8000, "KPI淨獎金": -4500, "總獎金": 38158, "KPI分數": 4.28, "總積分": 556900, "戰力": "L2", "毛利": 42375, "責任毛利": 90000}, {"店點": "後昌店", "姓名": "黃閔聖", "職級": "銀級", "AQ": 2850, "AQ999": 300, "RT升轉": 600, "RT999": 0, "RT1399": 100, "特維": 600, "手機台獎": 0, "寬頻": 625, "OP": 0, "基礎獎金": 5075, "毛利分潤": 19620, "追星獎": 3000, "全壘打分數": 18.35, "全壘打獎金": 8000, "KPI淨獎金": -4500, "總獎金": 35695, "KPI分數": 3.91, "總積分": 508908, "戰力": "L3", "毛利": 41712, "責任毛利": 90000}, {"店點": "仁雄店", "姓名": "郭紳鴻", "職級": "銅級", "AQ": 0, "AQ999": 0, "RT升轉": 1000, "RT999": 0, "RT1399": 800, "特維": 400, "手機台獎": 0, "寬頻": 1750, "OP": 0, "基礎獎金": 3950, "毛利分潤": 19223, "追星獎": 3000, "全壘打分數": 19.62, "全壘打獎金": 8000, "KPI淨獎金": -4500, "總獎金": 34173, "KPI分數": 3.6, "總積分": 467965, "戰力": "L3", "毛利": 43407, "責任毛利": 80000}, {"店點": "陽明店", "姓名": "邱雨蔚", "職級": "銀級", "AQ": 1800, "AQ999": 300, "RT升轉": 600, "RT999": 0, "RT1399": 400, "特維": 400, "手機台獎": 0, "寬頻": 0, "OP": 0, "基礎獎金": 3500, "毛利分潤": 14229, "追星獎": 8000, "全壘打分數": 19.21, "全壘打獎金": 8000, "KPI淨獎金": -4000, "總獎金": 33729, "KPI分數": 2.86, "總積分": 371572, "戰力": "L3", "毛利": 36166, "責任毛利": 90000}, {"店點": "鼎山店", "姓名": "劉家妘", "職級": "白金級", "AQ": 950, "AQ999": 300, "RT升轉": 500, "RT999": 0, "RT1399": 400, "特維": 200, "手機台獎": 0, "寬頻": 0, "OP": 0, "基礎獎金": 2350, "毛利分潤": 11113, "追星獎": 5500, "全壘打分數": 14.84, "全壘打獎金": 6000, "KPI淨獎金": -4500, "總獎金": 24963, "KPI分數": 2.15, "總積分": 279017, "戰力": "L2", "毛利": 32270, "責任毛利": 100000}, {"店點": "後昌店", "姓名": "郭家維", "職級": "銅級", "AQ": 450, "AQ999": 0, "RT升轉": 300, "RT999": 0, "RT1399": 400, "特維": 200, "手機台獎": 0, "寬頻": 0, "OP": 0, "基礎獎金": 1350, "毛利分潤": 7779, "追星獎": 3000, "全壘打分數": 16.52, "全壘打獎金": 7000, "KPI淨獎金": -4500, "總獎金": 19129, "KPI分數": 1.49, "總積分": 193827, "戰力": "L2", "毛利": 26892, "責任毛利": 80000}, {"店點": "陽明店", "姓名": "林庭逸", "職級": "石頭", "AQ": 1550, "AQ999": 300, "RT升轉": 400, "RT999": 0, "RT1399": 100, "特維": 300, "手機台獎": 0, "寬頻": 500, "OP": 0, "基礎獎金": 3150, "毛利分潤": 6663, "追星獎": 3000, "全壘打分數": 14.81, "全壘打獎金": 6000, "KPI淨獎金": -4500, "總獎金": 18813, "KPI分數": 1.55, "總積分": 201007, "戰力": "L2", "毛利": 24138, "責任毛利": 70000}, {"店點": "凱旋店", "姓名": "陳宛姍", "職級": "白金級", "AQ": 750, "AQ999": 0, "RT升轉": 700, "RT999": 0, "RT1399": 200, "特維": 200, "手機台獎": 0, "寬頻": 750, "OP": 0, "基礎獎金": 2600, "毛利分潤": 4333, "追星獎": 0, "全壘打分數": 17.11, "全壘打獎金": 7000, "KPI淨獎金": -4500, "總獎金": 13933, "KPI分數": 1.12, "總積分": 145915, "戰力": "L2", "毛利": 27957, "責任毛利": 100000}, {"店點": "凱旋店", "姓名": "林文怡", "職級": "小石頭", "AQ": 500, "AQ999": 0, "RT升轉": 300, "RT999": 0, "RT1399": 0, "特維": 600, "手機台獎": 0, "寬頻": 0, "OP": 0, "基礎獎金": 1400, "毛利分潤": 5000, "追星獎": 0, "全壘打分數": 17.67, "全壘打獎金": 7000, "KPI淨獎金": -4500, "總獎金": 13400, "KPI分數": 1.07, "總積分": 139500, "戰力": "L1", "毛利": 24510, "責任毛利": 60000}, {"店點": "凱旋店", "姓名": "林瑞獻", "職級": "石頭", "AQ": 450, "AQ999": 0, "RT升轉": 300, "RT999": 0, "RT1399": 200, "特維": 200, "手機台獎": 0, "寬頻": 0, "OP": 0, "基礎獎金": 1150, "毛利分潤": 0, "追星獎": 5500, "全壘打分數": 14.32, "全壘打獎金": 6000, "KPI淨獎金": -4500, "總獎金": 12650, "KPI分數": 0.25, "總積分": 32250, "戰力": "L2", "毛利": 19427, "責任毛利": 70000}, {"店點": "仁雄店", "姓名": "高琦茗", "職級": "銅級", "AQ": 1600, "AQ999": 300, "RT升轉": 500, "RT999": 0, "RT1399": 300, "特維": 400, "手機台獎": 0, "寬頻": 1250, "OP": 0, "基礎獎金": 4350, "毛利分潤": 0, "追星獎": 0, "全壘打分數": 16.46, "全壘打獎金": 7000, "KPI淨獎金": -4500, "總獎金": 11350, "KPI分數": 0.68, "總積分": 88500, "戰力": "L2", "毛利": 21056, "責任毛利": 80000}, {"店點": "鼎山店", "姓名": "蔡冠廷", "職級": "石頭", "AQ": 2050, "AQ999": 600, "RT升轉": 300, "RT999": 0, "RT1399": 0, "特維": 300, "手機台獎": 0, "寬頻": 0, "OP": 0, "基礎獎金": 3250, "毛利分潤": 0, "追星獎": 0, "全壘打分數": 16.01, "全壘打獎金": 7000, "KPI淨獎金": -3500, "總獎金": 10250, "KPI分數": 0.53, "總積分": 69250, "戰力": "L1", "毛利": 9827, "責任毛利": 42000}, {"店點": "鼎山店", "姓名": "彥州", "職級": "石頭", "AQ": 1150, "AQ999": 0, "RT升轉": 200, "RT999": 0, "RT1399": 200, "特維": 600, "手機台獎": 0, "寬頻": 750, "OP": 0, "基礎獎金": 2900, "毛利分潤": 0, "追星獎": 0, "全壘打分數": 14.42, "全壘打獎金": 6000, "KPI淨獎金": -4500, "總獎金": 8900, "KPI分數": 0.51, "總積分": 66250, "戰力": "L2", "毛利": 16364, "責任毛利": 70000}, {"店點": "仁雄店", "姓名": "黃傑稜", "職級": "白金級", "AQ": 1150, "AQ999": 300, "RT升轉": 500, "RT999": 0, "RT1399": 100, "特維": 200, "手機台獎": 0, "寬頻": 750, "OP": 0, "基礎獎金": 3000, "毛利分潤": 0, "追星獎": 0, "全壘打分數": 8.03, "全壘打獎金": 3000, "KPI淨獎金": -4500, "總獎金": 6000, "KPI分數": 0.46, "總積分": 60250, "戰力": "L2", "毛利": 13611, "責任毛利": 100000}, {"店點": "凱旋店", "姓名": "劉宗翰", "職級": "小石頭", "AQ": 0, "AQ999": 0, "RT升轉": 400, "RT999": 0, "RT1399": 100, "特維": 100, "手機台獎": 0, "寬頻": 375, "OP": 0, "基礎獎金": 975, "毛利分潤": 0, "追星獎": 0, "全壘打分數": 12.13, "全壘打獎金": 5000, "KPI淨獎金": -4500, "總獎金": 5975, "KPI分數": 0.17, "總積分": 21750, "戰力": "L1", "毛利": 14039, "責任毛利": 60000}, {"店點": "凱旋店", "姓名": "黃子珊", "職級": "銀級", "AQ": 300, "AQ999": 0, "RT升轉": 200, "RT999": 0, "RT1399": 100, "特維": 200, "手機台獎": 0, "寬頻": 0, "OP": 0, "基礎獎金": 800, "毛利分潤": 0, "追星獎": 0, "全壘打分數": 6.42, "全壘打獎金": 0, "KPI淨獎金": -4500, "總獎金": 800, "KPI分數": 0.17, "總積分": 22500, "戰力": "L1", "毛利": 11773, "責任毛利": 90000}, {"店點": "後昌店", "姓名": "秦曼芯", "職級": "石頭", "AQ": 450, "AQ999": 0, "RT升轉": 0, "RT999": 0, "RT1399": 0, "特維": 200, "手機台獎": 0, "寬頻": 0, "OP": 0, "基礎獎金": 650, "毛利分潤": 0, "追星獎": 0, "全壘打分數": 4.2, "全壘打獎金": 0, "KPI淨獎金": -4500, "總獎金": 650, "KPI分數": 0.13, "總積分": 17250, "戰力": "L2", "毛利": 8360, "責任毛利": 56700}, {"店點": "仁雄店", "姓名": "觀摩人員", "職級": "銅級", "AQ": 0, "AQ999": 0, "RT升轉": 0, "RT999": 0, "RT1399": 0, "特維": 0, "手機台獎": 0, "寬頻": 0, "OP": 0, "基礎獎金": 0, "毛利分潤": 0, "追星獎": 0, "全壘打分數": 15.25, "全壘打獎金": 0, "KPI淨獎金": 0, "總獎金": 0, "KPI分數": 0.0, "總積分": 0, "戰力": "L3", "毛利": 0, "責任毛利": 80000}];
-        document.addEventListener('DOMContentLoaded',function(){initStoreSelect();renderRankingList();renderKpiRankingList();renderStoreList();renderSupport();calculateDaysLeft();renderPeriodBadge();});
+        document.addEventListener('DOMContentLoaded',function(){renderKing();renderWorst();initStoreSelect();renderRankingList();renderKpiRankingList();renderStoreList();renderSupport();calculateDaysLeft();renderPeriodBadge();});
         const storeData=[
             {店:'仁雄店', 人:4, AQ:64, RT:313.1, 毛利:116000, 人均:29000},
             {店:'陽明店', 人:3, AQ:61, RT:228.5, 毛利:111071, 人均:37024},
@@ -1229,17 +1373,159 @@
                          `<span class="pd">${left>0?'剩 '+left+' 天':'今天結算'}</span>`;
         }
         function calculateDaysLeft(){const end=new Date('2026-12-29');const today=new Date('2026-12-07');const d=Math.ceil((end-today)/(1000*60*60*24));document.getElementById('daysLeft').textContent=d>0?d:0;}
+        /* ══════════ 2026/12/08 EMO 改版：昨日毛利王／最差毛利 ══════════
+           dailyGP 由「更新網頁三檔.py」每天從門市檔 📥總部_每日業績輸入 抓資料日當天每人毛利寫入 */
+        const dailyGP={"date": "2026-12-07", "list": [{"店": "鼎山店", "姓名": "劉家妘", "毛利": 10140}, {"店": "鼎山店", "姓名": "彥州", "毛利": 3180}, {"店": "鼎山店", "姓名": "陳亭安", "毛利": 5920}, {"店": "鼎山店", "姓名": "蔡冠廷", "毛利": 435}, {"店": "區督導", "姓名": "黃庭鈞", "毛利": 8488}, {"店": "陽明店", "姓名": "林庭逸", "毛利": 10120}, {"店": "陽明店", "姓名": "劉芳廷", "毛利": 0}, {"店": "陽明店", "姓名": "邱雨蔚", "毛利": 2457}, {"店": "後昌店", "姓名": "郭家維", "毛利": 0}, {"店": "後昌店", "姓名": "黃閔聖", "毛利": 6500}, {"店": "後昌店", "姓名": "秦曼芯", "毛利": 0}, {"店": "仁雄店", "姓名": "黃傑稜", "毛利": 0}, {"店": "仁雄店", "姓名": "高琦茗", "毛利": 2732}, {"店": "仁雄店", "姓名": "郭紳鴻", "毛利": 13783}, {"店": "凱旋店", "姓名": "陳宛姍", "毛利": 8080}, {"店": "凱旋店", "姓名": "林瑞獻", "毛利": 11083}, {"店": "凱旋店", "姓名": "黃子珊", "毛利": 0}, {"店": "凱旋店", "姓名": "劉宗翰", "毛利": 0}, {"店": "凱旋店", "姓名": "林文怡", "毛利": 3030}]};
+        function _md(iso){const p=iso.split('-');return (+p[1])+'/'+(+p[2]);}
+        function _dd(a,b){return Math.round((new Date(b+'T00:00:00')-new Date(a+'T00:00:00'))/86400000);}
+        function _m(v){return '$'+Math.round(v).toLocaleString();}
+        function renderKing(){
+            const box=document.getElementById('kingBox'); if(!box) return;
+            const list=(dailyGP.list||[]).filter(e=>e.姓名!=='觀摩人員').slice().sort((a,b)=>b.毛利-a.毛利);
+            const day=_md(dailyGP.date);
+            let h=`<div class="king-head"><h2>👑 昨日毛利王</h2><p>${day} 單日毛利排行</p></div>`;
+            if(!list.length||list[0].毛利<=0){box.innerHTML=h+`<div class="gp-list"><div class="gp-empty">${day} 還沒有毛利資料</div></div>`;return;}
+            const top=list[0].毛利, kings=list.filter(e=>e.毛利===top), rest=list.filter(e=>e.毛利!==top);
+            const multi=kings.length>1;
+            h+=`<div class="king-card" id="kingCard"><div class="king-inner">
+                <div class="king-rays"></div><div class="king-confetti" id="kingConf"></div>
+                <span class="king-spark" style="left:14%;top:18%">✦</span><span class="king-spark" style="right:12%;top:30%;animation-delay:.8s">✦</span><span class="king-spark" style="left:22%;bottom:16%;animation-delay:1.5s">✧</span>
+                <div class="king-crown">👑</div>`;
+            kings.forEach(k=>{
+                h+=`<div class="king-avatar">${k.姓名.slice(-2)}</div>
+                    <span class="king-label">${day} 毛利王</span>
+                    <div class="king-name">${k.姓名}</div>
+                    <div class="king-store">${k.店}</div>`;});
+            h+=`<div class="king-amount">${_m(top)}</div>
+                <div class="king-sub">單日毛利${multi?'（並列）':''}</div>
+                <button class="king-again" onclick="kingCeremony(true)">🔊 再頒獎一次</button>
+                </div>
+                <div class="king-cover" onclick="kingCeremony()"><div class="kc-q">？？？</div><div class="kc-btn">🥁 揭曉昨日毛利王</div><div class="kc-tip">記得開聲音 🔊</div></div>
+            </div><div class="king-rest hide" id="kingRest">`;
+            h+=`<div class="gp-list"><div class="gp-list-head">其他人 <span>${day} 單日毛利</span></div>`;
+            let rank=kings.length, prev=null, shown=kings.length;
+            rest.forEach(e=>{shown++; if(e.毛利!==prev){rank=shown;prev=e.毛利;}
+                const w=top>0?Math.max(0,e.毛利)/top*100:0;
+                h+=`<div class="gp-row"><div class="gp-no ${rank===2?'n2':rank===3?'n3':''}">${rank}</div>
+                    <div class="gp-who"><b>${e.姓名}</b><small>${e.店}</small>${e.毛利>0?`<div class="gp-bar"><i style="width:${w}%"></i></div>`:''}</div>
+                    <div class="gp-amt ${e.毛利>0?'':'zero'}">${e.毛利>0?_m(e.毛利):(e.毛利<0?_m(e.毛利):'$0')}</div></div>`;});
+            h+=`</div></div>`;
+            box.innerHTML=h;
+        }
+        function worstList(){
+            const total=_dd(CYCLE.start,CYCLE.end)+1, el=Math.min(total,_dd(CYCLE.start,CYCLE.today)+1);
+            const pace=el/total;
+            const arr=rankPool().filter(e=>(e.責任毛利||0)>0).map(e=>{const need=e.責任毛利*pace;return {...e,need,gap:need-(e.毛利||0),ratio:(e.毛利||0)/need};});
+            return {pace, el, total, list:arr.filter(e=>e.ratio<1).sort((a,b)=>a.ratio-b.ratio)};
+        }
+        function renderWorst(){
+            const box=document.getElementById('worstBox'); if(!box) return;
+            const W=worstList(), day=_md(CYCLE.today), pct=Math.round(W.pace*100);
+            let h=`<div class="worst-head"><h2>⛈️ 最差毛利排行</h2><p>只列沒跟上進度的人：資料到 ${day}，責任毛利應該做到 ${pct}%<br>由最落後排到最接近</p></div>`;
+            if(!W.list.length){box.innerHTML=h+`<div class="gp-list"><div class="gp-empty">☀️ 全員毛利都在進度內，今天放晴！</div></div>`;return;}
+            const w=W.list[0];
+            let drops=''; for(let i=0;i<34;i++){drops+=`<i style="left:${Math.round(Math.random()*110)}%;animation-duration:${(0.55+Math.random()*0.5).toFixed(2)}s;animation-delay:${(Math.random()*1.2).toFixed(2)}s;opacity:${(0.45+Math.random()*0.5).toFixed(2)}"></i>`;}
+            h+=`<div class="storm-card" id="stormCard"><div class="storm-rain">${drops}</div><div class="storm-flash loop"></div><div class="storm-flash" id="stormFlash"></div>
+                <div class="storm-cloud">⛈️</div>
+                <span class="storm-tag">最落後</span>
+                <div class="storm-name">${w.姓名}</div>
+                <div class="storm-store">${w.店點}</div>
+                <div class="storm-num"><div><b>${Math.round(w.ratio*100)}%</b><span>進度達成</span></div><div><b>${_m(w.gap)}</b><span>照進度還差</span></div></div>
+                <button class="storm-sound" onclick="stormBoom()">🔊 再打一次雷</button>
+            </div>`;
+            if(W.list.length>1){
+                h+=`<div class="gp-list"><div class="gp-list-head">其他沒跟上的人 <span>毛利／照進度應有</span></div>`;
+                W.list.slice(1).forEach((e,i)=>{
+                    h+=`<div class="gp-row"><div class="gp-no">${i+2}</div>
+                        <div class="gp-who"><b>${e.姓名}</b><small>${e.店點}・達成 ${Math.round(e.ratio*100)}%</small><div class="gp-bar worst-bar"><i style="width:${Math.max(2,Math.min(100,e.ratio*100))}%"></i></div></div>
+                        <div class="worst-amt"><b>${_m(e.毛利||0)}</b><small>應有 ${_m(e.need)}・差 ${_m(e.gap)}</small></div></div>`;});
+                h+=`</div>`;
+            }
+            box.innerHTML=h;
+        }
+        let _actx=null;
+        function thunderSound(){
+            try{
+                const ctx=_ac();
+                const dur=3.2, sr=ctx.sampleRate, buf=ctx.createBuffer(1,Math.floor(sr*dur),sr), d=buf.getChannelData(0);
+                let last=0; for(let i=0;i<d.length;i++){const w=Math.random()*2-1; last=(last+0.02*w)/1.02; d[i]=last*3.5;}
+                const src=ctx.createBufferSource(); src.buffer=buf;
+                const lp=ctx.createBiquadFilter(); lp.type='lowpass'; lp.frequency.value=900;
+                const g=ctx.createGain(), t=ctx.currentTime;
+                g.gain.setValueAtTime(0.0001,t); g.gain.exponentialRampToValueAtTime(1.0,t+0.03);
+                g.gain.exponentialRampToValueAtTime(0.35,t+0.35); g.gain.exponentialRampToValueAtTime(0.8,t+0.55);
+                g.gain.exponentialRampToValueAtTime(0.0001,t+dur);
+                lp.frequency.setValueAtTime(2200,t); lp.frequency.exponentialRampToValueAtTime(260,t+1.2);
+                const crack=ctx.createBufferSource(); crack.buffer=buf; const hp=ctx.createBiquadFilter(); hp.type='highpass'; hp.frequency.value=1500;
+                const cg=ctx.createGain(); cg.gain.setValueAtTime(0.9,t); cg.gain.exponentialRampToValueAtTime(0.0001,t+0.25);
+                src.connect(lp).connect(g).connect(ctx.destination); crack.connect(hp).connect(cg).connect(ctx.destination);
+                src.start(t); crack.start(t); src.stop(t+dur); crack.stop(t+0.3);
+            }catch(e){}
+        }
+        function _ac(){ _actx=_actx||new (window.AudioContext||window.webkitAudioContext)(); if(_actx.state==='suspended') _actx.resume(); return _actx; }
+        function _noise(ctx,sec){const b=ctx.createBuffer(1,Math.floor(ctx.sampleRate*sec),ctx.sampleRate),d=b.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;return b;}
+        function drumroll(dur){
+            try{const ctx=_ac(), t0=ctx.currentTime, nb=_noise(ctx,0.08);
+                for(let t=0;t<dur;t+=0.045){
+                    const s=ctx.createBufferSource(); s.buffer=nb;
+                    const bp=ctx.createBiquadFilter(); bp.type='bandpass'; bp.frequency.value=1800; bp.Q.value=0.7;
+                    const g=ctx.createGain(), v=0.12+0.5*(t/dur), at=t0+t;
+                    g.gain.setValueAtTime(v,at); g.gain.exponentialRampToValueAtTime(0.001,at+0.06);
+                    s.connect(bp).connect(g).connect(ctx.destination); s.start(at); s.stop(at+0.07);
+                }
+            }catch(e){}
+        }
+        function fanfare(){
+            try{const ctx=_ac(), t0=ctx.currentTime+0.02;
+                // 鈸
+                const cs=ctx.createBufferSource(); cs.buffer=_noise(ctx,1.8); const hp=ctx.createBiquadFilter(); hp.type='highpass'; hp.frequency.value=5000;
+                const cg=ctx.createGain(); cg.gain.setValueAtTime(0.5,t0); cg.gain.exponentialRampToValueAtTime(0.001,t0+1.8);
+                cs.connect(hp).connect(cg).connect(ctx.destination); cs.start(t0); cs.stop(t0+1.8);
+                // 號角：登－登－登－登～（C E G C）＋和弦
+                const notes=[[523.25,0,0.16],[659.25,0.17,0.16],[783.99,0.34,0.16],[1046.5,0.52,1.3]];
+                const chord=[523.25,659.25,783.99];
+                const play=(f,st,len,vol)=>{
+                    [0,4].forEach(det=>{const o=ctx.createOscillator(); o.type='sawtooth'; o.frequency.value=f; o.detune.value=det;
+                        const lp=ctx.createBiquadFilter(); lp.type='lowpass'; lp.frequency.value=2600;
+                        const g=ctx.createGain(), a=t0+st; g.gain.setValueAtTime(0.0001,a); g.gain.exponentialRampToValueAtTime(vol,a+0.03);
+                        g.gain.setValueAtTime(vol,a+len*0.7); g.gain.exponentialRampToValueAtTime(0.0001,a+len);
+                        o.connect(lp).connect(g).connect(ctx.destination); o.start(a); o.stop(a+len+0.05);});
+                };
+                notes.forEach(([f,st,len])=>play(f,st,len,0.09));
+                chord.forEach(f=>play(f,0.52,1.3,0.05));
+            }catch(e){}
+        }
+        function confetti(){
+            const c=document.getElementById('kingConf'); if(!c) return; c.innerHTML='';
+            const col=['#FFD84D','#FF8A00','#FF4D6D','#2DE2E6','#00E5A0','#C77DFF','#FFFFFF'];
+            let h=''; for(let i=0;i<70;i++){h+=`<i style="left:${Math.random()*100}%;background:${col[i%col.length]};--dx:${Math.round(Math.random()*120-60)}px;--rot:${Math.round(Math.random()*720-360)}deg;animation-duration:${(1.8+Math.random()*1.6).toFixed(2)}s;animation-delay:${(Math.random()*0.5).toFixed(2)}s"></i>`;}
+            c.innerHTML=h; setTimeout(()=>{c.innerHTML='';},4200);
+        }
+        let _kingBusy=false;
+        function kingCeremony(again){
+            const card=document.getElementById('kingCard'); if(!card||_kingBusy) return;
+            _kingBusy=true;
+            if(again){ card.classList.remove('revealed'); void card.offsetWidth; }
+            card.classList.add('rolling'); drumroll(1.7);
+            setTimeout(()=>{ card.classList.remove('rolling'); card.classList.add('revealed'); fanfare(); confetti();
+                const r=document.getElementById('kingRest'); if(r) r.classList.remove('hide'); _kingBusy=false; },1750);
+        }
+        function stormBoom(){
+            const c=document.getElementById('stormCard'); if(!c) return;
+            c.classList.remove('boom'); void c.offsetWidth; c.classList.add('boom');
+            thunderSound();
+        }
         function switchTab(t){
-            const map={personal:0,ranking:1,star:2};
-            const ids={personal:'personalTab',ranking:'rankingTab',star:'starTab'};
-            const i=(t in map)?map[t]:0;
-            document.querySelectorAll('.tab-btn').forEach(b=>b.classList.remove('active'));
+            const ids={king:'kingTab',worst:'worstTab',personal:'personalTab',ranking:'rankingTab',star:'starTab'};
+            if(!(t in ids)) t='king';
+            document.querySelectorAll('.tab-btn').forEach(b=>b.classList.toggle('active', b.dataset.tab===t));
             document.querySelectorAll('.tab-content').forEach(c=>c.classList.remove('active'));
-            document.querySelectorAll('.tab-btn')[i].classList.add('active');
-            document.getElementById(ids[t]||'personalTab').classList.add('active');
+            document.getElementById(ids[t]).classList.add('active');
             const rc=document.getElementById('resultCard');
             if(rc) rc.style.display=(t==='personal')?'':'none';
             if(t==='star'&&window.__starBars) window.__starBars();
+            if(t==='worst') setTimeout(stormBoom,350);
+            if(t==='king'){const kc=document.getElementById('kingCard'); if(kc&&kc.classList.contains('revealed')) setTimeout(()=>kingCeremony(true),300);}
             window.scrollTo({top:0,behavior:'smooth'});
         }
         function toggleRanking(t){const b=document.querySelectorAll('.rank-toggle-btn');b.forEach(x=>x.classList.remove('active','kpi-active','gp-active','bonus-active'));if(t==='bonus'){b[1].classList.add('bonus-active');document.getElementById('bonusRanking').style.display='block';document.getElementById('kpiRanking').style.display='none';}else{b[0].classList.add('gp-active');document.getElementById('bonusRanking').style.display='none';document.getElementById('kpiRanking').style.display='block';}}
