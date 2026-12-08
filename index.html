@@ -1059,6 +1059,9 @@
         .storm-num div { flex: 1; max-width: 150px; background: rgba(0,0,0,0.25); border: 1px solid rgba(255,255,255,0.1); border-radius: 14px; padding: 8px 6px; }
         .storm-num b { display: block; font-family: 'Baloo 2', sans-serif; font-size: 1.35em; color: #FF8FA3; }
         .storm-num span { color: var(--text-2); font-size: 0.72em; font-weight: 700; }
+        .storm-num b.ok { color: #C9D4F2; }
+        .storm-line { position: relative; z-index: 2; margin-top: 10px; color: var(--text-2); font-size: 0.82em; font-weight: 700; }
+        .storm-line b { color: #FF8FA3; }
         .storm-sound { position: relative; z-index: 2; margin-top: 12px; background: rgba(255,255,255,0.1); color: #DDE6FF; border: 1px solid rgba(255,255,255,0.2);
             border-radius: 999px; padding: 6px 14px; font-weight: 800; font-size: 0.8em; cursor: pointer; font-family: inherit; }
         .worst-amt { text-align: right; white-space: nowrap; }
@@ -1430,7 +1433,8 @@
                 <span class="storm-tag">最落後</span>
                 <div class="storm-name">${w.姓名}</div>
                 <div class="storm-store">${w.店點}</div>
-                <div class="storm-num"><div><b>${Math.round(w.ratio*100)}%</b><span>進度達成</span></div><div><b>${_m(w.gap)}</b><span>照進度還差</span></div></div>
+                <div class="storm-num"><div><b>${_m(w.毛利||0)}</b><span>目前毛利</span></div><div><b class="ok">${_m(w.need)}</b><span>照進度應有</span></div></div>
+                <div class="storm-line">只做到應有的 <b>${Math.round(w.ratio*100)}%</b>，還差 <b>${_m(w.gap)}</b>（責任毛利 ${_m(w.責任毛利)}）</div>
                 <button class="storm-sound" onclick="stormBoom()">🔊 再打一次雷</button>
             </div>`;
             if(W.list.length>1){
