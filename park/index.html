@@ -125,7 +125,7 @@ async function boot(u){
   if(!meta){if(role==='hq'){gate.hidden=true;openAdmin('還沒有上傳手機園區，請先做 ①。')}else gmsg('系統還沒上線，請等總部通知。','bad');return}
   if(role==='hq')$('yp-vbar').textContent='版本 '+when(meta.at)+(meta.by?' '+String(meta.by).split('@')[0]:'');
   gmsg('載入手機園區…');
-  try{await loadApp()}catch(e){console.error(e);gate.hidden=false;gmsg('載入失敗：'+(e&&(e.code||e.message)||e)+'\n請重新整理；還是不行就截圖給總部。','bad')}
+  try{await loadApp();watchVer()}catch(e){console.error(e);gate.hidden=false;gmsg('載入失敗：'+(e&&(e.code||e.message)||e)+'\n請重新整理；還是不行就截圖給總部。','bad')}
 }
 
 async function getParts(col,prefix,n){var ps=[];for(var j=0;j<n;j++)ps.push(fs.doc(col+'/'+prefix+'_'+j).get());var ss=await Promise.all(ps);return ss.map(function(x){if(!x.exists)throw new Error('缺資料 '+prefix+'_'+x.id);return x.data().t}).join('')}
@@ -160,6 +160,24 @@ function installPlatform(){
   var user={can:async function(){return true},canEdit:async function(){return role==='hq'},isOwner:async function(){return me===OWNER},id:async function(){return auth.currentUser?auth.currentUser.uid:null}};
   window.claude={use:async function(n){return n==='db'?db:n==='user'?user:null}};
 }
+
+/* 有人上傳新版：每一台開著的頁面跳提醒，沒在操作就自動重新整理 */
+function watchVer(){
+  var loaded=meta.ver,last=Date.now(),box=null,since=0;
+  ['pointerdown','keydown','input','touchstart','wheel'].forEach(function(ev){document.addEventListener(ev,function(){last=Date.now()},{capture:true,passive:true})});
+  fs.doc('app/meta').onSnapshot(function(s){
+    if(!s.exists||box)return;var d=s.data();if(!d.ver||d.ver===loaded)return;
+    since=Date.now();box=document.createElement('div');
+    box.style.cssText='position:fixed;left:0;right:0;bottom:0;z-index:2147483000;background:#1d2b33;color:#fff;padding:12px 16px;font:700 15px/1.5 "Noto Sans TC",system-ui,sans-serif;display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;justify-content:center;box-shadow:0 -6px 20px rgba(0,0,0,.3)';
+    var tx=document.createElement('span'),bt=document.createElement('button');bt.type='button';bt.textContent='馬上更新';
+    bt.style.cssText='font:inherit;border:0;border-radius:999px;padding:6px 18px;background:#f7953e;color:#fff;cursor:pointer';
+    bt.addEventListener('click',function(){location.reload()});box.appendChild(tx);box.appendChild(bt);document.body.appendChild(box);
+    var tick=function(){
+      if(!adminEl.hidden){tx.textContent='園區有新版本（'+when(d.at)+'）。離開管理頁後按「馬上更新」。';return}
+      var idle=Date.now()-last,left=Math.ceil((20000-idle)/1000),cap=Math.ceil((180000-(Date.now()-since))/1000);
+      if(idle>=20000||cap<=0){location.reload();return}
+      tx.textContent='園區有新版本（'+when(d.at)+'）。'+(cap<left?cap:left)+' 秒後自動更新；正在操作的話做完再按「馬上更新」，最慢 3 分鐘會自動更新。'};
+    tick();setInterval(tick,1000)},function(){})}
 
 /* ── 管理 ── */
 function when(t){return new Date(t).toLocaleString('zh-TW',{month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit',hour12:false})}
