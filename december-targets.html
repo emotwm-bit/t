@@ -18,7 +18,7 @@ body {
 /* ── Header ── */
 .hero {
   background: linear-gradient(135deg, #2d4a8a 0%, #3d6cb5 60%, #4a7fd4 100%);
-  padding: 14px 16px 12px;
+  padding: 14px 72px 12px;
   text-align: center;
   position: relative;
   overflow: hidden;
@@ -741,11 +741,21 @@ select:focus { outline: none; border-color: #3d6cb5; }
 .strat-top-pos { margin: 0 0 22px; }
 .strat-more { display: block; text-align: center; margin-top: 10px; font-size: 13px; font-weight: 700; color: #FFD84D; text-decoration: none; }
 @media (min-width: 640px) { .strat-grid { grid-template-columns: 1fr 1fr; } .strat-grid .strat-card.wide { grid-column: 1 / -1; } }
+
+/* ── 返回戰報（2026/12/09 EMO） ── */
+.back-btn { position: absolute; left: 10px; top: 50%; transform: translateY(-50%); z-index: 2;
+  color: #fff; text-decoration: none; font-size: 13px; font-weight: 700;
+  background: rgba(255,255,255,0.18); border: 1px solid rgba(255,255,255,0.35); border-radius: 999px; padding: 6px 11px; }
+.back-btn:active { background: rgba(255,255,255,0.3); }
+.back-bottom { display: block; max-width: 760px; margin: 22px auto 0; text-align: center; text-decoration: none;
+  background: #2d4a8a; color: #fff; font-weight: 800; font-size: 15px; border-radius: 12px; padding: 13px; box-shadow: 0 4px 14px rgba(45,74,138,0.25); }
+@media (max-width: 400px) { .hero h1 { font-size: 16px; } .hero-icon { font-size: 17px; } }
 </style>
 </head>
 <body>
 
 <div class="hero">
+  <a class="back-btn" href="index.html" aria-label="回到戰報">← 戰報</a>
   <div class="hero-icon">📊</div>
   <h1>12月份業績目標查詢</h1>
   <p>選擇店點和姓名查看目標</p>
@@ -799,6 +809,7 @@ select:focus { outline: none; border-color: #3d6cb5; }
     </div>
   </div>
   <div id="resultArea" style="display:none;"></div>
+  <a class="back-bottom" href="index.html">← 回到戰報</a>
 </div>
 
 <div class="page-footer">倚盟電訊 ｜ 2026年12月（11/29 - 12/29）｜ 上半場 55% / 下半場 45%</div>
