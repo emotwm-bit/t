@@ -3136,5 +3136,50 @@ body .mcard:active{transform:translateY(2px)}
   }
 })();
 </script>
+<script id="v18-js">
+/* ===== v18b（2026/12/09 總經理）：總管理部多一顆「舊機回收查詢」——日期自己選，列出這段時間的舊機回收支出單（回收給誰、機型、IMEI、付客人多少）。
+   資料來源是每月支出總表（hqSum），用事由開頭的【舊機回收-】找；所以只有主管已放行的單會出現。 ===== */
+(function(){
+  const $=id=>document.getElementById(id), hm=$('hm'); if(!hm||typeof hmShow!=='function'||typeof hid!=='function') return;
+  const css=document.createElement('style'); css.textContent='#v18-old[hidden]{display:none}#v18-old .row1{display:flex;flex-wrap:wrap;gap:10px;align-items:flex-end}#v18-old .row1 .field{max-width:200px}#v18-old-go{min-height:48px;padding:0 20px;border-radius:12px;border:2px solid var(--fg);background:var(--fg);color:#fff;font-size:17px;font-weight:900;cursor:pointer}#v18-old table{width:100%;border-collapse:collapse;font-size:15px;background:#fff}#v18-old th,#v18-old td{border:1px solid #B9C6BD;padding:6px 8px;text-align:left;vertical-align:top}#v18-old th{background:#FFF3C4;font-weight:900;white-space:nowrap}#v18-old td.num{text-align:right;font-weight:900;white-space:nowrap}#v18-old .tw{overflow-x:auto}#v18-old table{min-width:860px}#v18-old td:not(:nth-child(6)):not(:last-child){white-space:nowrap}#v18-old .to{display:inline-block;padding:1px 8px;border-radius:999px;background:var(--fg);color:#fff;font-weight:900;white-space:nowrap}#v18-old td button{min-height:36px;padding:0 10px;border-radius:10px;border:2px solid #B9C6BD;background:#fff;font-size:14px;font-weight:900;cursor:pointer}#v18-old .ph img{max-width:320px;border-radius:10px;border:2px solid #B9C6BD;display:block;margin-top:6px}';
+  document.head.appendChild(css);
+  const card=document.createElement('button'); card.type='button'; card.className='mcard'; card.dataset.hm='old'; card.innerHTML='<b>📱 舊機回收查詢</b><span>哪一家店、哪一天收了舊機、付了多少</span>';
+  (hm.querySelector('[data-hm=find]')||hm.lastElementChild).after(card);
+  const pn=document.createElement('div'); pn.className='panel pc6'; pn.id='v18-old'; pn.hidden=true;
+  pn.innerHTML='<header>舊機回收查詢</header><div class="body"><p class="sub">列出門市開的「舊機回收」支出單。只有主管已經放行的才會出現；還沒放行的請到「查詢日結單」看那一天。</p>'
+    +'<div class="row1"><label class="field"><span>從哪一天</span><input type="date" id="v18-old-a"></label><label class="field"><span>到哪一天</span><input type="date" id="v18-old-b"></label>'
+    +'<label class="field"><span>回收給誰</span><select id="v18-old-to"><option value="">全部</option><option>創宇</option><option>台哥大</option><option>倚盟</option></select></label>'
+    +'<label class="field"><span>門市</span><select id="v18-old-st"><option value="">全部</option></select></label>'
+    +'<button type="button" id="v18-old-go">查詢</button></div><div id="v18-old-out" class="stack"></div></div>';
+  $('view-hq').appendChild(pn);
+  try{STORES.forEach(s=>{const o=document.createElement('option'); o.textContent=s; $('v18-old-st').appendChild(o);});}catch(e){}
+  const e2=t=>String(t==null?'':t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])), f=v=>Number(v||0).toLocaleString('en-US');
+  const ymd2=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+  const RE=/^【舊機回收-([^】]+)】([^｜]*)｜IMEI\s*(\d+)(?:｜([\s\S]*))?$/;
+  const hmPrev=hmShow; hmShow=function(k){pn.hidden=k!=='old'; const r=hmPrev(k); if(k==='old'){const t=new Date(); if(!$('v18-old-b').value) $('v18-old-b').value=ymd2(t); if(!$('v18-old-a').value) $('v18-old-a').value=ymd2(new Date(t.getFullYear(),t.getMonth(),1)); load(true);} return r;};
+  async function load(quiet){const out=$('v18-old-out'), a=$('v18-old-a').value, b=$('v18-old-b').value, who=hid();
+    if(!who.id||(API_URL&&!who.code)){out.innerHTML='<p class="note">請先填最上面的登入代碼和密碼。</p>'; return;}
+    if(!a||!b||a>b){out.innerHTML='<p class="note">日期不正確：「從哪一天」要在「到哪一天」之前。</p>'; return;}
+    const months=[]; for(let y=+a.slice(0,4), m=+a.slice(5,7); y<+b.slice(0,4)||(y===+b.slice(0,4)&&m<=+b.slice(5,7)); m===12?(y++,m=1):m++) months.push(y+'-'+String(m).padStart(2,'0'));
+    if(months.length>6){out.innerHTML='<p class="note">一次最多查 6 個月，請把日期縮短。</p>'; return;}
+    out.innerHTML='<p class="sub">查詢中…</p>';
+    try{
+      const seen=new Set(), L=[];
+      for(const month of months){const j=await expApi({action:'hqSum',...who,month}); (j.list||[]).forEach(x=>{const m=RE.exec(String(x.why||'')); if(!m||seen.has(x.no)||x.date<a||x.date>b) return; seen.add(x.no); L.push({no:x.no,date:x.date,store:x.paidBy||x.unit,by:x.by,amt:Number(x.amt)||0,to:m[1],model:m[2],imei:m[3],memo:m[4]||''});});}
+      const to=$('v18-old-to').value, st=$('v18-old-st').value, R=L.filter(x=>(!to||x.to===to)&&(!st||x.store===st)).sort((p,q)=>p.date.localeCompare(q.date)||p.no.localeCompare(q.no));
+      const by={}; R.forEach(x=>{(by[x.to]=by[x.to]||{n:0,s:0}); by[x.to].n++; by[x.to].s+=x.amt;});
+      out.innerHTML=R.length?'<p class="note ok">'+e2(a)+' 到 '+e2(b)+'：舊機回收 '+R.length+' 台，付給客人合計 '+f(R.reduce((s,x)=>s+x.amt,0))+' 元（'+Object.keys(by).map(k=>e2(k)+' '+by[k].n+' 台 '+f(by[k].s)+' 元').join('、')+'）。</p>'
+        +'<div class="tw"><table><tr><th>營業日</th><th>門市</th><th>開單人</th><th>支出單號</th><th>回收給誰</th><th>舊機機型</th><th>IMEI</th><th>付客人金額</th><th>照片</th></tr>'
+        +R.map(x=>'<tr><td>'+e2(x.date)+'</td><td>'+e2(x.store)+'</td><td>'+e2(x.by)+'</td><td>'+e2(x.no)+'</td><td><span class="to">'+e2(x.to)+'</span></td><td>'+e2(x.model)+(x.memo?'<div class="sub">'+e2(x.memo)+'</div>':'')+'</td><td>'+e2(x.imei)+'</td><td class="num">'+f(x.amt)+'</td><td class="ph">'+(API_URL?'<button type="button" data-ph="'+e2(x.no)+'">看照片</button>':'（示範模式沒有存照片）')+'</td></tr>').join('')+'</table></div>'
+        :'<p class="note">'+e2(a)+' 到 '+e2(b)+' 沒有'+(to?'回收給'+e2(to)+'的':'')+'舊機回收支出單（還沒放行的不會列出來）。</p>';
+    }catch(err){if(!quiet) toast(err.message); out.innerHTML='<p class="note">'+e2(err.message)+'</p>';}}
+  $('v18-old-go').addEventListener('click',()=>load(false));
+  /* 登出（或 30 分鐘自動登出）時把查到的清單清掉 */
+  try{new MutationObserver(()=>{if($('view-hq').classList.contains('v17-hq-out')) $('v18-old-out').innerHTML='';}).observe($('view-hq'),{attributes:true,attributeFilter:['class']});}catch(e){}
+  $('v18-old-out').addEventListener('click',async e=>{const t=e.target.closest('[data-ph]'); if(!t) return; t.disabled=true;
+    try{const j=await api({action:'photoGet',...hid(),no:t.dataset.ph}); const im=document.createElement('img'); im.alt='舊機回收照片'; im.src=j.data; t.after(im); t.remove();}
+    catch(err){toast(err.message); t.disabled=false;}});
+})();
+</script>
 </body>
 </html>
