@@ -853,7 +853,7 @@ const GUIDE=[
   ['什麼時候開','只要從店裡的現金拿錢出去（運費、門號補貼、現金進貨、退款…），當下就到「開立支出單」分頁開一張，不用再手寫傳票。'],
   ['開單人和密碼','打自己的大禾登入代碼和密碼。第一次用，先按右上角的「👤 帳號設定」設定：自己設、自己記，至少 6 個字，只要設一次。忘記了請找主管或管理部重設。開支出單和主管放行用同一組，系統只存加密結果，總部也看不到。'],
   ['👤 客戶支出','錢是交到客人手上的（門號補貼、退款、其他要給客人的錢），先點「客戶支出」。要填客戶門號、客戶姓名、事由，客人在平板上簽收（畫面會顯示收到多少錢），承辦人再簽名。沒有客人簽名不能存檔。'],
-  ['📱 舊機回收','收客人的舊機、付現金給客人時用。先點「客戶支出」，再點「舊機回收」，選回收給誰（創宇、台哥大、倚盟），填客戶門號、姓名、舊機機型、IMEI、金額，拍一張看得到金額的照片。試用期客人不用簽名。收之前先打電話給督導庭軍；倚盟收的舊機要送回總部。'],
+  ['📱 舊機回收','收客人的舊機、付現金給客人時用。先點「客戶支出」，再點「舊機回收」，選回收給誰（創宇、台哥大、倚盟），填客戶門號、姓名、舊機機型、IMEI、金額，拍一張看得到金額的照片。試用期客人不用簽名。倚盟收的舊機要送回總部。'],
   ['分類','點一個分類。門號補貼要點補貼種類；現金進貨要填廠商、機型和「代訂主管」；退款要填原銷貨單號；運費要寫從哪到哪。上面都不是的，點「其他費用」，自己打費用項目名稱。'],
   ['金額填兩次','兩次要一樣，避免打錯。'],
   ['替誰付','本店的就點「本店」。替別家店或總部付的，點「替別家店或總部付」，再填各自多少錢。'],
@@ -1214,7 +1214,7 @@ function renderExtra(){
       +'<label class="field"><span>🔑 代訂主管（是哪一位主管幫忙叫貨的）</span><select id="e-mgr"><option value="">'+(MGRS?'請選擇':'先填上面的開單人登入代碼')+'</option>'+(MGRS||[]).map(m=>'<option>'+esc(m)+'</option>').join('')+'</select></label>'
       +'</div>'
     :x===OLD?'<div class="blk k-cash"><div class="h">📱 舊機回收</div>'
-      +'<div class="note">☎️ 收舊機前，請先打電話給督導庭軍。倚盟收的舊機，收到後要送回總部。</div>'
+      +'<div class="note">倚盟收的舊機，收到後要送回總部。</div>'
       +'<div class="field"><span>回收給誰（點一個）</span><div class="chips" id="e-to">'+chipsOf(OLD_TO,E.to,'to')+'</div></div>'
       +F('e-model','舊機機型（含容量、顏色）')+F('e-imei','舊機 IMEI（15 碼）','','numeric')
       +'<div class="sub">上面的「客戶門號」「客戶姓名」填賣舊機的客人。下面的金額填付給客人的現金，並拍一張「看得到金額」的照片。試用期客人不用簽名。</div></div>'
@@ -2103,7 +2103,7 @@ $('r-list').addEventListener('click',async e=>{
     if(!RVALL.length) return;
     t.disabled=true;
     try{
-      const j=API_URL?await expApi({action:'expReviewAll',...rid(),nos:RVALL,sig}):{done:RVALL,skip:[],sum:0};
+      const j=API_URL?await expApi({action:'expReviewAll',...rid(),nos:RVALL,sig}):(()=>{const done=[];let sum=0;DEMO_EXP.forEach(x=>{if(RVALL.includes(x.no)&&x.status==='待放行'){x.status='已放行';x.reviewer=rid().id;x.sigRv=sig;done.push(x.no);sum+=n(x.amt);}});demoSave();return {done,skip:[],sum};})();
       toast('🔑 已放行 '+j.done.length+' 筆'+(j.sum?'，共 '+fmt(j.sum)+' 元':'')+(j.skip.length?'；'+j.skip.length+' 筆沒有放行：'+j.skip[0].why:''));
       await loadPending(); loadExpDay(true);
     }catch(err){toast(err.message);t.disabled=false;}
@@ -2872,7 +2872,7 @@ button.primary:active{box-shadow:0 1px 0 var(--fg)}
       $('v17-re-code').value=''; $('v17-re-why').value=''; $('v17-re-in').hidden=true;
       const m=$('f-memo'); if(m){m.disabled=false; const t='〔督導 '+id+' 放行重開 '+old+'：'+why+'〕'; if((m.value+t).length<=300) m.value=(m.value?m.value+' ':'')+t;}
       toast((API_URL?'':'示範模式：')+'督導已放行，可以修改了。改完要重新列印、重新送主管覆核、再正式送出');
-    }catch(err){toast(/unknown|不認得|沒有這個|未知/i.test(err.message)?'後台還沒開「督導放行重開」這個功能，請先聯絡總部':err.message);}
+    }catch(err){toast(/unknown|不認得|沒有這個|未知|不支援/i.test(err.message)?'後台還沒開「督導放行重開」這個功能，請先聯絡總部':err.message);}
     finally{b.disabled=false;}
   });
   setInterval(()=>{let f; try{f=FLOW;}catch(e){return;} box.hidden=!f.final; if(!f.final) $('v17-re-in').hidden=true; if(send.textContent==='正式送出日報表') send.textContent='送出就不能再改囉';},500);
@@ -3042,7 +3042,7 @@ button.primary:active{box-shadow:0 1px 0 var(--fg)}
       if(API_URL) await api({action:'hqPaid',...hid(),no,payDate,method});
       else{DEMO_EXP.forEach(x=>{if(x.no===no) x.why=String(x.why).replace(TAG,tag);}); try{demoSave();}catch(_){}}
       toast((API_URL?'':'示範模式：')+'已補登 '+no+' 已繳款'); load(true);
-    }catch(err){toast(/unknown|不認得|沒有這個|未知/i.test(err.message)?'後台還沒開「繳費後補登」這個功能，請先聯絡總部':err.message); e.target.disabled=false;}
+    }catch(err){toast(/unknown|不認得|沒有這個|未知|不支援/i.test(err.message)?'後台還沒開「繳費後補登」這個功能，請先聯絡總部':err.message); e.target.disabled=false;}
   });
 })();
 
