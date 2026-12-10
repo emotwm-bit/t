@@ -1090,7 +1090,7 @@
             background: repeating-conic-gradient(rgba(255,216,77,0.20) 0 8deg, transparent 8deg 22deg); border-radius: 50%; }
         .king-card.revealed .king-rays { opacity: 1; animation: raySpin 14s linear infinite; transition: opacity 1s; }
         @keyframes raySpin { to { transform: rotate(360deg); } }
-        .king-inner > *:not(.king-rays):not(.king-confetti) { position: relative; z-index: 1; }
+        .king-inner > *:not(.king-rays):not(.king-confetti):not(.king-dance) { position: relative; z-index: 1; }
         .king-confetti { position: absolute; inset: 0; z-index: 4; pointer-events: none; overflow: hidden; border-radius: 22px; }
         .king-confetti i { position: absolute; top: -12px; width: 8px; height: 13px; border-radius: 2px; animation: confFall linear forwards; }
         @keyframes confFall { 0% { transform: translate(0,0) rotate(0); opacity: 1; } 100% { transform: translate(var(--dx), 520px) rotate(var(--rot)); opacity: .9; } }
@@ -1098,6 +1098,23 @@
         .king-rest.hide { opacity: 0; pointer-events: none; height: 0; overflow: hidden; }
         .king-again { display: block; margin: 12px auto 0; background: rgba(255,216,77,0.14); color: #FFE9A8; border: 1px solid rgba(255,216,77,0.4);
             border-radius: 999px; padding: 6px 14px; font-weight: 800; font-size: 0.8em; cursor: pointer; font-family: inherit; position: relative; z-index: 6; }
+
+        /* 毛利王：跳舞的人（2026/12/10 EMO） */
+        .king-inner > .king-dance { position: absolute; inset: 0; z-index: 2; pointer-events: none; opacity: 0; transition: opacity .6s .4s; }
+        .king-card.revealed .king-dance { opacity: 1; }
+        .dancer { position: absolute; font-size: 2.8em; line-height: 1; filter: drop-shadow(0 4px 8px rgba(0,0,0,0.45)); transform-origin: 50% 100%; }
+        .king-card.revealed .dancer { animation: dance .62s ease-in-out infinite alternate; }
+        .dancer.dl1 { left: 7%;  top: 44%; }
+        .dancer.dl2 { left: 14%; top: 64%; font-size: 2.3em; }
+        .dancer.dr1 { right: 7%; top: 44%; }
+        .dancer.dr2 { right: 14%; top: 64%; font-size: 2.3em; }
+        .dancer.db1 { left: 50%; top: 4%; margin-left: -0.5em; font-size: 1.6em; transform-origin: 50% 0; }
+        .king-card.revealed .dancer.dl2, .king-card.revealed .dancer.dr1 { animation-name: dance2; animation-duration: .7s; }
+        .king-card.revealed .dancer.db1 { animation: discoSpin 1.6s linear infinite; }
+        @keyframes dance  { 0% { transform: translateY(0) rotate(-14deg) scaleX(1); } 50% { transform: translateY(-14px) rotate(0deg) scaleX(1); } 100% { transform: translateY(-4px) rotate(14deg) scaleX(-1); } }
+        @keyframes dance2 { 0% { transform: translateY(-10px) rotate(12deg) scaleX(-1); } 60% { transform: translateY(0) rotate(-6deg) scaleX(-1); } 100% { transform: translateY(-6px) rotate(-16deg) scaleX(1); } }
+        @keyframes discoSpin { 0% { transform: rotate(0) scale(1); } 50% { transform: rotate(180deg) scale(1.12); } 100% { transform: rotate(360deg) scale(1); } }
+        @media (max-width: 400px) { .dancer { font-size: 2.3em; } .dancer.dl2, .dancer.dr2 { font-size: 1.9em; } .dancer.dl1 { left: 4%; } .dancer.dr1 { right: 4%; } .dancer.dl2 { left: 9%; } .dancer.dr2 { right: 9%; } }
 </style>
 </head>
 <body>
@@ -1392,6 +1409,11 @@
             const multi=kings.length>1;
             h+=`<div class="king-card" id="kingCard"><div class="king-inner">
                 <div class="king-rays"></div><div class="king-confetti" id="kingConf"></div>
+                <div class="king-dance" aria-hidden="true">
+                    <span class="dancer dl1">💃</span><span class="dancer dl2">🕺</span>
+                    <span class="dancer dr1">🕺</span><span class="dancer dr2">💃</span>
+                    <span class="dancer db1">🪩</span>
+                </div>
                 <span class="king-spark" style="left:14%;top:18%">✦</span><span class="king-spark" style="right:12%;top:30%;animation-delay:.8s">✦</span><span class="king-spark" style="left:22%;bottom:16%;animation-delay:1.5s">✧</span>
                 <div class="king-crown">👑</div>`;
             kings.forEach(k=>{
