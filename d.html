@@ -3181,5 +3181,91 @@ body .mcard:active{transform:translateY(2px)}
     catch(err){toast(err.message); t.disabled=false;}});
 })();
 </script>
+<script id="v19-js">
+/* ===== v19（2026/12/10 總經理）：總管理部多一顆「支出單更正／作廢」。
+   先查出支出單（哪一種狀態都列出來），每一張前面有「編輯」「作廢」兩顆。兩顆都要再輸入一次自己的密碼，並寫原因。
+   只有管理部名單內的人能用（宛如、芳新、總經理）。資料不刪：作廢是把狀態改成已作廢；更正會在放行說明留下改了什麼。 ===== */
+(function(){
+  const $=id=>document.getElementById(id), hm=$('hm'); if(!hm||typeof hmShow!=='function'||typeof hid!=='function') return;
+  const css=document.createElement('style'); css.textContent='#v19-fix[hidden],#v19-dlg[hidden]{display:none}#v19-fix .row1{display:flex;flex-wrap:wrap;gap:10px;align-items:flex-end}#v19-fix .row1 .field{max-width:190px}#v19-go{min-height:48px;padding:0 20px;border-radius:12px;border:2px solid var(--fg);background:var(--fg);color:#fff;font-size:17px;font-weight:900;cursor:pointer}#v19-fix .tw{overflow-x:auto}#v19-fix table{width:100%;min-width:900px;border-collapse:collapse;font-size:15px;background:#fff}#v19-fix th,#v19-fix td{border:1px solid #B9C6BD;padding:6px 8px;text-align:left;vertical-align:top}#v19-fix th{background:#FFF3C4;font-weight:900;white-space:nowrap}#v19-fix td.num{text-align:right;font-weight:900;white-space:nowrap}#v19-fix td.nw{white-space:nowrap}#v19-fix tr.dead td{color:#8A8A8A;background:#F3F3F3}#v19-fix .st{display:inline-block;padding:1px 8px;border-radius:999px;font-weight:900;font-size:14px;background:#E3F1E7;color:#14502A}#v19-fix .st.wait{background:#FFF3C4;color:#6B4E00}#v19-fix .st.dead{background:#E5E5E5;color:#666}#v19-fix td.act button{min-height:40px;padding:0 14px;border-radius:10px;border:2px solid var(--fg);background:#fff;font-size:16px;font-weight:900;cursor:pointer;margin:2px 4px 2px 0}#v19-fix td.act button.void{border-color:#B3261E;color:#B3261E}'
+    +'#v19-dlg{position:fixed;inset:0;z-index:9000;background:rgba(0,0,0,.5);display:flex;align-items:flex-start;justify-content:center;overflow:auto;padding:16px}#v19-dlg .box{background:#fff;border-radius:16px;max-width:560px;width:100%;padding:18px;display:grid;gap:10px}#v19-dlg h3{margin:0;font-size:21px}#v19-dlg .info{background:#F4F7F5;border-radius:10px;padding:10px;font-size:15px;line-height:1.6}#v19-dlg label{display:grid;gap:4px;font-weight:900;font-size:15px}#v19-dlg input,#v19-dlg select,#v19-dlg textarea{font-size:18px;padding:10px;border:2px solid #7A8B80;border-radius:10px;width:100%;box-sizing:border-box;font-family:inherit}#v19-dlg textarea{min-height:84px}#v19-dlg .two{display:grid;grid-template-columns:1fr 1fr;gap:10px}#v19-dlg .pw{background:#FFF3C4;border-radius:10px;padding:10px}#v19-dlg .btns{display:flex;gap:10px;flex-wrap:wrap}#v19-dlg .btns button{min-height:50px;padding:0 20px;border-radius:12px;font-size:18px;font-weight:900;cursor:pointer;border:2px solid var(--fg);background:#fff}#v19-dlg .btns .ok{background:var(--fg);color:#fff}#v19-dlg .btns .ok.void{background:#B3261E;border-color:#B3261E}#v19-dlg .err{color:#B3261E;font-weight:900}#v19-dlg .hint{font-size:14px;color:#555;font-weight:400}';
+  document.head.appendChild(css);
+  const card=document.createElement('button'); card.type='button'; card.className='mcard'; card.dataset.hm='fix'; card.innerHTML='<b>✏️ 支出單更正／作廢</b><span>查出支出單，改錯的地方或作廢（要密碼）</span>';
+  (hm.querySelector('[data-hm=old]')||hm.querySelector('[data-hm=find]')||hm.lastElementChild).after(card);
+  const pn=document.createElement('div'); pn.className='panel pc6'; pn.id='v19-fix'; pn.hidden=true;
+  pn.innerHTML='<header>支出單更正／作廢</header><div class="body"><p class="sub">先查出支出單，再按那一張前面的「編輯」或「作廢」。兩顆都要再輸入一次自己的密碼，並寫原因。只有管理部的人能用。資料不會刪掉：作廢的單留著、標成「已作廢」；更正過的單會記下改了什麼、誰改的。</p>'
+    +'<div class="row1"><label class="field"><span>從哪一天</span><input type="date" id="v19-a"></label><label class="field"><span>到哪一天</span><input type="date" id="v19-b"></label>'
+    +'<label class="field"><span>門市</span><select id="v19-st"><option value="">全部</option></select></label>'
+    +'<label class="field"><span>狀態</span><select id="v19-ss"><option value="live">還算數的</option><option value="">全部</option><option value="dead">已作廢／已退回</option></select></label>'
+    +'<button type="button" id="v19-go">查詢</button></div><div id="v19-out" class="stack"></div></div>';
+  $('view-hq').appendChild(pn);
+  const dlg=document.createElement('div'); dlg.id='v19-dlg'; dlg.hidden=true; dlg.innerHTML='<div class="box" role="dialog" aria-modal="true" id="v19-box"></div>'; document.body.appendChild(dlg);
+  try{UNITS.forEach(s=>{const o=document.createElement('option'); o.textContent=s; $('v19-st').appendChild(o);});}catch(e){}
+  const e2=t=>String(t==null?'':t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])), f=v=>Number(v||0).toLocaleString('en-US');
+  const ymd2=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+  const LIVE=['待放行','已放行','已入帳'], NOCAT=['現金進貨','代墊'], RE=/^【舊機回收-([^】]+)】([^｜]*)｜IMEI\s*(\d+)(?:｜([\s\S]*))?$/;
+  let L=[];
+  /* 示範模式：直接改這台裝置上的示範資料，流程和正式的一樣 */
+  function demo(b){
+    if(b.action==='hqExpList') return {list:DEMO_EXP.filter(x=>x.date>=b.from&&x.date<=b.to&&(!b.store||x.store===b.store)).map(x=>({...x,src:x.src||'門市現金'}))};
+    const x=DEMO_EXP.find(y=>y.no===b.no); if(!x) throw new Error('找不到這張支出單');
+    if(!LIVE.includes(x.status)) throw new Error('這張已經是「'+x.status+'」，不能再更正或作廢');
+    if(b.action==='hqExpVoid'){x.voidWhy=b.reason+'（管理部 '+b.id+' 作廢；原本是'+x.status+'）'; x.status='已作廢'; demoSave(); return {warn:''};}
+    const diff=[]; if(b.cat!==x.cat){if(NOCAT.includes(b.cat)||NOCAT.includes(x.cat)) throw new Error('「現金進貨」和「代墊」不能用更正換分類，請作廢後重開'); diff.push('分類 '+x.cat+'→'+b.cat); x.cat=b.cat;}
+    if(+b.amt!==+x.amt){if(x.split) throw new Error('這張有分攤給別家店，金額不能直接改，請作廢後重開'); diff.push('金額 '+f(x.amt)+'→'+f(b.amt)); x.amt=+b.amt;}
+    if(b.why!==x.why){if(RE.test(x.why)&&!RE.test(b.why)) throw new Error('這張是舊機回收，事由開頭的【舊機回收-○○】機型｜IMEI 要留著，格式不能改掉'); diff.push('事由'); x.why=b.why;}
+    if(b.doc!==x.doc){diff.push('單據 '+x.doc+'→'+b.doc); x.doc=b.doc;}
+    if((b.vendor||'')!==(x.vendor||'')){diff.push('廠商'); x.vendor=b.vendor;}
+    if(!diff.length) throw new Error('沒有改到任何地方');
+    x.note=((x.note?x.note+' ':'')+'〔管理部 '+b.id+' 更正：'+diff.join('；')+'。原因：'+b.reason+'〕'); demoSave(); return {diff,warn:''};
+  }
+  const call=b=>API_URL?api(b):Promise.resolve().then(()=>demo(b));
+  const hmPrev=hmShow; hmShow=function(k){pn.hidden=k!=='fix'; const r=hmPrev(k); if(k==='fix'){const t=new Date(); if(!$('v19-b').value) $('v19-b').value=ymd2(t); if(!$('v19-a').value) $('v19-a').value=ymd2(new Date(t.getFullYear(),t.getMonth(),t.getDate()-7)); load(true);} return r;};
+  const stc=s=>s==='待放行'?'st wait':LIVE.includes(s)?'st':'st dead';
+  function draw(){const out=$('v19-out'), ss=$('v19-ss').value, R=L.filter(x=>!ss||(ss==='live')===LIVE.includes(x.status)).sort((p,q)=>q.date.localeCompare(p.date)||p.no.localeCompare(q.no));
+    out.innerHTML=R.length?'<p class="note ok">查到 '+R.length+' 張'+(L.more?'（太多了只列前 500 張，請把日期縮短）':'')+'。</p><div class="tw"><table><tr><th>更正／作廢</th><th>狀態</th><th>營業日</th><th>支出單號</th><th>分類</th><th>金額</th><th>事由</th><th>開單人</th></tr>'
+      +R.map(x=>'<tr'+(LIVE.includes(x.status)?'':' class="dead"')+'>'+'<td class="act nw">'
+        +(LIVE.includes(x.status)?'<button type="button" data-ed="'+e2(x.no)+'">✏️ 編輯</button><button type="button" class="void" data-vd="'+e2(x.no)+'">🚫 作廢</button>':'—')+'</td>'+'<td class="nw"><span class="'+stc(x.status)+'">'+e2(x.status)+'</span></td><td class="nw">'+e2(x.date)+'</td><td class="nw">'+e2(x.no)+(x.src==='管理部'?'<div class="sub">管理部登打</div>':'')+'</td><td class="nw">'+e2(x.cat)+'</td><td class="num">'+f(x.amt)+'</td><td>'+e2(x.why)+(x.vendor?'<div class="sub">廠商：'+e2(x.vendor)+'</div>':'')+(x.note?'<div class="sub">'+e2(x.note)+'</div>':'')+(x.voidWhy?'<div class="sub">作廢原因：'+e2(x.voidWhy)+'</div>':'')+'</td><td class="nw">'+e2(x.by)+'</td></tr>').join('')+'</table></div>'
+      :'<p class="note">這段時間沒有符合的支出單。</p>';}
+  async function load(quiet){const out=$('v19-out'), a=$('v19-a').value, b=$('v19-b').value, who=hid();
+    if(!who.id||(API_URL&&!who.code)){out.innerHTML='<p class="note">請先填最上面的登入代碼和密碼。</p>'; return;}
+    if(!a||!b||a>b){out.innerHTML='<p class="note">日期不正確：「從哪一天」要在「到哪一天」之前。</p>'; return;}
+    out.innerHTML='<p class="sub">查詢中…</p>';
+    try{const j=await call({action:'hqExpList',...who,from:a,to:b,store:$('v19-st').value}); L=j.list||[]; L.more=!!j.more; draw();}
+    catch(err){if(!quiet) toast(err.message); out.innerHTML='<p class="note">'+e2(err.message)+'</p>';}}
+  $('v19-go').addEventListener('click',()=>load(false)); $('v19-ss').addEventListener('change',draw);
+  const close=()=>{dlg.hidden=true; $('v19-box').innerHTML='';};
+  function open(x,kind){const ed=kind==='edit', box=$('v19-box'), who=hid(), cats=(typeof CUST_CATS!=='undefined'?CUST_CATS:[]).concat(CATS);
+    const info='<div class="info"><b>'+e2(x.no)+'</b>　'+e2(x.date)+'　'+e2(x.store)+(x.src==='管理部'?'（管理部登打）':'')+'<br>'+e2(x.cat)+'　<b>'+f(x.amt)+' 元</b>　開單人 '+e2(x.by)+'　目前：'+e2(x.status)+(ed?'':'<br>'+e2(x.why))+'</div>';
+    box.innerHTML='<h3>'+(ed?'✏️ 編輯支出單':'🚫 作廢支出單')+'</h3>'+info
+      +(ed?'<label>分類<select id="v19-cat">'+cats.map(c=>'<option'+(c===x.cat?' selected':'')+(c!==x.cat&&(NOCAT.includes(c)||NOCAT.includes(x.cat))?' disabled':'')+'>'+e2(c)+'</option>').join('')+'</select></label>'
+          +'<div class="two"><label>金額<input type="number" inputmode="numeric" id="v19-amt" value="'+e2(x.amt)+'"'+(x.split?' disabled':'')+'></label><label>金額再填一次<input type="number" inputmode="numeric" id="v19-amt2" value="'+e2(x.amt)+'"'+(x.split?' disabled':'')+'></label></div>'
+          +(x.split?'<div class="hint">這張有分攤（'+e2(x.split)+'），金額不能直接改；要改金額請作廢後重開。</div>':'')
+          +'<label>事由<textarea id="v19-why" maxlength="200">'+e2(x.why)+'</textarea>'+(RE.test(x.why||'')?'<span class="hint">這張是舊機回收：開頭的【舊機回收-○○】機型｜IMEI 請留著，只改裡面的字。</span>':'')+'</label>'
+          +'<div class="two"><label>單據<select id="v19-doc">'+DOCS.map(d=>'<option'+(d===x.doc?' selected':'')+'>'+e2(d)+'</option>').join('')+'</select></label><label>廠商<input id="v19-vendor" maxlength="60" value="'+e2(x.vendor||'')+'"></label></div>'
+          +'<div class="hint">單號、門市、營業日不能改。這三樣錯了，請作廢這一張，再重新開一張。</div>':'')
+      +'<label>'+(ed?'為什麼要更正':'作廢原因')+'（一定要寫）<input id="v19-reason" maxlength="100" placeholder="例如：門市金額打錯、重複開單"></label>'
+      +'<div class="pw"><label>'+e2(who.id)+' 的密碼（再輸入一次，確認是本人）<input type="password" id="v19-pw" autocomplete="one-time-code"'+(API_URL?'':' placeholder="示範模式不用填"')+'></label></div>'
+      +'<div class="err" id="v19-err" hidden></div><div class="btns"><button type="button" class="ok'+(ed?'':' void')+'" id="v19-ok">'+(ed?'確定更正':'確定作廢')+'</button><button type="button" id="v19-no">取消</button></div>';
+    dlg.hidden=false; $('v19-reason').focus();
+    $('v19-no').onclick=close;
+    $('v19-ok').onclick=async()=>{const err=m=>{const e=$('v19-err'); e.textContent=m; e.hidden=!m;}, reason=$('v19-reason').value.trim(), code=$('v19-pw').value, btn=$('v19-ok');
+      if(!reason){err(ed?'請寫為什麼要更正':'請寫作廢原因'); return;} if(API_URL&&!code){err('請輸入密碼'); return;}
+      const b={action:ed?'hqExpEdit':'hqExpVoid',id:who.id,code,no:x.no,reason};
+      if(ed){b.cat=$('v19-cat').value; b.why=$('v19-why').value.trim(); b.doc=$('v19-doc').value; b.vendor=$('v19-vendor').value.trim();
+        if(!x.split){b.amt=Number($('v19-amt').value); b.amt2=Number($('v19-amt2').value); if(!(b.amt>0)||Math.floor(b.amt)!==b.amt){err('金額要填大於 0 的整數'); return;} if(b.amt!==b.amt2){err('兩次填的金額不一樣'); return;}}
+        else b.amt=x.amt;
+        if(!b.why){err('請寫事由'); return;}
+        if(b.cat===x.cat&&+b.amt===+x.amt&&b.why===x.why&&b.doc===x.doc&&b.vendor===(x.vendor||'')){err('沒有改到任何地方'); return;}}
+      err(''); btn.disabled=true;
+      try{const j=await call(b); close(); toast((ed?'已更正 ':'已作廢 ')+x.no+(j.warn?'。'+j.warn:'')); if(j.warn){const p=document.createElement('p'); p.className='note'; p.id='v19-warn'; p.textContent=x.no+'：'+j.warn; await load(true); $('v19-out').prepend(p);} else await load(true);}
+      catch(e){err(e.message); btn.disabled=false;}};
+  }
+  $('v19-out').addEventListener('click',e=>{const t=e.target.closest('[data-ed],[data-vd]'); if(!t) return; const x=L.find(y=>y.no===(t.dataset.ed||t.dataset.vd)); if(x) open(x,t.dataset.ed?'edit':'void');});
+  dlg.addEventListener('click',e=>{if(e.target===dlg) close();});
+  /* 登出（或自動登出）時把清單和視窗清掉 */
+  try{new MutationObserver(()=>{if($('view-hq').classList.contains('v17-hq-out')){$('v19-out').innerHTML=''; L=[]; close();}}).observe($('view-hq'),{attributes:true,attributeFilter:['class']});}catch(e){}
+})();
+</script>
 </body>
 </html>
