@@ -1062,6 +1062,10 @@
         .storm-num b.ok { color: #C9D4F2; }
         .storm-line { position: relative; z-index: 2; margin-top: 10px; color: var(--text-2); font-size: 0.82em; font-weight: 700; }
         .storm-line b { color: #FF8FA3; }
+        .storm-prog { position: relative; z-index: 2; margin-top: 12px; display: inline-block; padding: 6px 14px; border-radius: 999px; background: rgba(255,255,255,0.08); color: var(--text-1, #fff); font-size: 0.9em; font-weight: 800; }
+        .storm-prog b { color: #FFD166; }
+        .gp-who small.wprog { margin-top: 2px; color: var(--text-2); }
+        .gp-who small.wprog b { color: #FFD166; }
         .storm-sound { position: relative; z-index: 2; margin-top: 12px; background: rgba(255,255,255,0.1); color: #DDE6FF; border: 1px solid rgba(255,255,255,0.2);
             border-radius: 999px; padding: 6px 14px; font-weight: 800; font-size: 0.8em; cursor: pointer; font-family: inherit; }
         .worst-amt { text-align: right; white-space: nowrap; }
@@ -1495,7 +1499,7 @@
         function renderWorst(){
             const box=document.getElementById('worstBox'); if(!box) return;
             const W=worstList(), day=_md(CYCLE.today), pct=Math.round(W.pace*100);
-            let h=`<div class="worst-head"><h2>⛈️ 最差毛利排行</h2><p>只列沒跟上進度的人：資料到 ${day}，責任毛利應該做到 ${pct}%<br>由最落後排到最接近</p></div>`;
+            let h=`<div class="worst-head"><h2>⛈️ 最差毛利排行</h2><p>資料到 ${day}，時間已過 <b style="color:#FFD166">${(W.pace*100).toFixed(1)}%</b><br>全月目標完成％低於這個數字＝沒跟上進度<br>每個人跟「自己的」責任毛利比，由最落後排到最接近</p></div>`;
             if(!W.list.length){box.innerHTML=h+`<div class="gp-list"><div class="gp-empty">☀️ 全員毛利都在進度內，今天放晴！</div></div>`;return;}
             const w=W.list[0];
             let drops=''; for(let i=0;i<34;i++){drops+=`<i style="left:${Math.round(Math.random()*110)}%;animation-duration:${(0.55+Math.random()*0.5).toFixed(2)}s;animation-delay:${(Math.random()*1.2).toFixed(2)}s;opacity:${(0.45+Math.random()*0.5).toFixed(2)}"></i>`;}
@@ -1505,6 +1509,7 @@
                 <div class="storm-name">${w.姓名}</div>
                 <div class="storm-store">${w.店點}</div>
                 <div class="storm-num"><div><b>${_m(w.毛利||0)}</b><span>目前毛利</span></div><div><b class="ok">${_m(w.need)}</b><span>照進度應有</span></div></div>
+                <div class="storm-prog">全月目標完成 <b>${(w.毛利/w.責任毛利*100).toFixed(1)}%</b>｜時間已過 <b>${(W.pace*100).toFixed(1)}%</b></div>
                 <div class="storm-line">只做到應有的 <b>${Math.round(w.ratio*100)}%</b>，還差 <b>${_m(w.gap)}</b>（責任毛利 ${_m(w.責任毛利)}）</div>
                 <button class="storm-sound" onclick="stormBoom()">🔊 再打一次雷</button>
             </div>`;
@@ -1512,7 +1517,7 @@
                 h+=`<div class="gp-list"><div class="gp-list-head">其他沒跟上的人 <span>毛利／照進度應有</span></div>`;
                 W.list.slice(1).forEach((e,i)=>{
                     h+=`<div class="gp-row"><div class="gp-no">${i+2}</div>
-                        <div class="gp-who"><b>${e.姓名}</b><small>${e.店點}・達成 ${Math.round(e.ratio*100)}%</small><div class="gp-bar worst-bar"><i style="width:${Math.max(2,Math.min(100,e.ratio*100))}%"></i></div></div>
+                        <div class="gp-who"><b>${e.姓名}</b><small>${e.店點}・達成 ${Math.round(e.ratio*100)}%</small><small class="wprog">全月目標完成 <b>${(e.毛利/e.責任毛利*100).toFixed(1)}%</b></small><div class="gp-bar worst-bar"><i style="width:${Math.max(2,Math.min(100,e.ratio*100))}%"></i></div></div>
                         <div class="worst-amt"><b>${_m(e.毛利||0)}</b><small>應有 ${_m(e.need)}・差 ${_m(e.gap)}</small></div></div>`;});
                 h+=`</div>`;
             }
