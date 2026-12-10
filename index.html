@@ -1099,22 +1099,71 @@
         .king-again { display: block; margin: 12px auto 0; background: rgba(255,216,77,0.14); color: #FFE9A8; border: 1px solid rgba(255,216,77,0.4);
             border-radius: 999px; padding: 6px 14px; font-weight: 800; font-size: 0.8em; cursor: pointer; font-family: inherit; position: relative; z-index: 6; }
 
-        /* 毛利王：跳舞的人（2026/12/10 EMO） */
+        /* 毛利王：跳舞的人（2026/12/10 EMO）— 會動手動腳的小人 */
         .king-inner > .king-dance { position: absolute; inset: 0; z-index: 2; pointer-events: none; opacity: 0; transition: opacity .6s .4s; }
         .king-card.revealed .king-dance { opacity: 1; }
-        .dancer { position: absolute; font-size: 2.8em; line-height: 1; filter: drop-shadow(0 4px 8px rgba(0,0,0,0.45)); transform-origin: 50% 100%; }
-        .king-card.revealed .dancer { animation: dance .62s ease-in-out infinite alternate; }
-        .dancer.dl1 { left: 7%;  top: 44%; }
-        .dancer.dl2 { left: 14%; top: 64%; font-size: 2.3em; }
-        .dancer.dr1 { right: 7%; top: 44%; }
-        .dancer.dr2 { right: 14%; top: 64%; font-size: 2.3em; }
-        .dancer.db1 { left: 50%; top: 4%; margin-left: -0.5em; font-size: 1.6em; transform-origin: 50% 0; }
-        .king-card.revealed .dancer.dl2, .king-card.revealed .dancer.dr1 { animation-name: dance2; animation-duration: .7s; }
-        .king-card.revealed .dancer.db1 { animation: discoSpin 1.6s linear infinite; }
-        @keyframes dance  { 0% { transform: translateY(0) rotate(-14deg) scaleX(1); } 50% { transform: translateY(-14px) rotate(0deg) scaleX(1); } 100% { transform: translateY(-4px) rotate(14deg) scaleX(-1); } }
-        @keyframes dance2 { 0% { transform: translateY(-10px) rotate(12deg) scaleX(-1); } 60% { transform: translateY(0) rotate(-6deg) scaleX(-1); } 100% { transform: translateY(-6px) rotate(-16deg) scaleX(1); } }
+        .fig { position: absolute; width: 34px; height: 78px; zoom: 1.15; --c: #FFE27A; filter: drop-shadow(0 0 6px rgba(255,216,77,0.75)); }
+        .fig i { position: absolute; display: block; background: var(--c); border-radius: 6px; }
+        .fig .hd { width: 16px; height: 16px; border-radius: 50%; left: 9px; top: 0; }
+        .fig .bd { width: 8px; height: 28px; left: 13px; top: 17px; transform-origin: 50% 100%; }
+        .fig .ar { width: 5px; height: 15px; top: 2px; transform-origin: 50% 2px; }
+        .fig .al { left: -1px; } .fig .ar2 { left: 4px; }
+        .fig .fa { width: 5px; height: 13px; left: 0; top: 13px; transform-origin: 50% 1px; }
+        .fig .lg { width: 6px; height: 18px; top: 43px; transform-origin: 50% 2px; }
+        .fig .ll { left: 11px; } .fig .lr { left: 17px; }
+        .fig .sh { width: 6px; height: 17px; left: 0; top: 16px; transform-origin: 50% 1px; }
+        .fig.f1 { left: 5%;  top: 36%; }
+        .fig.f2 { left: 13%; top: 62%; --c: #FF9EC4; filter: drop-shadow(0 0 6px rgba(255,120,180,0.7)); transform: scale(.85); }
+        .fig.f3 { right: 5%; top: 36%; --c: #8FF0FF; filter: drop-shadow(0 0 6px rgba(80,220,255,0.7)); }
+        .fig.f4 { right: 13%; top: 62%; --c: #B8FF8A; filter: drop-shadow(0 0 6px rgba(140,255,100,0.65)); transform: scale(.85); }
+        .disco { position: absolute; top: 5%; font-size: 1.7em; }
+        .disco.dl { left: 8%; } .disco.dr { right: 8%; }
+        /* 動作只在揭曉後跑 */
+        .king-card.revealed .fig { animation: figBounce .5s ease-in-out infinite alternate; }
+        .king-card.revealed .fig.f2, .king-card.revealed .fig.f4 { animation-name: figBounceS; }
+        .king-card.revealed .fig .bd { animation: hip .5s ease-in-out infinite alternate; }
+        /* f1、f4：迪斯可指天（右手上下指、左手叉腰） */
+        .king-card.revealed .fig.f1 .ar2, .king-card.revealed .fig.f4 .ar2 { animation: pointUp 1s ease-in-out infinite; }
+        .king-card.revealed .fig.f1 .al,  .king-card.revealed .fig.f4 .al  { transform: rotate(40deg); }
+        .king-card.revealed .fig.f1 .al .fa, .king-card.revealed .fig.f4 .al .fa { transform: rotate(-110deg); }
+        /* f2、f3：雙手舉高搖擺 */
+        .king-card.revealed .fig.f2 .al, .king-card.revealed .fig.f3 .al { animation: waveL .5s ease-in-out infinite alternate; }
+        .king-card.revealed .fig.f2 .ar2, .king-card.revealed .fig.f3 .ar2 { animation: waveR .5s ease-in-out infinite alternate; }
+        .king-card.revealed .fig.f2 .fa, .king-card.revealed .fig.f3 .fa { animation: foreWave .5s ease-in-out infinite alternate; }
+        /* 腳：左右踏步 */
+        .king-card.revealed .fig .ll { animation: stepL .5s ease-in-out infinite alternate; }
+        .king-card.revealed .fig .lr { animation: stepR .5s ease-in-out infinite alternate; }
+        .king-card.revealed .fig .ll .sh { animation: kneeL .5s ease-in-out infinite alternate; }
+        .king-card.revealed .fig .lr .sh { animation: kneeR .5s ease-in-out infinite alternate; }
+        .king-card.revealed .disco { animation: discoSpin 1.6s linear infinite; }
+        @keyframes figBounce  { 0% { transform: translateY(0) rotate(-6deg); } 100% { transform: translateY(-8px) rotate(6deg); } }
+        @keyframes figBounceS { 0% { transform: scale(.85) translateY(-6px) rotate(6deg); } 100% { transform: scale(.85) translateY(0) rotate(-6deg); } }
+        @keyframes hip { 0% { transform: rotate(-8deg); } 100% { transform: rotate(8deg); } }
+        @keyframes pointUp { 0%,100% { transform: rotate(-165deg); } 50% { transform: rotate(-20deg); } }
+        @keyframes waveL { 0% { transform: rotate(150deg); } 100% { transform: rotate(110deg); } }
+        @keyframes waveR { 0% { transform: rotate(-110deg); } 100% { transform: rotate(-150deg); } }
+        @keyframes foreWave { 0% { transform: rotate(-30deg); } 100% { transform: rotate(30deg); } }
+        @keyframes stepL { 0% { transform: rotate(25deg); } 100% { transform: rotate(-5deg); } }
+        @keyframes stepR { 0% { transform: rotate(5deg); } 100% { transform: rotate(-25deg); } }
+        @keyframes kneeL { 0% { transform: rotate(-40deg); } 100% { transform: rotate(0deg); } }
+        @keyframes kneeR { 0% { transform: rotate(0deg); } 100% { transform: rotate(40deg); } }
         @keyframes discoSpin { 0% { transform: rotate(0) scale(1); } 50% { transform: rotate(180deg) scale(1.12); } 100% { transform: rotate(360deg) scale(1); } }
-        @media (max-width: 400px) { .dancer { font-size: 2.3em; } .dancer.dl2, .dancer.dr2 { font-size: 1.9em; } .dancer.dl1 { left: 4%; } .dancer.dr1 { right: 4%; } .dancer.dl2 { left: 9%; } .dancer.dr2 { right: 9%; } }
+        @media (max-width: 400px) { .fig.f1 { left: 2%; } .fig.f3 { right: 2%; } .fig.f2 { left: 7%; } .fig.f4 { right: 7%; } }
+
+        /* 跳舞大遊行：動物＋人從右邊跳到左邊（2026/12/10 EMO） */
+        .king-card .king-inner { padding-bottom: 74px; }
+        .king-parade { position: absolute; left: 0; right: 0; bottom: 10px; height: 56px; overflow: hidden; }
+        .king-parade::before { content: ''; position: absolute; left: 6%; right: 6%; bottom: 6px; height: 3px; border-radius: 2px;
+            background: linear-gradient(90deg, transparent, rgba(255,216,77,0.55), transparent); }
+        .pd { position: absolute; bottom: 8px; left: 100%; font-size: 30px; line-height: 1; }
+        .pd b { display: inline-block; font-weight: normal; transform-origin: 50% 100%; filter: drop-shadow(0 3px 5px rgba(0,0,0,0.5)); }
+        .king-card.revealed .pd { animation: parade 9s linear infinite; }
+        .king-card.revealed .pd b { animation: hopDance .45s ease-in-out infinite alternate; }
+        .pd.p1 { animation-delay: -1.1s !important; } .pd.p2 { animation-delay: -2.2s !important; } .pd.p3 { animation-delay: -3.4s !important; }
+        .pd.p4 { animation-delay: -4.5s !important; } .pd.p5 { animation-delay: -5.6s !important; } .pd.p6 { animation-delay: -6.8s !important; } .pd.p7 { animation-delay: -7.9s !important; }
+        .pd.p1 b, .pd.p3 b, .pd.p5 b, .pd.p7 b { animation-direction: alternate-reverse !important; }
+        @keyframes parade { from { left: 100%; } to { left: -14%; } }
+        @keyframes hopDance { 0% { transform: translateY(0) rotate(-14deg) scaleY(.92); } 100% { transform: translateY(-14px) rotate(14deg) scaleY(1.05); } }
 </style>
 </head>
 <body>
@@ -1410,9 +1459,9 @@
             h+=`<div class="king-card" id="kingCard"><div class="king-inner">
                 <div class="king-rays"></div><div class="king-confetti" id="kingConf"></div>
                 <div class="king-dance" aria-hidden="true">
-                    <span class="dancer dl1">💃</span><span class="dancer dl2">🕺</span>
-                    <span class="dancer dr1">🕺</span><span class="dancer dr2">💃</span>
-                    <span class="dancer db1">🪩</span>
+                    <div class="fig f1"><i class="hd"></i><i class="bd"><i class="ar al"><i class="fa"></i></i><i class="ar ar2"><i class="fa"></i></i></i><i class="lg ll"><i class="sh"></i></i><i class="lg lr"><i class="sh"></i></i></div><div class="fig f2"><i class="hd"></i><i class="bd"><i class="ar al"><i class="fa"></i></i><i class="ar ar2"><i class="fa"></i></i></i><i class="lg ll"><i class="sh"></i></i><i class="lg lr"><i class="sh"></i></i></div><div class="fig f3"><i class="hd"></i><i class="bd"><i class="ar al"><i class="fa"></i></i><i class="ar ar2"><i class="fa"></i></i></i><i class="lg ll"><i class="sh"></i></i><i class="lg lr"><i class="sh"></i></i></div><div class="fig f4"><i class="hd"></i><i class="bd"><i class="ar al"><i class="fa"></i></i><i class="ar ar2"><i class="fa"></i></i></i><i class="lg ll"><i class="sh"></i></i><i class="lg lr"><i class="sh"></i></i></div>
+                    <span class="disco dl">🪩</span><span class="disco dr">🪩</span>
+                    <div class="king-parade"><span class="pd p0"><b>🐶</b></span><span class="pd p1"><b>💃</b></span><span class="pd p2"><b>🐼</b></span><span class="pd p3"><b>🐱</b></span><span class="pd p4"><b>🕺</b></span><span class="pd p5"><b>🐰</b></span><span class="pd p6"><b>🦊</b></span><span class="pd p7"><b>🐧</b></span></div>
                 </div>
                 <span class="king-spark" style="left:14%;top:18%">✦</span><span class="king-spark" style="right:12%;top:30%;animation-delay:.8s">✦</span><span class="king-spark" style="left:22%;bottom:16%;animation-delay:1.5s">✧</span>
                 <div class="king-crown">👑</div>`;
