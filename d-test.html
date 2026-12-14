@@ -957,7 +957,10 @@ async function api(body){
   const j=await res.json();
   if(!j.ok){
     if(/還沒設定密碼/.test(j.error||'')&&window.openAcct) setTimeout(()=>openAcct(String(body.id||body.byId||'').trim()),300);
-    throw new Error(j.error||'沒有成功');
+    let m=j.error||'沒有成功';
+    if(/密碼不正確/.test(m)) m+='（這裡要打日結單的個人密碼，至少 6 碼；不是總部密碼）';
+    else if(/代碼/.test(m)&&/查不到|找不到|不對|沒有/.test(m)) m+='（登入代碼是大禾的 5 碼數字，不是員工編號）';
+    throw new Error(m);
   }
   return j;
 }
@@ -3316,6 +3319,27 @@ body .mcard:active{transform:translateY(2px)}
   dlg.addEventListener('click',e=>{if(e.target===dlg) close();});
   /* 登出（或自動登出）時把清單和視窗清掉 */
   try{new MutationObserver(()=>{if($('view-hq').classList.contains('v17-hq-out')){$('v19-out').innerHTML=''; L=[]; close();}}).observe($('view-hq'),{attributes:true,attributeFilter:['class']});}catch(e){}
+})();
+</script>
+<script>
+/* v21b：每個代碼、密碼格都寫清楚要打什麼、幾碼 */
+(function(){
+  function tip(el){
+    if(el.dataset.tip) return; el.dataset.tip=1;
+    var id=el.id||'', pw=el.type==='password', lab=el.closest('label'), sp=lab&&lab.querySelector('span');
+    var isId=!pw&&(/-id$/.test(id)||/登入代碼/.test(lab?lab.textContent:''));
+    if(!pw&&!isId) return;
+    if(el.placeholder&&el.placeholder.indexOf('示範')>=0) return;
+    if(isId){ el.placeholder='＊＊＊＊＊（5 碼數字）'; el.maxLength=5; }
+    else if(/ac-new/.test(id)){ el.placeholder='＊＊＊＊＊＊（至少 6 碼）'; }
+    else { el.placeholder='＊＊＊＊＊＊（個人密碼，至少 6 碼）'; }
+    var note=document.createElement('small');
+    note.style.cssText='display:block;color:#8a8f98;font-size:12px;margin-top:2px;font-weight:normal';
+    note.textContent=isId?'大禾登入代碼，5 碼數字，不是員工編號':(/ac-new/.test(id)?'':'日結單的個人密碼（至少 6 碼），不是總部密碼');
+    if(note.textContent) el.insertAdjacentElement('afterend',note);
+  }
+  function run(){ document.querySelectorAll('input').forEach(tip); }
+  run(); new MutationObserver(run).observe(document.body,{childList:true,subtree:true});
 })();
 </script>
 </body>
