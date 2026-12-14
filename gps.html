@@ -363,7 +363,7 @@
       </div>
       <div style="margin:0 0 14px;padding:14px 16px;background:rgba(255,255,255,.03);border:1px solid rgba(255,209,102,.25);border-radius:14px">
         <div style="font-size:16px;font-weight:900;margin-bottom:4px">🧭 12/13 季獎金：<span style="color:var(--gold)">3 店還有機會</span></div>
-        <div style="font-size:11.5px;color:var(--dim);margin-bottom:10px">數字＝12月進度（照需求線算），低於100%才列出</div>
+        <div style="font-size:11.5px;color:var(--dim);margin-bottom:10px">數字＝12月進度（照目前速度算），低於100%才列出</div>
         <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px">
             <div style="display:flex;flex-direction:column;gap:8px;padding:12px 14px;border-radius:12px;background:rgba(255,255,255,.045);border-top:3px solid #4DA3FF"><b style="font-size:15px;color:#4DA3FF">陽明</b><span style="display:flex;flex-wrap:wrap;gap:6px"><span style="font-size:12px;padding:2px 8px;border-radius:999px;background:rgba(255,107,138,.15);color:#FF6B8A;font-weight:700">AQ點 78.2%</span><span style="font-size:12px;padding:2px 8px;border-radius:999px;background:rgba(255,176,32,.15);color:#FFB020;font-weight:700">RT點 95.25%</span><span style="font-size:12px;padding:2px 8px;border-radius:999px;background:rgba(255,176,32,.15);color:#FFB020;font-weight:700">5G 99.93%</span></span></div>
             <div style="display:flex;flex-direction:column;gap:8px;padding:12px 14px;border-radius:12px;background:rgba(255,255,255,.045);border-top:3px solid #B48CFF"><b style="font-size:15px;color:#B48CFF">凱旋</b><span style="display:flex;flex-wrap:wrap;gap:6px"><span style="font-size:12px;padding:2px 8px;border-radius:999px;background:rgba(255,107,138,.15);color:#FF6B8A;font-weight:700">好速案 52.72%</span><span style="font-size:12px;padding:2px 8px;border-radius:999px;background:rgba(255,176,32,.15);color:#FFB020;font-weight:700">RT點 91.72%</span><span style="font-size:12px;padding:2px 8px;border-radius:999px;background:rgba(255,176,32,.15);color:#FFB020;font-weight:700">5G 98.5%</span></span></div>
@@ -429,12 +429,13 @@
         </table>
         </div>
         <div class="flip-box">
-          <h4>💰 12/13 重點策略試算（照進度線，五項）</h4>
-          <div class="flip"><b>鼎山 +4分（+$10,000）</b>：要補 Device 差9件<span class="roi">到進度線</span></div>
-          <div class="flip"><b>陽明 +3分（+$5,000）</b>：要補 5G 差1件、Device 差1件<span class="roi">到進度線</span></div>
-          <div class="flip"><b>後昌 +3分（+$5,000）</b>：要補 好速 差1點<span class="roi">到進度線</span></div>
-          <div class="flip"><b>仁雄 +2分（+$5,000）</b>：要補 手機保險 差14點、Device 差6件<span class="roi">到進度線</span></div>
-          <div class="flip"><b>凱旋 -1分（−$5,000）</b>：要補 好速 差3.5點、手機保險 差10.5點、Device 差4件<span class="roi">到進度線</span></div>
+          <h4>💰 12/13 重點策略試算（照目前速度，五項）</h4>
+          <div style="font-size:11.5px;color:var(--dim);margin:-4px 0 10px;line-height:1.6">把到今天做的量，跟「整月目標×13/31」比；照這個速度做到月底的分數。月底實際以整月目標結算。</div>
+          <div class="flip"><b>鼎山 +4分（+$10,000）</b>：要補 Device 差9件<span class="roi">補到今天該有的量</span></div>
+          <div class="flip"><b>陽明 +3分（+$5,000）</b>：要補 5G 差1件、Device 差1件<span class="roi">補到今天該有的量</span></div>
+          <div class="flip"><b>後昌 +3分（+$5,000）</b>：要補 好速 差1點<span class="roi">補到今天該有的量</span></div>
+          <div class="flip"><b>仁雄 +2分（+$5,000）</b>：要補 手機保險 差14點、Device 差6件<span class="roi">補到今天該有的量</span></div>
+          <div class="flip"><b>凱旋 -1分（−$5,000）</b>：要補 好速 差3.5點、手機保險 差10.5點、Device 差4件<span class="roi">補到今天該有的量</span></div>
           <div class="flip-total">📈 全區試算 <b>+$20,000</b>｜RT KPI(12/13進度)：後昌 <b>$550</b>（53.92%）・陽明 <b>$525</b>（51.82%）・仁雄 <b>$525</b>（50.56%）・凱旋 <b>$420</b>（44.91%）・鼎山 <b>$360</b>（38.94%）｜配件出貨金額 32.32／29.25萬，五店各 +1</div>
         </div>
       </div>
@@ -874,7 +875,7 @@ const SEASON = [
     vals:{ g5:{"gap": 25.0, "u": "件", "pct": 99.93, "t": 43, "ft": 44, "o": 102.38, "n": 100.0, "nd": 97.62}, rt:{"gap": 519.8, "u": "點", "pct": 95.25, "t": 865.5, "ft": 789, "o": 101.43, "n": 88.88, "nd": 109.69}, rz:{"rate": 36.92, "pct": 94.67, "t": 39}, aq:{"gap": 95.5, "u": "點", "pct": 78.2, "t": 142.0, "ft": 135, "o": 89.64, "n": 105.33, "nd": 105.03}, hs:{"gap": -2.25, "u": "點", "pct": 999.0, "t": 0.0, "ft": 1, "o": 187.5, "n": 116.67, "nd": 0.0} },
     detail:[
       {"k": "🔒 10、11月已結算（官方季報）", "v": "5G 102.38%→100%・RT點 101.43%→88.88%・AQ點 89.64%→105.33%・好速案 187.5%→116.67%", "s": "12月每項需做到 5G 97.62%・RT點 109.69%・AQ點 105.03%・好速案 0%（三個月平均≥100%，5G／RT／AQ單月不可低於85%）"},
-      {"k": "⚠️ 12月落後項目（季獎金）", "v": "5G 目前18，月底需43，到今天進度線還差 1件；RT點 目前345.7，月底需865.5，到今天進度線還差 17.25點；AQ點 目前46.5，月底需142，到今天進度線還差 13點", "s": "收官月：月底前補到需求量就是$90,000"},
+      {"k": "⚠️ 12月落後項目（季獎金）", "v": "5G 目前18，月底需43，到今天該有的量還差 1件；RT點 目前345.7，月底需865.5，到今天該有的量還差 17.25點；AQ點 目前46.5，月底需142，到今天該有的量還差 13點", "s": "收官月：月底前補到需求量就是$90,000"},
       {"k": "📈 照目前速度月底約", "v": "5G 42.92・RT點 824.36・AQ點 110.88・好速案 5.37", "s": "月底需：5G 43・RT點 865.5・AQ點 142・好速案 0"}
     ]},
   { name:"後昌", color:"#34D2A0",
@@ -888,14 +889,14 @@ const SEASON = [
     vals:{ g5:{"gap": 16.0, "u": "件", "pct": 146.12, "t": 41, "ft": 48, "o": 117.02, "n": 104.17, "nd": 85.0}, rt:{"gap": 435.0, "u": "點", "pct": 118.82, "t": 867.0, "ft": 1020, "o": 127.71, "n": 103.99, "nd": 85.0}, rz:{"rate": 57.35, "pct": 147.06, "t": 39}, aq:{"gap": 39.75, "u": "點", "pct": 161.41, "t": 122.75, "ft": 135, "o": 122.5, "n": 86.67, "nd": 90.83}, hs:{"gap": -3.25, "u": "點", "pct": 361.79, "t": 7.0, "ft": 10, "o": 105.36, "n": 127.08, "nd": 67.56} },
     detail:[
       {"k": "🔒 10、11月已結算（官方季報）", "v": "5G 117.02%→104.17%・RT點 127.71%→103.99%・AQ點 122.5%→86.67%・好速案 105.36%→127.08%", "s": "12月每項需做到 5G 85%・RT點 85%・AQ點 90.83%・好速案 67.56%（三個月平均≥100%，5G／RT／AQ單月不可低於85%）"},
-      {"k": "🎯 12月四項都在需求進度線上", "v": "5G 25/月底需41・RT點 432/月底需867・AQ點 83/月底需122.75・好速案 10.25/月底需7", "s": "守住節奏到12/31，嚴防退件"},
+      {"k": "🎯 12月四項照目前速度都能達標", "v": "5G 25/月底需41・RT點 432/月底需867・AQ點 83/月底需122.75・好速案 10.25/月底需7", "s": "守住節奏到12/31，嚴防退件"},
       {"k": "📈 照目前速度月底約", "v": "5G 59.62・RT點 1030.15・AQ點 197.92・好速案 24.44", "s": "月底需：5G 41・RT點 867・AQ點 122.75・好速案 7"}
     ]},
   { name:"凱旋", color:"#B48CFF",
     vals:{ g5:{"gap": 27.0, "u": "件", "pct": 98.5, "t": 46, "ft": 47, "o": 100.0, "n": 102.13, "nd": 97.87}, rt:{"gap": 671.55, "u": "點", "pct": 91.72, "t": 1091.25, "ft": 935, "o": 97.3, "n": 86.0, "nd": 116.7}, rz:{"rate": 42.03, "pct": 107.77, "t": 39}, aq:{"gap": 76.25, "u": "點", "pct": 100.6, "t": 131.75, "ft": 135, "o": 101.07, "n": 101.48, "nd": 97.45}, hs:{"gap": 11.5, "u": "點", "pct": 52.72, "t": 14.75, "ft": 16, "o": 105.0, "n": 103.13, "nd": 91.87} },
     detail:[
       {"k": "🔒 10、11月已結算（官方季報）", "v": "5G 100%→102.13%・RT點 97.3%→86%・AQ點 101.07%→101.48%・好速案 105%→103.13%", "s": "12月每項需做到 5G 97.87%・RT點 116.7%・AQ點 97.45%・好速案 91.87%（三個月平均≥100%，5G／RT／AQ單月不可低於85%）"},
-      {"k": "⚠️ 12月落後項目（季獎金）", "v": "5G 目前19，月底需46，到今天進度線還差 1件；RT點 目前419.7，月底需1091.25，到今天進度線還差 38點；好速案 目前3.25，月底需14.75，到今天進度線還差 3點", "s": "收官月：月底前補到需求量就是$90,000"},
+      {"k": "⚠️ 12月落後項目（季獎金）", "v": "5G 目前19，月底需46，到今天該有的量還差 1件；RT點 目前419.7，月底需1091.25，到今天該有的量還差 38點；好速案 目前3.25，月底需14.75，到今天該有的量還差 3點", "s": "收官月：月底前補到需求量就是$90,000"},
       {"k": "📈 照目前速度月底約", "v": "5G 45.31・RT點 1000.82・AQ點 132.35・好速案 7.75", "s": "月底需：5G 46・RT點 1091.25・AQ點 131.75・好速案 14.75"}
     ]},
 ];
@@ -917,7 +918,7 @@ const KPI = [
   { name:"仁雄", color:"#FF6B8A", majors:{"aq": 148.0, "rt": 103.77, "va": 126.52}, rtScore:50.56, rtPrice:"$525/門", doors:68,
     opps:[{"k": "三大KPI都在70%以上", "gap": "無須記點單，守住即可", "add": 0}],
     next:{"label": "52.5%", "gap": 1.94, "price": "$550/門", "lo": 50.5, "hi": 52.5},
-    fix:[{"k": "🏆 季獎金12月：四項都在需求進度線上", "v": "守住到月底", "hit": 1}, {"k": "RT KPI 50.56%・每門$525", "v": "距$550/門差 1.94 分"}, {"k": "RT四個小項都過70%", "v": "沒有折半，月底前守住"}] },
+    fix:[{"k": "🏆 季獎金12月：四項照目前速度都能達標", "v": "守住到月底", "hit": 1}, {"k": "RT KPI 50.56%・每門$525", "v": "距$550/門差 1.94 分"}, {"k": "RT四個小項都過70%", "v": "沒有折半，月底前守住"}] },
   { name:"凱旋", color:"#B48CFF", majors:{"aq": 61.97, "rt": 93.56, "va": 65.17}, rtScore:44.91, rtPrice:"$420/門", doors:69,
     opps:[{"k": "RT 999↑ 21/72", "gap": "1件到70%線", "add": 0}, {"k": "⚠️ AQ KPI 61.97% 低於70%", "gap": "須簽記點單", "add": 0}, {"k": "⚠️ 加值 KPI 65.17% 低於70%", "gap": "須簽記點單", "add": 0}],
     next:{"label": "45.5%", "gap": 0.59, "price": "$460/門", "lo": 43, "hi": 45.5},
