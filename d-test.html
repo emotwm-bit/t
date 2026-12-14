@@ -482,7 +482,7 @@ label.btnlike{display:inline-flex;align-items:center;min-height:48px;padding:8px
     <div class="agree" id="cloud-ask" hidden><div id="cloud-ask-t"></div><div class="actions"><button type="button" class="primary" id="cloud-use">帶入這份</button><button type="button" id="cloud-skip">不用，照我這台的</button></div></div>
     <div class="field"><span>今天的天氣（點一個）</span><div class="chips" id="wx" role="group" aria-label="今天的天氣"></div></div>
     </div></div>
-    <div class="panel pc6" id="oldmv"><header>📦 舊機回收<b class="badge" id="oldmv-badge" hidden></b></header><div class="body" id="oldmv-body"><p class="sub">選好門市以後，這裡會列出本店要打包送出、要點收的舊機。</p></div></div>
+    <div class="panel pc6" id="oldmv"><header>📦 舊機回收<b class="badge" id="oldmv-badge" hidden></b></header><div class="body" style="padding-bottom:0"><div class="sub" style="margin-bottom:2px">各店現在可取幾台</div><iframe src="https://script.google.com/macros/s/AKfycby9S8aJazR5TmLd5HYWjyPtePyeO7--P3c1RhAQQ0APCOnnbmv8yozv0jQZ2NBwmdou/exec?view=counts" title="循環箱各店台數" style="display:block;width:100%;height:64px;border:0;background:transparent"></iframe><button type="button" class="btn" id="oldbox-open" style="margin-top:6px">📦 打開循環箱</button><div class="sub" style="font-size:12px;margin-top:2px">查可取的舊機、取用、看本店取用中。會自動帶入本店。</div></div><div class="body" id="oldmv-body"><p class="sub">選好門市以後，這裡會列出本店要打包送出、要點收的舊機。</p></div></div>
     <div class="panel pc2"><header>上班人員與輪值</header><div class="body">
       <p class="sub" id="crew-hint"></p>
       <div class="chips" id="crew" role="group" aria-label="當天上班人員"></div>
@@ -3320,6 +3320,9 @@ body .mcard:active{transform:translateY(2px)}
   /* 登出（或自動登出）時把清單和視窗清掉 */
   try{new MutationObserver(()=>{if($('view-hq').classList.contains('v17-hq-out')){$('v19-out').innerHTML=''; L=[]; close();}}).observe($('view-hq'),{attributes:true,attributeFilter:['class']});}catch(e){}
 })();
+</script>
+<script>
+document.getElementById('oldbox-open').addEventListener('click',function(){var st=(document.getElementById('f-store')||{}).value||'';window.open("https://script.google.com/macros/s/AKfycby9S8aJazR5TmLd5HYWjyPtePyeO7--P3c1RhAQQ0APCOnnbmv8yozv0jQZ2NBwmdou/exec"+(st?'?store='+encodeURIComponent(st):''),'_blank')});
 </script>
 <script>
 /* v21b：每個代碼、密碼格都寫清楚要打什麼、幾碼 */
