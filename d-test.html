@@ -1056,21 +1056,23 @@ async function loadOldMv(){
 }
 function oldMvIssues(){
   const a=OLDMV.filter(x=>x.block), s=a.filter(x=>x.kind==='send').length, r=a.filter(x=>x.kind==='recv').length;
-  return [s?'你有 '+s+' 台舊機還沒勾「已完成打包送件」（在最上面「📦 舊機回收」）':'', r?'你有 '+r+' 台舊機回收還沒點收（在最上面「📦 舊機回收」勾「收到了」）':''].filter(Boolean);
+  return [s?'你有 '+s+' 台舊機還沒按「已完成打包送件」（最上面「📦 舊機回收」）':'', r?'你有 '+r+' 台舊機還沒點收（最上面「📦 舊機回收」按「收到了」）':''].filter(Boolean);
 }
+function oldLag(x){const n=x.days||0;return n<=0?'今日已調撥，明日到':n===1?'前一天已調撥':'前一天已調撥・延遲 '+(n-1)+' 天';}
 function renderOldMv(){
-  const n=OLDMV.length, b1=$('old-badge'), b2=$('oldmv-badge');
+  const act=OLDMV.filter(x=>x.kind!=='wait'), n=act.length, b1=$('old-badge'), b2=$('oldmv-badge');
   [b1,b2].forEach(b=>{b.textContent=n;b.hidden=!n;});
   const st=$('f-store').value, keepId=($('oldmv-id')||{}).value||'', keepCode=($('oldmv-code')||{}).value||'';
   if(!st){$('oldmv-body').innerHTML='<p class="sub">選好門市以後，這裡會列出本店要打包送出、要點收的舊機。</p>';return;}
-  if(!n){$('oldmv-body').innerHTML='<p class="sub">✅ '+esc(st)+'店目前沒有要打包送出或點收的舊機。</p>';return;}
-  $('oldmv-body').innerHTML=OLDMV.map(x=>'<div class="agree" style="margin-bottom:8px"><div>'+
-    (x.kind==='send'
-      ?'📤 <b>要送出</b>：請把 <b>'+esc(x.no)+' '+esc(x.model)+'</b> 打包送到 <b>'+esc(x.to)+'店</b>（總部 '+esc(x.by)+' '+esc(String(x.at).slice(5,16))+' 調撥）'
-      :'📥 <b>要點收</b>：'+esc(x.from)+' 已在 '+esc(String(x.sentAt).slice(5,16))+' 送出 <b>'+esc(x.no)+' '+esc(x.model)+'</b>（'+esc(x.sentBy)+'）。收到手機後請按「收到了」。'+(x.block?'':'<br><small>今天剛送出，還沒到沒關係；明天結帳前要勾。</small>'))+
-    '</div><div class="actions"><button type="button" class="primary" data-oldr="'+x.r+'" data-oldk="'+x.kind+'">'+(x.kind==='send'?'✅ 已完成打包送件':'✅ 收到了')+'</button></div></div>').join('')+
-    '<div class="two"><label class="field"><span>勾選人（大禾登入代碼）</span><input type="text" id="oldmv-id" inputmode="numeric" autocomplete="off"></label><label class="field"><span>勾選人的密碼</span><input type="password" id="oldmv-code" autocomplete="one-time-code"></label></div>';
-  $('oldmv-id').value=keepId||$('f-byId').value.trim(); $('oldmv-code').value=keepCode;
+  if(!OLDMV.length){$('oldmv-body').innerHTML='<p class="sub">✅ '+esc(st)+'店目前沒有要打包或點收的舊機。</p>';return;}
+  const card=x=>{
+    const late=(x.days||0)>=2;
+    if(x.kind==='send') return '<div class="agree" style="margin-bottom:8px"><div>📤 <b>調撥中：'+esc(x.no)+' '+esc(x.model)+' → '+esc(x.to)+'店</b><br><small>'+oldLag(x)+'。請今天打包送出，送出後按下面的鈕。</small></div><div class="actions"><button type="button" class="primary" data-oldr="'+x.r+'" data-oldk="send">已完成打包送件</button></div><small>按了才能列印、送出今天的日結單</small></div>';
+    if(x.kind==='recv') return '<div class="agree" style="margin-bottom:8px'+(late?';border-color:#e02424':'')+'"><div>📥 <b>未點收：1 台舊機，從 '+esc(x.from)+'店調來</b><br><b>'+esc(x.no)+' '+esc(x.model)+'</b>　<small>'+oldLag(x)+'</small></div><div class="actions"><button type="button" class="primary" data-oldr="'+x.r+'" data-oldk="recv">收到了</button></div><small>'+(x.block?'還沒收到請打給總部；沒點收不能送出今天的日結單':'今天還沒到沒關係，明天結帳前要按')+'</small></div>';
+    return '<div class="sub" style="margin-bottom:8px">🚚 已送出 '+esc(x.no)+' '+esc(x.model)+' → '+esc(x.to)+'店，等對方點收　<small>'+oldLag(x)+'</small></div>';
+  };
+  $('oldmv-body').innerHTML=OLDMV.map(card).join('')+(n?'<div class="two"><label class="field"><span>按的人（大禾登入代碼）</span><input type="text" id="oldmv-id" inputmode="numeric" autocomplete="off"></label><label class="field"><span>你的日結單密碼</span><input type="password" id="oldmv-code" autocomplete="one-time-code"></label></div>':'');
+  if(n){$('oldmv-id').value=keepId||$('f-byId').value.trim(); $('oldmv-code').value=keepCode;}
 }
 $('oldmv-body').addEventListener('click',e=>{
   const r=e.target.dataset.oldr, k=e.target.dataset.oldk; if(!r) return;
@@ -1078,7 +1080,7 @@ $('oldmv-body').addEventListener('click',e=>{
     const id=$('oldmv-id').value.trim(), code=$('oldmv-code').value;
     if(!id||!code) throw new Error('請輸入勾選人的登入代碼和密碼');
     const j=await api({action:'oldDone',store:$('f-store').value,r:Number(r),kind:k,id,code});
-    OLDMV=j.list||[]; renderOldMv(); live(); toast(k==='send'?'已勾「已完成打包送件」，總部和收件的店都看得到':'已點收，這台現在算在本店了');
+    OLDMV=j.list||[]; renderOldMv(); live(); toast(k==='send'?'已記下：已完成打包送件':'已點收，這台現在算在本店了');
   });
 });
 $('tab-old').addEventListener('click',()=>setTimeout(()=>$('oldmv').scrollIntoView({block:'start',behavior:'smooth'}),60));
