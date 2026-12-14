@@ -828,6 +828,7 @@ const CUST_CATS=['門號補貼','退款','客戶其他']; /* 客戶支出：錢�
 const CATS=['運費','電話費','印刷文具','修繕清潔','水與雜支','員工福利','交際禮品','系統與軟體','差旅','其他費用','現金進貨','代墊'];
 /* v18（2026/12/09 總經理）：舊機回收。後端還沒有這個分類，先用「客戶其他」存檔，事由開頭帶【舊機回收-回收給誰】、機型、IMEI，之後後端加正式分類時照這個開頭找得回來 */
 const OLD='舊機回收', OLD_TO=['創宇','台哥大','倚盟'];
+const OLD_RE=/舊機|就機|抽屜機|創宇/, OLD_MSG='這張看起來是舊機回收。請改點「👤 客戶支出」→「📱 舊機回收」，再選回收給誰（創宇、台哥大、倚盟）。這樣倚盟收的舊機才會自動進舊機循環箱。';
 const SUBSIDY=['手機折價','入帳單','入電資','吸收解約金','其他'];
 const SPLIT5='五家店平均分'; /* 管理部登打：一筆總額平均分給五家店 */
 const DOCS=['發票','收據','無'];
@@ -1239,6 +1240,8 @@ function slipOf(){
   if(!b.id) return '請填開單人的大禾登入代碼';
   if(API_URL&&!b.code) return '請填密碼';
   if(!b.cat) return '請點支出分類';
+  /* v20（2026/12/14 總經理）：舊機回收一律走「客戶支出 → 舊機回收」，不能用其他分類手打 */
+  if(!old&&OLD_RE.test(b.why)) return OLD_MSG;
   if(CUST_CATS.includes(b.cat)){b.phone=val('e-phone');b.custName=val('e-cname');b.forWho='本店';
     if(!/^09\d{8}$/.test(b.phone)) return '客戶門號要填 09 開頭的 10 碼'; if(!b.custName) return '請填客戶姓名';}
   if(old){const m=val('e-model').slice(0,40), im=val('e-imei');
@@ -2878,6 +2881,14 @@ button.primary:active{box-shadow:0 1px 0 var(--fg)}
   setInterval(()=>{let f; try{f=FLOW;}catch(e){return;} box.hidden=!f.final; if(!f.final) $('v17-re-in').hidden=true; if(send.textContent==='正式送出日報表') send.textContent='送出就不能再改囉';},500);
 })();
 
+/* ===== v20（2026/12/14 總經理）：補充說明打到「舊機、創宇、抽屜機」時，馬上提醒改用「舊機回收」 ===== */
+(function(){
+  const why=document.getElementById('e-why'); if(!why) return;
+  const tip=document.createElement('p'); tip.className='note'; tip.hidden=true; tip.style.cssText='margin:6px 0 0;background:#fff3cd;color:#7a4b00;font-weight:700'; tip.textContent=OLD_MSG;
+  why.closest('.field').after(tip);
+  const chk=()=>{tip.hidden=!(E.cat!==OLD&&OLD_RE.test(why.value));};
+  why.addEventListener('input',chk); document.addEventListener('click',()=>setTimeout(chk,0));
+})();
 /* ===== v17m（2026/12/06 總經理）：支出單「事由」改叫「補充說明」並排進第 3 項；存檔按鈕改「支出單存檔」；相關文字一起改 ===== */
 (function(){
   const $=id=>document.getElementById(id), why=$('e-why'), sv=$('e-save'); if(!why||!sv) return;
