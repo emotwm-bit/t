@@ -442,7 +442,7 @@ label.btnlike{display:inline-flex;align-items:center;min-height:48px;padding:8px
   </div>
   <p class="note" id="demo" hidden>示範模式：這個頁面還沒接上總部試算表。可以整個流程走一遍（開支出單、簽名、放行都能試），但資料只暫存在這台裝置，不會送到總部。</p>
 
-  <nav class="tabs" aria-label="檢視"><a href="#fill" id="tab-fill">門市營運日報表</a><a href="#exp" id="tab-exp">🧾 開立支出單</a><a href="#rv" id="tab-rv">🔑 主管放行<b class="badge" id="rv-badge" hidden></b></a><a href="#hq" id="tab-hq">🏢 總管理部</a></nav>
+  <nav class="tabs" aria-label="檢視"><a href="#fill" id="tab-fill">門市營運日報表</a><a href="#exp" id="tab-exp">🧾 開立支出單</a><a href="#rv" id="tab-rv">🔑 主管放行<b class="badge" id="rv-badge" hidden></b></a><a href="#hq" id="tab-hq">🏢 總管理部</a><a href="#fill" id="tab-old">📦 舊機回收<b class="badge" id="old-badge" hidden></b></a></nav>
 
   <section id="view-fill" class="stack">
     <div class="menu" id="fm">
@@ -482,6 +482,7 @@ label.btnlike{display:inline-flex;align-items:center;min-height:48px;padding:8px
     <div class="agree" id="cloud-ask" hidden><div id="cloud-ask-t"></div><div class="actions"><button type="button" class="primary" id="cloud-use">帶入這份</button><button type="button" id="cloud-skip">不用，照我這台的</button></div></div>
     <div class="field"><span>今天的天氣（點一個）</span><div class="chips" id="wx" role="group" aria-label="今天的天氣"></div></div>
     </div></div>
+    <div class="panel pc6" id="oldmv"><header>📦 舊機回收<b class="badge" id="oldmv-badge" hidden></b></header><div class="body" style="padding-bottom:0"><div class="sub" style="margin-bottom:2px">各店現在可取幾台</div><iframe src="https://script.google.com/macros/s/AKfycby9S8aJazR5TmLd5HYWjyPtePyeO7--P3c1RhAQQ0APCOnnbmv8yozv0jQZ2NBwmdou/exec?view=counts" title="循環箱各店台數" style="display:block;width:100%;height:64px;border:0;background:transparent"></iframe><button type="button" class="btn" id="oldbox-open" style="margin-top:6px">📦 打開循環箱</button><div class="sub" style="font-size:12px;margin-top:2px">查可取的舊機、取用、看本店取用中。會自動帶入本店。</div></div><div class="body" id="oldmv-body"><p class="sub">選好門市以後，這裡會列出本店要打包送出、要點收的舊機。</p></div></div>
     <div class="panel pc2"><header>上班人員與輪值</header><div class="body">
       <p class="sub" id="crew-hint"></p>
       <div class="chips" id="crew" role="group" aria-label="當天上班人員"></div>
@@ -956,7 +957,10 @@ async function api(body){
   const j=await res.json();
   if(!j.ok){
     if(/還沒設定密碼/.test(j.error||'')&&window.openAcct) setTimeout(()=>openAcct(String(body.id||body.byId||'').trim()),300);
-    throw new Error(j.error||'沒有成功');
+    let m=j.error||'沒有成功';
+    if(/密碼不正確/.test(m)) m+='（這裡要打日結單的個人密碼，至少 6 碼；不是總部密碼）';
+    else if(/代碼/.test(m)&&/查不到|找不到|不對|沒有/.test(m)) m+='（登入代碼是大禾的 5 碼數字，不是員工編號）';
+    throw new Error(m);
   }
   return j;
 }
@@ -1019,7 +1023,7 @@ async function loadStaff(){
   if(!(STAFF.me in CREW)) CREW[STAFF.me]='';
   const m=myStores();
   if(!$('f-store').value&&m.length===1){$('f-store').value=m[0];PREV.store=m[0];toast('已帶出您的門市：'+m[0]+'店');} /* 只有一家店的人：自動帶出 */
-  homeAsk(); renderCrew(); live(); saveDraft(); loadCarry(); loadExpDay(true); cloudLoad();
+  homeAsk(); renderCrew(); live(); saveDraft(); loadCarry(); loadOldMv(); loadExpDay(true); cloudLoad();
 }
 /* 門市確認：沒選門市、或選的不是自己的店，在最上面問清楚。回答之前不能列印、送出 */
 function homeAsk(other){
@@ -1036,7 +1040,7 @@ function homeAsk(other){
   $('home-ask').hidden=!t; $('home-ask-t').textContent=t; $('home-ask-b').innerHTML=b;
   const on=!!(STAFF&&isSup()&&SUP===s); $('sup-tag').hidden=!on; $('sup-tag').textContent=on?'🤝 '+STAFF.me+' 今天在'+s+'店支援（所屬門市：'+m.join('、')+'）。這張是'+s+'店的日報表。':'';
 }
-function storeChanged(){PREV.store=$('f-store').value; CREWALL=false; homeAsk(); renderCrew(); changed(); loadCarry(); loadExpDay(true); cloudLoad();}
+function storeChanged(){PREV.store=$('f-store').value; CREWALL=false; homeAsk(); renderCrew(); changed(); loadCarry(); loadOldMv(); loadExpDay(true); cloudLoad();}
 $('home-ask-b').addEventListener('click',e=>{
   const b=e.target.closest('[data-home]'); if(!b) return; const x=b.dataset.home;
   if(x==='?'){homeAsk(true);return;}
@@ -1045,6 +1049,44 @@ $('home-ask-b').addEventListener('click',e=>{
 });
 
 /* ---------- 明日預計的店：早上補登前一天的存款 ---------- */
+/* v21 舊機調撥（12/15）：循環箱總部調撥後，原店要勾「已完成打包送件」，新店收到要勾「收到了」，沒勾完不能列印、送出 */
+let OLDMV=[], OLDMV_STORE='';
+async function loadOldMv(){
+  const st=$('f-store').value; OLDMV_STORE=st;
+  if(!st||!API_URL){OLDMV=[];renderOldMv();return;}
+  try{const j=await api({action:'oldTodo',store:st}); if(OLDMV_STORE!==st) return; OLDMV=j.list||[];}catch(e){OLDMV=[];}
+  renderOldMv(); live();
+}
+function oldMvIssues(){
+  const a=OLDMV.filter(x=>x.block), s=a.filter(x=>x.kind==='send').length, r=a.filter(x=>x.kind==='recv').length;
+  return [s?'你有 '+s+' 台舊機還沒按「已完成打包送件」（最上面「📦 舊機回收」）':'', r?'你有 '+r+' 台舊機還沒點收（最上面「📦 舊機回收」按「收到了」）':''].filter(Boolean);
+}
+function oldLag(x){const n=x.days||0;return n<=0?'今日已調撥，明日到':n===1?'前一天已調撥':'前一天已調撥・延遲 '+(n-1)+' 天';}
+function renderOldMv(){
+  const act=OLDMV.filter(x=>x.kind!=='wait'), n=act.length, b1=$('old-badge'), b2=$('oldmv-badge');
+  [b1,b2].forEach(b=>{b.textContent=n;b.hidden=!n;});
+  const st=$('f-store').value, keepId=($('oldmv-id')||{}).value||'', keepCode=($('oldmv-code')||{}).value||'';
+  if(!st){$('oldmv-body').innerHTML='<p class="sub">選好門市以後，這裡會列出本店要打包送出、要點收的舊機。</p>';return;}
+  if(!OLDMV.length){$('oldmv-body').innerHTML='<p class="sub">✅ '+esc(st)+'店目前沒有要打包或點收的舊機。</p>';return;}
+  const card=x=>{
+    const late=(x.days||0)>=2;
+    if(x.kind==='send') return '<div class="agree" style="margin-bottom:8px"><div>📤 <b>調撥中：'+esc(x.no)+' '+esc(x.model)+' → '+esc(x.to)+'店</b><br><small>'+oldLag(x)+'。請今天打包送出，送出後按下面的鈕。</small></div><div class="actions"><button type="button" class="primary" data-oldr="'+x.r+'" data-oldk="send">已完成打包送件</button></div><small>按了才能列印、送出今天的日結單</small></div>';
+    if(x.kind==='recv') return '<div class="agree" style="margin-bottom:8px'+(late?';border-color:#e02424':'')+'"><div>📥 <b>未點收：1 台舊機，從 '+esc(x.from)+'店調來</b><br><b>'+esc(x.no)+' '+esc(x.model)+'</b>　<small>'+oldLag(x)+'</small></div><div class="actions"><button type="button" class="primary" data-oldr="'+x.r+'" data-oldk="recv">收到了</button></div><small>'+(x.block?'還沒收到請打給總部；沒點收不能送出今天的日結單':'今天還沒到沒關係，明天結帳前要按')+'</small></div>';
+    return '<div class="sub" style="margin-bottom:8px">🚚 已送出 '+esc(x.no)+' '+esc(x.model)+' → '+esc(x.to)+'店，等對方點收　<small>'+oldLag(x)+'</small></div>';
+  };
+  $('oldmv-body').innerHTML=OLDMV.map(card).join('')+(n?'<div class="two"><label class="field"><span>按的人（大禾登入代碼）</span><input type="text" id="oldmv-id" inputmode="numeric" autocomplete="off"></label><label class="field"><span>你的日結單密碼</span><input type="password" id="oldmv-code" autocomplete="one-time-code"></label></div>':'');
+  if(n){$('oldmv-id').value=keepId||$('f-byId').value.trim(); $('oldmv-code').value=keepCode;}
+}
+$('oldmv-body').addEventListener('click',e=>{
+  const r=e.target.dataset.oldr, k=e.target.dataset.oldk; if(!r) return;
+  busy(e.target,async()=>{
+    const id=$('oldmv-id').value.trim(), code=$('oldmv-code').value;
+    if(!id||!code) throw new Error('請輸入勾選人的登入代碼和密碼');
+    const j=await api({action:'oldDone',store:$('f-store').value,r:Number(r),kind:k,id,code});
+    OLDMV=j.list||[]; renderOldMv(); live(); toast(k==='send'?'已記下：已完成打包送件':'已點收，這台現在算在本店了');
+  });
+});
+$('tab-old').addEventListener('click',()=>setTimeout(()=>$('oldmv').scrollIntoView({block:'start',behavior:'smooth'}),60));
 let CARRY=null; /* null＝還沒查；[]＝都補登完了；[{id,date,amt,due}] */
 const yest=()=>{const t=new Date();t.setDate(t.getDate()-1);return ymd(t);};
 let DEMO_CARRY=[{id:'示範-昨天',store:'陽明',date:yest(),amt:64000,paid:0,due:nextBiz(yest())}];
@@ -1754,6 +1796,7 @@ function toast(m){const t=$('toast');t.textContent=m;t.hidden=false;clearTimeout
 /* 還沒完成的項目，全部列出來。pre=true：只看「已存入完成」那一格以上的（打勾前先檢查） */
 function issues(pre){
   const r=readForm(), a=[], total=r.posBack+r.etuBack;
+  oldMvIssues().forEach(m=>a.push(m));
   if(!$('f-date').value) a.push('營業日還沒選');
   if(!$('f-store').value) a.push('最上面的門市還沒選');
   else if(isSup()&&SUP!==$('f-store').value) a.push('最上面要先回答「今天是不是在這家店支援」');
@@ -2231,7 +2274,7 @@ window.addEventListener('beforeprint',()=>{if(PMODE==='sum'&&HSUM)buildSum();els
 
 $('demo').hidden=!!API_URL;
 $('e-date').value=ymd(new Date());
-loadDraft(); renderWx(); renderCrew(); homeAsk(); renderCarry(); renderExpForm(); live(); route(); loadCarry();
+loadDraft(); renderWx(); renderCrew(); homeAsk(); renderCarry(); renderExpForm(); live(); route(); loadCarry(); loadOldMv();
 if(API_URL&&STAFF&&!STAFF.homes&&$('f-byId').value.trim()) loadStaff(); /* 改版前存的草稿：補上所屬門市 */
 </script>
 <!-- 2026/12/06 切換成新版；卡住時可以回舊版 -->
@@ -3276,6 +3319,30 @@ body .mcard:active{transform:translateY(2px)}
   dlg.addEventListener('click',e=>{if(e.target===dlg) close();});
   /* 登出（或自動登出）時把清單和視窗清掉 */
   try{new MutationObserver(()=>{if($('view-hq').classList.contains('v17-hq-out')){$('v19-out').innerHTML=''; L=[]; close();}}).observe($('view-hq'),{attributes:true,attributeFilter:['class']});}catch(e){}
+})();
+</script>
+<script>
+document.getElementById('oldbox-open').addEventListener('click',function(){var st=(document.getElementById('f-store')||{}).value||'';window.open("https://script.google.com/macros/s/AKfycby9S8aJazR5TmLd5HYWjyPtePyeO7--P3c1RhAQQ0APCOnnbmv8yozv0jQZ2NBwmdou/exec"+(st?'?store='+encodeURIComponent(st):''),'_blank')});
+</script>
+<script>
+/* v21b：每個代碼、密碼格都寫清楚要打什麼、幾碼 */
+(function(){
+  function tip(el){
+    if(el.dataset.tip) return; el.dataset.tip=1;
+    var id=el.id||'', pw=el.type==='password', lab=el.closest('label'), sp=lab&&lab.querySelector('span');
+    var isId=!pw&&(/-id$/.test(id)||/登入代碼/.test(lab?lab.textContent:''));
+    if(!pw&&!isId) return;
+    if(el.placeholder&&el.placeholder.indexOf('示範')>=0) return;
+    if(isId){ el.placeholder='＊＊＊＊＊（5 碼數字）'; el.maxLength=5; }
+    else if(/ac-new/.test(id)){ el.placeholder='＊＊＊＊＊＊（至少 6 碼）'; }
+    else { el.placeholder='＊＊＊＊＊＊（個人密碼，至少 6 碼）'; }
+    var note=document.createElement('small');
+    note.style.cssText='display:block;color:#8a8f98;font-size:12px;margin-top:2px;font-weight:normal';
+    note.textContent=isId?'大禾登入代碼，5 碼數字，不是員工編號':(/ac-new/.test(id)?'':'日結單的個人密碼（至少 6 碼），不是總部密碼');
+    if(note.textContent) el.insertAdjacentElement('afterend',note);
+  }
+  function run(){ document.querySelectorAll('input').forEach(tip); }
+  run(); new MutationObserver(run).observe(document.body,{childList:true,subtree:true});
 })();
 </script>
 </body>
