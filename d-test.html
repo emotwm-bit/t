@@ -3373,5 +3373,120 @@ document.getElementById('oldbox-open').addEventListener('click',function(){var s
   run(); new MutationObserver(run).observe(document.body,{childList:true,subtree:true});
 })();
 </script>
+<!-- ===== v23（2026/12/15 總經理）：存檔轉圈（10%→100%→打勾）；日結單「送出狀態列」，暫存不等於送出；主管放行後跳出「正式送出」；沒送出就要離開會提醒 ===== -->
+<style id="v23-css">
+#v23-ring{position:fixed;inset:0;z-index:210;display:grid;place-items:center;background:rgba(23,48,31,.32)}
+#v23-ring[hidden],#v23-go[hidden],#v23-bar[hidden]{display:none}
+#v23-ring .card{background:#fff;border:2px solid #17301F;border-bottom-width:6px;border-radius:16px;padding:22px 30px;display:flex;flex-direction:column;align-items:center;gap:8px;min-width:250px;max-width:340px}
+#v23-ring svg{width:128px;height:128px}
+#v23-ring .trk{fill:none;stroke:#DDE6DF;stroke-width:9}
+#v23-ring .arc{fill:none;stroke:#1E6B3A;stroke-width:9;stroke-linecap:round;transform:rotate(-90deg);transform-origin:60px 60px;stroke-dasharray:326.73;stroke-dashoffset:326.73;transition:stroke-dashoffset .18s linear}
+#v23-ring .disc{fill:#1E6B3A;opacity:0;transition:opacity .2s}
+#v23-ring .tick{fill:none;stroke:#fff;stroke-width:9;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:70;stroke-dashoffset:70}
+#v23-ring .pct{font-size:26px;font-weight:900;fill:#17301F;text-anchor:middle;dominant-baseline:central}
+#v23-ring.done .disc{opacity:1}
+#v23-ring.done .pct{opacity:0}
+#v23-ring.done .tick{animation:v23draw .4s .1s ease-out forwards}
+#v23-ring .t{font-size:22px;font-weight:900;color:#17301F;text-align:center}
+#v23-ring .s{font-size:15px;color:#7a4b00;font-weight:700;text-align:center}
+@keyframes v23draw{to{stroke-dashoffset:0}}
+body.v23-on #v17-ok,body.v23-on #v17-wait{display:none!important}
+#v23-bar{position:sticky;top:58px;z-index:29;margin:0 0 8px;padding:10px 14px;border:2px solid #17301F;border-bottom-width:5px;border-radius:14px;display:flex;flex-wrap:wrap;align-items:center;gap:10px;font-weight:900;font-size:17px}
+#v23-bar small{display:block;font-weight:700;font-size:13px}
+#v23-bar .tx{flex:1;min-width:220px}
+#v23-bar button{min-height:46px;padding:0 18px;border-radius:12px;border:2px solid #17301F;background:#17301F;color:#fff;font-size:17px;font-weight:900;cursor:pointer}
+#v23-bar.s0{background:#FFF3C4;color:#7a4b00}
+#v23-bar.s1{background:#FFE2BF;color:#7a3b00}
+#v23-bar.s2{background:#FFD9D6;color:#8a1010;animation:v23blink 1.2s ease-in-out infinite}
+#v23-bar.s3{background:#DDF3E3;color:#17301F}
+@keyframes v23blink{50%{box-shadow:0 0 0 5px rgba(224,36,36,.35)}}
+#v23-go{position:fixed;inset:0;z-index:205;display:grid;place-items:center;background:rgba(23,48,31,.45)}
+#v23-go .card{background:#fff;border:3px solid #e02424;border-bottom-width:7px;border-radius:18px;padding:24px 26px;max-width:420px;text-align:center;display:flex;flex-direction:column;gap:12px}
+#v23-go h2{margin:0;font-size:24px;color:#8a1010}
+#v23-go p{margin:0;font-size:16px;font-weight:700;color:#17301F}
+#v23-go .big{min-height:64px;border-radius:14px;border:2px solid #17301F;background:#1E6B3A;color:#fff;font-size:22px;font-weight:900;cursor:pointer}
+#v23-go .later{background:none;border:0;color:#55665A;font-size:14px;text-decoration:underline;cursor:pointer}
+@media (prefers-reduced-motion:reduce){#v23-bar.s2{animation:none}#v23-ring .arc{transition:none}}
+@media print{#v23-bar,#v23-ring,#v23-go{display:none!important}}
+</style>
+<div id="v23-ring" hidden role="status" aria-live="polite"><div class="card"><svg viewBox="0 0 120 120" aria-hidden="true"><circle class="trk" cx="60" cy="60" r="52"/><circle class="arc" cx="60" cy="60" r="52"/><circle class="disc" cx="60" cy="60" r="56"/><path class="tick" d="M36 62l16 16 32-36"/><text class="pct" x="60" y="60">10%</text></svg><div class="t"></div><div class="s"></div></div></div>
+<div id="v23-go" hidden role="alertdialog" aria-labelledby="v23-go-h"><div class="card"><h2 id="v23-go-h">🔑 主管已放行<br>還差最後一步</h2><p id="v23-go-p"></p><button type="button" class="big" id="v23-go-ok">按這裡 正式送出</button><button type="button" class="later" id="v23-go-x">先不要，我還要改</button></div></div>
+<script id="v23-js">
+(function(){
+  const $=id=>document.getElementById(id), F=$('form'); if(!F||$('v23-bar')) return;
+
+  /* ---------- 1. 存檔轉圈：10% 開始，一路跑到 100%，成功才打勾 ---------- */
+  const LAB={submit:['送主管覆核中','已送主管覆核','還沒完成：主管放行後，要回來按「正式送出」'],finalize:['正式送出中','已正式送出',''],review:['主管放行中','已完成',''],
+    expNew:['支出單存檔中','支出單已存檔','等主管放行'],expReview:['處理中','已完成',''],expReviewAll:['放行中','已放行',''],expVoid:['作廢中','已作廢',''],
+    hqNew:['存檔中','已入帳',''],deposit:['補登中','已補登存款',''],setcode:['儲存中','密碼已儲存',''],hqExpEdit:['更正中','已更正',''],hqExpVoid:['作廢中','已作廢',''],
+    hqPaid:['補登中','已補登',''],reopen:['處理中','已開放修改',''],oldDone:['儲存中','已儲存',''],admStaff:['儲存中','已儲存',''],admRole:['儲存中','已儲存','']};
+  const ring=$('v23-ring'), arc=ring.querySelector('.arc'), pctEl=ring.querySelector('.pct'), C=326.73;
+  let busyN=0, pct=0, tick=0, hideT=0;
+  const setPct=p=>{pct=p; arc.style.strokeDashoffset=String(C*(1-p/100)); pctEl.textContent=Math.round(p)+'%';};
+  function ringHide(){clearInterval(tick); clearTimeout(hideT); ring.hidden=true; ring.classList.remove('done'); document.body.classList.remove('v23-on');}
+  function ringShow(act){
+    clearInterval(tick); clearTimeout(hideT); ring.classList.remove('done'); document.body.classList.add('v23-on');
+    ring.querySelector('.t').textContent=LAB[act][0]; ring.querySelector('.s').textContent='請不要關掉這一頁';
+    setPct(10); ring.hidden=false;
+    tick=setInterval(()=>{ if(pct<95) setPct(pct+(pct<60?5:pct<85?2:1)); },200);
+  }
+  function ringDone(act){
+    clearInterval(tick); setPct(100);
+    setTimeout(()=>{ring.classList.add('done'); ring.querySelector('.t').textContent=LAB[act][1]; ring.querySelector('.s').textContent=LAB[act][2];},200);
+    hideT=setTimeout(ringHide, LAB[act][2]?3200:1900);
+  }
+  ring.addEventListener('click',()=>{if(ring.classList.contains('done')) ringHide();});
+  const fetch0=window.fetch.bind(window);
+  window.fetch=async function(url,opt){
+    let act='';
+    try{ if(typeof API_URL==='string'&&API_URL&&url===API_URL&&opt&&typeof opt.body==='string') act=(JSON.parse(opt.body)||{}).action||''; }catch(e){}
+    if(!LAB[act]) return fetch0(url,opt);
+    busyN++; if(busyN===1) ringShow(act);
+    let ok=false;
+    try{ const res=await fetch0(url,opt); try{ok=!!(await res.clone().json()).ok;}catch(e){} return res; }
+    finally{ busyN=Math.max(0,busyN-1); if(!busyN){ if(ok) ringDone(act); else ringHide(); } }
+  };
+
+  /* ---------- 2. 送出狀態列：暫存不等於送出 ---------- */
+  const bar=document.createElement('div'); bar.id='v23-bar'; bar.setAttribute('role','status');
+  bar.innerHTML='<div class="tx"><span id="v23-bar-t"></span><small id="v23-bar-s"></small></div><button type="button" id="v23-bar-b" hidden></button>';
+  const steps=$('v17-steps'); if(steps) steps.after(bar); else F.prepend(bar);
+  const today=()=>ymd(new Date()), md=d=>String(d||'').slice(5).replace('-','/');
+  const toEnd=()=>{const t=$('st3')||$('btn-send'); if(t) t.scrollIntoView({block:'center',behavior:'smooth'});};
+  let lastSt='', goShown='';
+  function barDraw(){
+    const f=FLOW, d=$('f-date').value, st=$('f-store').value, t=$('v23-bar-t'), s=$('v23-bar-s'), b=$('v23-bar-b');
+    let any=false; try{any=hasNums();}catch(e){}
+    const old=d&&d<today()?'（這是 '+md(d)+' 的，不是今天的）':'';
+    b.hidden=true; b.onclick=null;
+    if(steps) bar.style.top=steps.offsetHeight+'px';
+    if(f.final){bar.className='s3'; t.textContent='✅ '+st+'店 '+md(d)+' 日結單已正式送出'; s.textContent=f.id?'報表編號 '+f.id:''; bar.hidden=false;}
+    else if(f.status==='已覆核'){bar.className='s2'; t.textContent='🔑 主管已放行，還差最後一步：正式送出'+old; s.textContent='沒有按「正式送出」，總部收不到這一張。'; b.hidden=false; b.textContent='正式送出'; b.onclick=()=>$('btn-send').click(); bar.hidden=false;}
+    else if(f.status==='待覆核'){bar.className='s1'; t.textContent='⏳ 已送主管，等主管放行'+old; s.textContent='主管放行後，這裡會變紅色，還要再按一次「正式送出」才算完成。請不要關掉這一頁。'; b.hidden=false; b.textContent='去看進度'; b.onclick=toEnd; bar.hidden=false;}
+    else if(f.status==='已退回'){bar.className='s2'; t.textContent='✕ 主管退回了，這張還沒送出'+old; s.textContent='修改後要重新列印、重新送主管覆核。'; b.hidden=false; b.textContent='去處理'; b.onclick=toEnd; bar.hidden=false;}
+    else if(any||f.printed){bar.className='s0'; t.textContent='📝 這張還沒送出，現在只是暫存'+old; s.textContent=f.printed?'已列印。還要：② 送主管覆核 → ③ 正式送出。':'填完要：① 列印 → ② 送主管覆核 → ③ 正式送出，三步都做完才算交。'; b.hidden=false; b.textContent='去送出'; b.onclick=toEnd; bar.hidden=false;}
+    else bar.hidden=true;
+    /* 主管一放行就跳出大視窗（同一張只跳一次；按「先不要」就不再跳，狀態列還是紅的） */
+    if(f.status==='已覆核'&&!f.final&&f.id&&goShown!==f.id&&document.body.dataset.view==='fill'){goShown=f.id; $('v23-go-p').textContent=st+'店 '+md(d)+' 的日結單主管已經放行。按下面的鈕才算交出去，送出後不能再改。'; $('v23-go').hidden=false;}
+    if(f.final||f.status!=='已覆核') $('v23-go').hidden=true;
+    lastSt=f.status;
+  }
+  $('v23-go-ok').addEventListener('click',()=>{$('v23-go').hidden=true; $('btn-send').click();});
+  $('v23-go-x').addEventListener('click',()=>{$('v23-go').hidden=true;});
+  const rf0=renderFlow; renderFlow=function(){const r=rf0.apply(this,arguments); try{barDraw();}catch(e){} return r;};
+  F.addEventListener('input',()=>{try{barDraw();}catch(e){}});
+  F.addEventListener('change',()=>{try{barDraw();}catch(e){}});
+  window.addEventListener('hashchange',()=>setTimeout(()=>{try{barDraw();}catch(e){}},50));
+  setTimeout(()=>{try{barDraw();}catch(e){}},600);
+
+  /* 雲端暫存那一行小字：講清楚「暫存不是送出」 */
+  try{const cs0=cloudSt; cloudSt=function(t,bad){return cs0(t&&/^☁️ 已暫存/.test(t)&&!FLOW.final?t+'　⚠️ 暫存不是送出：還要做完「列印 → 送主管覆核 → 正式送出」。':t,bad);};}catch(e){}
+
+  /* ---------- 3. 沒送出就要關掉、離開這一頁：瀏覽器會先問一次 ---------- */
+  window.addEventListener('beforeunload',e=>{
+    try{ if(typeof API_URL==='string'&&API_URL&&!FLOW.final&&(FLOW.id||FLOW.printed)){e.preventDefault(); e.returnValue='';} }catch(_){}
+  });
+})();
+</script>
 </body>
 </html>
