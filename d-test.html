@@ -1253,13 +1253,13 @@ function renderExtra(){
   $('e-extra').innerHTML=x==='門號補貼'?'<div class="blk k-pre"><div class="h">門號補貼</div>'
       +'<div class="field"><span>補貼種類（點一個）</span><div class="chips" id="e-sub">'+chipsOf(SUBSIDY,E.sub,'sub')+'</div></div>'
       +F('e-plan','方案（例：NP1399 24 個月）')+F('e-sale','銷貨單號（有就填）')+'</div>'
-    :x==='現金進貨'?'<div class="blk k-cash"><div class="h">現金進貨</div>'+F('e-vendor','廠商')+F('e-model','機型（含容量、顏色）')+F('e-imei','IMEI（15 碼，有就填）','','numeric')
+    :x==='現金進貨'?'<div class="blk k-cash"><div class="h">現金進貨</div>'+F('e-vendor','廠商')+F('e-model','機型（含容量、顏色）')+F('e-imei','IMEI（有就填，請照手機上顯示的填正確）','','numeric')
       +'<label class="field"><span>🔑 代訂主管（是哪一位主管幫忙叫貨的）</span><select id="e-mgr"><option value="">'+(MGRS?'請選擇':'先填上面的開單人登入代碼')+'</option>'+(MGRS||[]).map(m=>'<option>'+esc(m)+'</option>').join('')+'</select></label>'
       +'</div>'
     :x===OLD?'<div class="blk k-cash"><div class="h">📱 舊機回收</div>'
       +'<div class="note">倚盟收的舊機，收到後要送回總部。</div>'
       +'<div class="field"><span>回收給誰（點一個）</span><div class="chips" id="e-to">'+chipsOf(OLD_TO,E.to,'to')+'</div></div>'
-      +F('e-model','舊機機型（含容量、顏色）')+F('e-imei','舊機 IMEI（15 碼）','','numeric')
+      +F('e-model','舊機機型（含容量、顏色）')+F('e-imei','舊機 IMEI（請照手機上顯示的填正確，不限 15 碼）','','numeric')
       +'<div class="sub">上面的「客戶門號」「客戶姓名」填賣舊機的客人。下面的金額填付給客人的現金，並拍一張「看得到金額」的照片。試用期客人不用簽名。</div></div>'
     :x==='退款'?'<div class="blk k-dep"><div class="h">退款</div>'+F('e-sale','原銷貨單號')+F('e-reason','退款原因')+'</div>'
     :x==='其他費用'?'<div class="blk k-swap"><div class="h">其他費用</div>'+F('e-other','費用項目名稱（自己打，例：停車費、鑰匙複製）')+'</div>'
@@ -1287,12 +1287,12 @@ function slipOf(){
   if(CUST_CATS.includes(b.cat)){b.phone=val('e-phone');b.custName=val('e-cname');b.forWho='本店';
     if(!/^09\d{8}$/.test(b.phone)) return '客戶門號要填 09 開頭的 10 碼'; if(!b.custName) return '請填客戶姓名';}
   if(old){const m=val('e-model').slice(0,40), im=val('e-imei');
-    if(!E.to) return '請點這台舊機回收給誰（創宇、台哥大、倚盟）'; if(!m) return '請填舊機機型'; if(!/^\d{15}$/.test(im)) return '舊機 IMEI 要填 15 碼數字';
+    if(!E.to) return '請點這台舊機回收給誰（創宇、台哥大、倚盟）'; if(!m) return '請填舊機機型'; if(!im) return '請填舊機 IMEI（照手機上顯示的填正確）';
     if(!EPHOTO) return '舊機回收要拍一張看得到金額的照片';
     b.why=('【'+OLD+'-'+E.to+'】'+m+'｜IMEI '+im+(b.why?'｜'+b.why:'')).slice(0,200);}
   if(b.cat==='門號補貼'){b.subsidy=E.sub;b.plan=val('e-plan');b.saleNo=val('e-sale'); if(!b.subsidy) return '請點補貼種類';}
   if(b.cat==='現金進貨'){b.vendor=val('e-vendor');b.model=val('e-model');b.imei=val('e-imei');b.mgr=val('e-mgr');
-    if(!b.vendor||!b.model) return '現金進貨要填廠商和機型'; if(b.imei&&!/^\d{14,16}$/.test(b.imei)) return 'IMEI 要填 15 碼數字'; if(!b.mgr) return '請選代訂主管';}
+    if(!b.vendor||!b.model) return '現金進貨要填廠商和機型'; if(!b.mgr) return '請選代訂主管';}
   if(b.cat==='退款'){b.saleNo=val('e-sale');b.reason=val('e-reason'); if(!b.saleNo||!b.reason) return '退款要填原銷貨單號和原因';}
   if(b.cat==='其他費用'){const o=val('e-other').slice(0,30); if(!o) return '其他費用要自己打費用項目名稱'; b.why='【'+o+'】'+b.why;}
   if(b.cat==='運費'){b.route=val('e-route'); if(!b.route) return '運費要寫從哪到哪、送什麼';}
