@@ -1285,8 +1285,8 @@ function renderExtra(){
       +'<label class="field"><span>🔑 代訂主管（是哪一位主管幫忙叫貨的）</span><select id="e-mgr"><option value="">'+(MGRS?'請選擇':'先填上面的開單人登入代碼')+'</option>'+(MGRS||[]).map(m=>'<option>'+esc(m)+'</option>').join('')+'</select></label>'
       +'</div>'
     :x===OLD?'<div class="blk k-cash"><div class="h">📱 舊機回收</div>'
-      +'<div class="note">倚盟收的舊機，收到後要送回總部。</div>'
       +'<div class="field"><span>回收給誰（點一個）</span><div class="chips" id="e-to">'+oldToChips()+'</div></div>'
+      +'<div class="note" id="e-old-tip"'+(E.to===OLD_SELF?'':' hidden')+' style="background:#E3F0FF;color:#0B3D91;font-weight:700">📱 記得打包完成，兩天內回送總部。</div>'
       +'<label class="field"><span>舊機機型（含容量）</span><input type="text" id="e-model" maxlength="60" autocomplete="off" placeholder="打簡碼，會自動帶出"></label><div id="e-model-sug" hidden></div>'
       +F('e-imei','舊機 IMEI（照手機上顯示的填）')+'<div class="st fail" id="e-imei-st" hidden></div></div>'
     :x==='退款'?'<div class="blk k-dep"><div class="h">退款</div>'+F('e-sale','原銷貨單號')+F('e-reason','退款原因')+'</div>'
@@ -1360,7 +1360,7 @@ $('e-extra').addEventListener('change',e=>{if(e.target&&e.target.id==='e-imei') 
 $('e-extra').addEventListener('input',e=>{if(e.target&&e.target.id==='e-model'){oldModelSug();return;} if(e.target&&e.target.id==='e-imei'&&E.cat===OLD){const st=$('e-imei-st'); if(st&&e.target.value){st.hidden=true;}}});
 $('e-for').addEventListener('click',e=>{const c=e.target.dataset.for;if(!c)return;E.forWho=c==='本店'?'本店':'分攤';renderExpForm();});
 $('e-doc').addEventListener('click',e=>{const c=e.target.dataset.doc;if(!c)return;E.doc=c;renderExpForm();});
-$('e-extra').addEventListener('click',e=>{const md=e.target.dataset.model; if(md){$('e-model').value=md; $('e-model-sug').hidden=true; $('e-model-sug').innerHTML=''; return;} const t=e.target.dataset.to;if(t){E.to=t;$('e-to').innerHTML=oldToChips();$('e-save').textContent=t===OLD_SELF?OLD_SAVE:'支出單存檔';return;}const c=e.target.dataset.sub;if(!c)return;E.sub=c;$('e-sub').innerHTML=chipsOf(SUBSIDY,E.sub,'sub');});
+$('e-extra').addEventListener('click',e=>{const md=e.target.dataset.model; if(md){$('e-model').value=md; $('e-model-sug').hidden=true; $('e-model-sug').innerHTML=''; return;} const t=e.target.dataset.to;if(t){E.to=t;$('e-to').innerHTML=oldToChips();$('e-save').textContent=t===OLD_SELF?OLD_SAVE:'支出單存檔';if($('e-old-tip'))$('e-old-tip').hidden=t!==OLD_SELF;return;}const c=e.target.dataset.sub;if(!c)return;E.sub=c;$('e-sub').innerHTML=chipsOf(SUBSIDY,E.sub,'sub');});
 $('e-split').addEventListener('input',splitUi); $('e-amt').addEventListener('input',()=>{splitUi();custUi();});
 $('e-mode').addEventListener('click',e=>{const c=e.target.dataset.mode;if(!c||c===E.mode)return;E.mode=c;E.cat='';E.sub='';E.to='';E.forWho='本店';renderExpForm();renderExtra();});
 async function checkCode(){
@@ -3361,6 +3361,28 @@ body .mcard:active{transform:translateY(2px)}
 })();
 </script>
 <script>
+/* v26（2026/12/15 總經理）：「開立支出單」分頁右上角一個藍色小標籤「已開 N」＝這家店今天已經開了幾張支出單（作廢的不算），晚上結帳的人一看就知道有幾張。
+   張數要用登入代碼才查得到：日報表的填寫人或支出單的開單人填了代碼就會出現，之後每 90 秒、切分頁、存檔後自動更新 */
+(function(){
+  var tab=document.getElementById('tab-exp'); if(!tab||typeof fetchDay!=='function') return;
+  var css=document.createElement('style'); css.textContent='#tab-exp{position:relative}#exp-badge{position:absolute;top:-10px;right:-6px;height:24px;padding:0 9px;border-radius:12px;background:#1F6FEB;color:#fff;font-size:13px;font-weight:900;display:grid;place-items:center;box-shadow:0 0 0 3px #fff;line-height:1;white-space:nowrap;pointer-events:none}#exp-badge[hidden]{display:none}@media print{#exp-badge{display:none}}';
+  document.head.appendChild(css);
+  var bd=document.createElement('b'); bd.id='exp-badge'; bd.hidden=true; tab.appendChild(bd);
+  var today=function(){return ymd(new Date());}, last={store:'',day:'',n:0};
+  function paint(){var ok=last.day===today()&&last.n>0; bd.hidden=!ok; bd.textContent=ok?'已開 '+last.n:''; if(ok) bd.title=last.store+'店今天已開 '+last.n+' 張支出單';}
+  var f0=fetchDay;
+  fetchDay=async function(store,date,id){var list=await f0(store,date,id); try{if(date===today()&&store){last={store:store,day:date,n:(list||[]).filter(function(x){return x.status!=='已作廢';}).length}; paint();}}catch(e){} return list;};
+  function v(id){var e=document.getElementById(id); return e?String(e.value||'').trim():'';}
+  async function refresh(){
+    if(document.hidden) return;
+    var onExp=location.hash==='#exp', store=(onExp?v('e-store'):'')||v('f-store')||v('e-store')||last.store, id=(onExp?v('e-id'):'')||v('f-byId')||v('e-id');
+    if(!store||(API_URL&&!id)){paint();return;}
+    try{await fetchDay(store,today(),id);}catch(e){}
+  }
+  setInterval(refresh,90000); window.addEventListener('hashchange',function(){setTimeout(refresh,300);}); document.addEventListener('visibilitychange',refresh);
+  ['f-byId','e-id','f-store','e-store'].forEach(function(k){var e=document.getElementById(k); if(e) e.addEventListener('change',function(){setTimeout(refresh,600);});});
+  setTimeout(refresh,2500);
+})();
 /* v25（2026/12/15 總經理）：打開循環箱不再另開分頁（平板上回不來）。改成蓋在日結單上面的一整頁，右上角一顆「回到門市日結單」，按了就回到剛才的畫面，填到一半的東西都在 */
 (function(){
   var BOX="https://script.google.com/macros/s/AKfycby9S8aJazR5TmLd5HYWjyPtePyeO7--P3c1RhAQQ0APCOnnbmv8yozv0jQZ2NBwmdou/exec";
