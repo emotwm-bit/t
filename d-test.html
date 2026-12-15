@@ -829,10 +829,30 @@ const CUST_CATS=['門號補貼','退款','客戶其他']; /* 客戶支出：錢�
 const CATS=['運費','電話費','印刷文具','修繕清潔','水與雜支','員工福利','交際禮品','系統與軟體','差旅','其他費用','現金進貨','代墊'];
 /* v18（2026/12/09 總經理）：舊機回收。後端還沒有這個分類，先用「客戶其他」存檔，事由開頭帶【舊機回收-回收給誰】、機型、IMEI，之後後端加正式分類時照這個開頭找得回來 */
 const OLD='舊機回收', OLD_TO=['創宇','台哥大','倚盟'];
-const OLD_RE=/舊機|就機|抽屜機|創宇/, OLD_MSG='這張看起來是舊機回收。請改點「👤 客戶支出」→「📱 舊機回收」，再選回收給誰（創宇、台哥大、倚盟）。這樣倚盟收的舊機才會自動進舊機循環箱。';
+/* v22（2026/12/15 總經理）：倚盟的按鍵寫「倚盟循環箱」（存進去的字仍是「倚盟」，後端、循環箱、舊單都照舊）；機型清單跟循環箱公告價同一份；IMEI 不限 15 碼、同一個 IMEI 只能開一次 */
+const OLD_SELF='倚盟', OLD_SAVE='支出單存檔＋同步進入循環箱';
+const oldToChips=()=>OLD_TO.map(x=>'<button type="button" class="chip" data-to="'+x+'" aria-pressed="'+(E.to===x)+'">'+(x===OLD_SELF?'倚盟循環箱':x)+'</button>').join('');
+const imeiClean=v=>String(v||'').toUpperCase().replace(/[^0-9A-Z]/g,'');
+let OLD_MODELS=null, OLD_DUP={};
+/* 後端還沒換新版時（沒有 oldModels 這個動作）：單據照舊送「收據」並在補充說明註明、IMEI 只收數字、IMEI 重複先不查、機型清單是空的。後端一換版，網頁不用改就自動用新的 */
+let BE19=API_URL?null:true;
+async function be19(){if(BE19!==null) return BE19; try{const j=await api({action:'oldModels'}); BE19=true; if(j.list&&j.list.length) OLD_MODELS=j.list;}catch(e){if(/不支援/.test(String(e&&e.message))) BE19=false; else return false;} return BE19;}
+async function oldModelsLoad(){const dl=$('e-model-list'); if(!dl) return; const fill=()=>{dl.innerHTML=(OLD_MODELS||[]).map(m=>'<option value="'+esc(m)+'"></option>').join('');};
+  if(OLD_MODELS){fill();return;} if(!API_URL){OLD_MODELS=['APPLE iPhone 13_128G(5G)','APPLE iPhone 14_128G(5G)','Samsung Galaxy A55_8GB/256GB(5G)','OPPO Reno10 Pro_12G/256G(5G)'];fill();return;}
+  await be19(); if(OLD_MODELS) fill();}
+/* 同一個 IMEI 已經開過單或已經在循環箱：清掉、不給存。後端存檔時會再擋一次 */
+async function oldImeiCheck(){const el=$('e-imei'), st=$('e-imei-st'); if(!el||!st||E.cat!==OLD) return; const im=imeiClean(el.value); el.value=im; if(!im){return;}
+  let msg=OLD_DUP[im];
+  if(!(await be19())) return;
+  if(msg===undefined){try{if(API_URL){const j=await api({action:'oldImei',imei:im}); msg=j.dup?j.msg:'';} else {const RE=/^【舊機回收-[^】]+】[^｜]*｜IMEI\s*([0-9A-Za-z]+)/; const hit=DEMO_EXP.find(x=>['待放行','已放行','已入帳'].includes(x.status)&&(RE.exec(String(x.why||''))||[])[1]===im); msg=hit?'這個 IMEI 已經有登錄在循環箱了（示範：'+hit.no+'）':'';} if(msg) OLD_DUP[im]=msg;}catch(e){return;}}
+  if(!$('e-imei')||imeiClean($('e-imei').value)!==im) return;
+  if(msg){$('e-imei').value=''; st.hidden=false; st.textContent='✗ '+im+'：'+msg+'。不能再開單。'; toast(msg);} else {st.hidden=true; st.textContent='';}}
+const OLD_RE=/舊機|就機|抽屜機|創宇/, OLD_MSG='這張看起來是舊機回收。請改點「👤 客戶支出」→「📱 舊機回收」，再選回收給誰（創宇、台哥大、倚盟循環箱）。這樣倚盟收的舊機才會自動進舊機循環箱。';
 const SUBSIDY=['手機折價','入帳單','入電資','吸收解約金','其他'];
 const SPLIT5='五家店平均分'; /* 管理部登打：一筆總額平均分給五家店 */
 const DOCS=['發票','收據','無'];
+/* v22（2026/12/15 總經理）：門市開的支出單一定有單據，拿掉「無」；客戶支出（含舊機回收）第一個選項是「支出單據＋客戶簽名」。總管理部登打照舊 */
+const DOC_SIGN='支出單據＋客戶簽名', DOCS_GEN=['發票','收據'], DOCS_CUST=[DOC_SIGN,'收據'], DOCS_ALL=['發票','收據',DOC_SIGN,'無'];
 const SPLIT=STORES.concat(['總部']);
 const UNITS=STORES.concat(['管理部']); /* 支出的所屬單位 */
 const NON=['現金進貨','退款','代墊']; /* 不算費用的支出 */
@@ -855,7 +875,7 @@ const GUIDE=[
   ['什麼時候開','只要從店裡的現金拿錢出去（運費、門號補貼、現金進貨、退款…），當下就到「開立支出單」分頁開一張，不用再手寫傳票。'],
   ['開單人和密碼','打自己的大禾登入代碼和密碼。第一次用，先按右上角的「👤 帳號設定」設定：自己設、自己記，至少 6 個字，只要設一次。忘記了請找主管或管理部重設。開支出單和主管放行用同一組，系統只存加密結果，總部也看不到。'],
   ['👤 客戶支出','錢是交到客人手上的（門號補貼、退款、其他要給客人的錢），先點「客戶支出」。要填客戶門號、客戶姓名、事由，客人在平板上簽收（畫面會顯示收到多少錢），承辦人再簽名。沒有客人簽名不能存檔。'],
-  ['📱 舊機回收','收客人的舊機、付現金給客人時用。先點「客戶支出」，再點「舊機回收」，選回收給誰（創宇、台哥大、倚盟），填客戶門號、姓名、舊機機型、IMEI、金額，拍一張看得到金額的照片。試用期客人不用簽名。倚盟收的舊機要送回總部。'],
+  ['📱 舊機回收','收客人的舊機、付現金給客人時用。先點「客戶支出」，再點「舊機回收」，選回收給誰（創宇、台哥大、倚盟循環箱），填客戶門號、姓名、舊機機型（從清單點選）、顏色、IMEI、金額，單據點「支出單據＋客戶簽名」，上傳單據照片。同一個 IMEI 只能開一次。點「倚盟循環箱」的，主管放行後會自動進循環箱，舊機要送回總部。'],
   ['分類','點一個分類。門號補貼要點補貼種類；現金進貨要填廠商、機型和「代訂主管」；退款要填原銷貨單號；運費要寫從哪到哪。上面都不是的，點「其他費用」，自己打費用項目名稱。'],
   ['金額填兩次','兩次要一樣，避免打錯。'],
   ['替誰付','本店的就點「本店」。替別家店或總部付的，點「替別家店或總部付」，再填各自多少錢。'],
@@ -1241,7 +1261,8 @@ function renderExpForm(){
   $('e-cats').innerHTML=chipsOf(isCust()?CUST_CATS.concat([OLD]):CATS,E.cat,'cat');
   $('e-cust').hidden=!isCust(); $('e-csig-box').hidden=!isCust()||E.cat===OLD; custUi();
   $('e-for').innerHTML=chipsOf(['本店','替別家店或總部付'],E.forWho==='分攤'?'替別家店或總部付':'本店','for');
-  $('e-doc').innerHTML=chipsOf(DOCS,E.doc,'doc');
+  {const dl=isCust()?DOCS_CUST:DOCS_GEN; if(!dl.includes(E.doc)) E.doc=''; $('e-doc').innerHTML=chipsOf(dl,E.doc,'doc');}
+  $('e-save').textContent=E.cat===OLD&&E.to===OLD_SELF?OLD_SAVE:'支出單存檔';
   $('e-for-box').hidden=E.cat==='代墊'||isCust();
   $('e-split-box').hidden=E.cat==='代墊'||E.forWho!=='分攤';
   if(!$('e-split').children.length) $('e-split').innerHTML=SPLIT.map((s,i)=>'<label class="tile"><span>'+s+'</span><input class="amt" type="text" inputmode="numeric" id="e-sp-'+i+'" autocomplete="off"></label>').join('');
@@ -1258,9 +1279,10 @@ function renderExtra(){
       +'</div>'
     :x===OLD?'<div class="blk k-cash"><div class="h">📱 舊機回收</div>'
       +'<div class="note">倚盟收的舊機，收到後要送回總部。</div>'
-      +'<div class="field"><span>回收給誰（點一個）</span><div class="chips" id="e-to">'+chipsOf(OLD_TO,E.to,'to')+'</div></div>'
-      +F('e-model','舊機機型（含容量、顏色）')+F('e-imei','舊機 IMEI（請照手機上顯示的填正確，不限 15 碼）','','numeric')
-      +'<div class="sub">上面的「客戶門號」「客戶姓名」填賣舊機的客人。下面的金額填付給客人的現金，並拍一張「看得到金額」的照片。試用期客人不用簽名。</div></div>'
+      +'<div class="field"><span>回收給誰（點一個）</span><div class="chips" id="e-to">'+oldToChips()+'</div></div>'
+      +'<label class="field"><span>舊機機型（含容量）<small class="hn">打幾個字，從跳出來的清單點選（跟循環箱同一份清單）</small></span><input type="text" id="e-model" list="e-model-list" maxlength="60" autocomplete="off"></label><datalist id="e-model-list"></datalist>'
+      +F('e-color','顏色')
+      +F('e-imei','舊機 IMEI（照手機上顯示的填）')+'<div class="st fail" id="e-imei-st" hidden></div></div>'
     :x==='退款'?'<div class="blk k-dep"><div class="h">退款</div>'+F('e-sale','原銷貨單號')+F('e-reason','退款原因')+'</div>'
     :x==='其他費用'?'<div class="blk k-swap"><div class="h">其他費用</div>'+F('e-other','費用項目名稱（自己打，例：停車費、鑰匙複製）')+'</div>'
     :x==='運費'?'<div class="blk k-swap"><div class="h">運費</div>'+F('e-route','從哪到哪、送什麼（例：仁雄→鼎山 手機殼）')+'</div>'
@@ -1286,10 +1308,12 @@ function slipOf(){
   if(!old&&OLD_RE.test(b.why)) return OLD_MSG;
   if(CUST_CATS.includes(b.cat)){b.phone=val('e-phone');b.custName=val('e-cname');b.forWho='本店';
     if(!/^09\d{8}$/.test(b.phone)) return '客戶門號要填 09 開頭的 10 碼'; if(!b.custName) return '請填客戶姓名';}
-  if(old){const m=val('e-model').slice(0,40), im=val('e-imei');
-    if(!E.to) return '請點這台舊機回收給誰（創宇、台哥大、倚盟）'; if(!m) return '請填舊機機型'; if(!im) return '請填舊機 IMEI（照手機上顯示的填正確）';
-    if(!EPHOTO) return '舊機回收要拍一張看得到金額的照片';
-    b.why=('【'+OLD+'-'+E.to+'】'+m+'｜IMEI '+im+(b.why?'｜'+b.why:'')).slice(0,200);}
+  if(old){const m=val('e-model').replace(/[｜【】]/g,' ').trim().slice(0,60), col=val('e-color').replace(/[｜【】]/g,' ').trim().slice(0,12), im=imeiClean(val('e-imei'));
+    if(!E.to) return '請點這台舊機回收給誰（創宇、台哥大、倚盟循環箱）'; if(!m) return '請填舊機機型'; if(!col) return '請填舊機顏色'; if(!im) return '請填舊機 IMEI（照手機上顯示的填正確）';
+    if(OLD_DUP[im]) return OLD_DUP[im];
+    if(BE19!==true&&/[A-Z]/.test(im)) return '這個序號有英文字，系統今天還不能收，請先聯絡總部';
+    if(!EPHOTO) return '舊機回收要上傳單據照片';
+    b.why=('【'+OLD+'-'+E.to+'】'+m+'｜IMEI '+im+'｜顏色：'+col+(b.why?'｜'+b.why:'')).slice(0,200);}
   if(b.cat==='門號補貼'){b.subsidy=E.sub;b.plan=val('e-plan');b.saleNo=val('e-sale'); if(!b.subsidy) return '請點補貼種類';}
   if(b.cat==='現金進貨'){b.vendor=val('e-vendor');b.model=val('e-model');b.imei=val('e-imei');b.mgr=val('e-mgr');
     if(!b.vendor||!b.model) return '現金進貨要填廠商和機型'; if(!b.mgr) return '請選代訂主管';}
@@ -1302,7 +1326,8 @@ function slipOf(){
   if(!b.why||/^【[^】]*】$/.test(b.why)) return '請寫事由';
   if(b.forWho==='分攤'){b.split={};SPLIT.forEach((s,i)=>{const a=n($('e-sp-'+i).value);if(a>0)b.split[s]=a;});
     if(Object.values(b.split).reduce((s,a)=>s+a,0)!==b.amt) return '分攤金額加起來要等於金額 '+fmt(b.amt);}
-  if(!b.doc) return '請點有沒有單據';
+  if(!b.doc) return '請點單據（點一個）';
+  if(b.doc===DOC_SIGN&&BE19!==true){b.doc='收據'; b.why=(b.why+'｜單據：'+DOC_SIGN).slice(0,200);}
   if(old){const c=$('e-csig'); padInit(c); const g=c.getContext('2d'); c.blank(); g.save(); g.fillStyle='#111'; g.font='bold 40px sans-serif'; g.textBaseline='middle'; g.fillText('舊機回收試用期：客人免簽名',30,120); g.restore(); c.dataset.ink='99'; b.csig=padData(c);}
   else if(CUST_CATS.includes(b.cat)){b.csig=padData($('e-csig')); if(!b.csig) return '客人還沒簽名';}
   if(!b.sig) return '承辦人（開單人）還沒簽名';
@@ -1324,10 +1349,12 @@ async function loadExpList(quiet){
       :'<p class="sub">'+esc(store)+'店 '+esc(when(date))+' 還沒有支出單。</p>';
   }catch(err){if(!quiet)toast(err.message);}
 }
-$('e-cats').addEventListener('click',e=>{const c=e.target.dataset.cat;if(!c)return;E.cat=c;E.sub='';E.to='';renderExpForm();renderExtra();});
+$('e-cats').addEventListener('click',e=>{const c=e.target.dataset.cat;if(!c)return;E.cat=c;E.sub='';E.to='';renderExpForm();renderExtra();if(c===OLD)oldModelsLoad();});
+$('e-extra').addEventListener('change',e=>{if(e.target&&e.target.id==='e-imei') oldImeiCheck();});
+$('e-extra').addEventListener('input',e=>{if(e.target&&e.target.id==='e-imei'&&E.cat===OLD){const st=$('e-imei-st'); if(st&&e.target.value){st.hidden=true;}}});
 $('e-for').addEventListener('click',e=>{const c=e.target.dataset.for;if(!c)return;E.forWho=c==='本店'?'本店':'分攤';renderExpForm();});
 $('e-doc').addEventListener('click',e=>{const c=e.target.dataset.doc;if(!c)return;E.doc=c;renderExpForm();});
-$('e-extra').addEventListener('click',e=>{const t=e.target.dataset.to;if(t){E.to=t;$('e-to').innerHTML=chipsOf(OLD_TO,E.to,'to');return;}const c=e.target.dataset.sub;if(!c)return;E.sub=c;$('e-sub').innerHTML=chipsOf(SUBSIDY,E.sub,'sub');});
+$('e-extra').addEventListener('click',e=>{const t=e.target.dataset.to;if(t){E.to=t;$('e-to').innerHTML=oldToChips();$('e-save').textContent=t===OLD_SELF?OLD_SAVE:'支出單存檔';return;}const c=e.target.dataset.sub;if(!c)return;E.sub=c;$('e-sub').innerHTML=chipsOf(SUBSIDY,E.sub,'sub');});
 $('e-split').addEventListener('input',splitUi); $('e-amt').addEventListener('input',()=>{splitUi();custUi();});
 $('e-mode').addEventListener('click',e=>{const c=e.target.dataset.mode;if(!c||c===E.mode)return;E.mode=c;E.cat='';E.sub='';E.to='';E.forWho='本店';renderExpForm();renderExtra();});
 async function checkCode(){
@@ -1339,19 +1366,20 @@ $('e-id').addEventListener('change',()=>{loadMgrs();loadExpList(true);checkCode(
 $('e-store').addEventListener('change',()=>loadExpList(true)); $('e-date').addEventListener('change',()=>loadExpList(true));
 $('e-reload').addEventListener('click',()=>loadExpList());
 $('e-save').addEventListener('click',async()=>{
-  const shown=E.cat===OLD?OLD+'-'+E.to:E.cat;
+  const shown=E.cat===OLD?OLD+'-'+E.to:E.cat, toBox=E.cat===OLD&&E.to===OLD_SELF;
+  await be19();
   const b=slipOf(), btn=$('e-save'); if(typeof b==='string'){toast(b);return;}
   btn.disabled=true;
   try{
     const j=await expApi({action:'expNew',...b,appr:($('v17-appr-e')||{}).value||''});
     ePhoto('');
-    $('e-ok').hidden=false; $('e-ok').textContent='✓ 已開單，單號 '+j.no+(j.photo?'（單據照片已存）':'')+'。請主管到「🔑 主管放行」分頁放行（主管的頁面開著會自動跳出數字）。';
+    $('e-ok').hidden=false; $('e-ok').textContent='✓ 已開單，單號 '+j.no+(j.photo?'（單據照片已存）':'')+'。請主管到「🔑 主管放行」分頁放行（主管的頁面開著會自動跳出數字）。'+(toBox?'主管放行後，這台舊機會自動進循環箱。':'');
     $('e-line-box').hidden=false; $('line-exp').href=LINE+encodeURIComponent(b.store+'店有一張支出單等主管放行：'+j.no+'（'+shown+' '+fmt(b.amt)+' 元，'+(j.by||'')+' 開）。\n請打開 '+SITE+'/#rv 點「主管放行」。');
     toast('已開單 '+j.no+(API_URL?'':'（示範模式）'));
     for(const k of ['e-amt','e-amt2','e-why']) $(k).value='';
     SPLIT.forEach((_,i)=>$('e-sp-'+i).value=''); for(const k of ['e-phone','e-cname']) $(k).value=''; E=E0(); $('e-sig').blank(); $('e-csig').blank(); renderExpForm(); renderExtra();
     await loadExpList(true); loadExpDay(true);
-  }catch(err){toast(err.message);}finally{btn.disabled=false;}
+  }catch(err){toast(err.message); if(/IMEI/.test(err.message)&&$('e-imei-st')){$('e-imei-st').hidden=false;$('e-imei-st').textContent='✗ '+err.message;}}finally{btn.disabled=false;}
 });
 $('e-list').addEventListener('click',async e=>{
   if(e.target.dataset.void===undefined) return;
@@ -2766,8 +2794,8 @@ button.primary:active{box-shadow:0 1px 0 var(--fg)}
   document.addEventListener('click',e=>{if(e.target&&e.target.id==='e-save') stamp();},true);
   /* 多張照片：後端一張支出單只收一張圖，所以把幾張由上到下接成一張再送 */
   const MAX=8, fld=$('e-photo').closest('.field'), lab=fld.querySelector('span');
-  lab.textContent='單據照片'; const hint=document.createElement('small'); hint.className='hn'; hint.textContent='選擇上傳單據的方式。主管放行時看得到';
-  {const bs=fld.querySelectorAll('label.btnlike'); const setT=(l,t)=>{[...l.childNodes].forEach(n=>{if(n.nodeType===3) n.remove();}); l.appendChild(document.createTextNode(t));}; if(bs[0]) setT(bs[0],'拍照'); if(bs[1]) setT(bs[1],'上傳圖片檔');} lab.appendChild(hint);
+  lab.textContent='單據照片'; const hint=document.createElement('small'); hint.className='hn'; hint.textContent='主管放行時看得到';
+  {const bs=fld.querySelectorAll('label.btnlike'); const setT=(l,t)=>{[...l.childNodes].forEach(n=>{if(n.nodeType===3) n.remove();}); l.appendChild(document.createTextNode(t));}; if(bs[0]) bs[0].style.display='none'; if(bs[1]) setT(bs[1],'📷 上傳單據照片');} lab.appendChild(hint); /* v22：兩顆併成一顆，平板點下去可以選相機或相簿 */
   $('e-photo-up').multiple=true;
   const cnt=document.createElement('div'); cnt.id='v17-phn'; const dup=document.createElement('div'); dup.id='v17-phdup'; dup.hidden=true; const box=document.createElement('div'); box.id='v17-ph';
   fld.append(cnt,dup,box);
@@ -3209,7 +3237,7 @@ body .mcard:active{transform:translateY(2px)}
   try{STORES.forEach(s=>{const o=document.createElement('option'); o.textContent=s; $('v18-old-st').appendChild(o);});}catch(e){}
   const e2=t=>String(t==null?'':t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])), f=v=>Number(v||0).toLocaleString('en-US');
   const ymd2=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
-  const RE=/^【舊機回收-([^】]+)】([^｜]*)｜IMEI\s*(\d+)(?:｜([\s\S]*))?$/;
+  const RE=/^【舊機回收-([^】]+)】([^｜]*)｜IMEI\s*([0-9A-Za-z]+)(?:｜([\s\S]*))?$/;
   const hmPrev=hmShow; hmShow=function(k){pn.hidden=k!=='old'; const r=hmPrev(k); if(k==='old'){const t=new Date(); if(!$('v18-old-b').value) $('v18-old-b').value=ymd2(t); if(!$('v18-old-a').value) $('v18-old-a').value=ymd2(new Date(t.getFullYear(),t.getMonth(),1)); load(true);} return r;};
   async function load(quiet){const out=$('v18-old-out'), a=$('v18-old-a').value, b=$('v18-old-b').value, who=hid();
     if(!who.id||(API_URL&&!who.code)){out.innerHTML='<p class="note">請先填最上面的登入代碼和密碼。</p>'; return;}
@@ -3257,7 +3285,7 @@ body .mcard:active{transform:translateY(2px)}
   try{UNITS.forEach(s=>{const o=document.createElement('option'); o.textContent=s; $('v19-st').appendChild(o);});}catch(e){}
   const e2=t=>String(t==null?'':t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])), f=v=>Number(v||0).toLocaleString('en-US');
   const ymd2=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
-  const LIVE=['待放行','已放行','已入帳'], NOCAT=['現金進貨','代墊'], RE=/^【舊機回收-([^】]+)】([^｜]*)｜IMEI\s*(\d+)(?:｜([\s\S]*))?$/;
+  const LIVE=['待放行','已放行','已入帳'], NOCAT=['現金進貨','代墊'], RE=/^【舊機回收-([^】]+)】([^｜]*)｜IMEI\s*([0-9A-Za-z]+)(?:｜([\s\S]*))?$/;
   let L=[];
   /* 示範模式：直接改這台裝置上的示範資料，流程和正式的一樣 */
   function demo(b){
@@ -3296,7 +3324,7 @@ body .mcard:active{transform:translateY(2px)}
           +'<div class="two"><label>金額<input type="number" inputmode="numeric" id="v19-amt" value="'+e2(x.amt)+'"'+(x.split?' disabled':'')+'></label><label>金額再填一次<input type="number" inputmode="numeric" id="v19-amt2" value="'+e2(x.amt)+'"'+(x.split?' disabled':'')+'></label></div>'
           +(x.split?'<div class="hint">這張有分攤（'+e2(x.split)+'），金額不能直接改；要改金額請作廢後重開。</div>':'')
           +'<label>事由<textarea id="v19-why" maxlength="200">'+e2(x.why)+'</textarea>'+(RE.test(x.why||'')?'<span class="hint">這張是舊機回收：開頭的【舊機回收-○○】機型｜IMEI 請留著，只改裡面的字。</span>':'')+'</label>'
-          +'<div class="two"><label>單據<select id="v19-doc">'+DOCS.map(d=>'<option'+(d===x.doc?' selected':'')+'>'+e2(d)+'</option>').join('')+'</select></label><label>廠商<input id="v19-vendor" maxlength="60" value="'+e2(x.vendor||'')+'"></label></div>'
+          +'<div class="two"><label>單據<select id="v19-doc">'+DOCS_ALL.map(d=>'<option'+(d===x.doc?' selected':'')+'>'+e2(d)+'</option>').join('')+'</select></label><label>廠商<input id="v19-vendor" maxlength="60" value="'+e2(x.vendor||'')+'"></label></div>'
           +'<div class="hint">單號、門市、營業日不能改。這三樣錯了，請作廢這一張，再重新開一張。</div>':'')
       +'<label>'+(ed?'為什麼要更正':'作廢原因')+'（一定要寫）<input id="v19-reason" maxlength="100" placeholder="例如：門市金額打錯、重複開單"></label>'
       +'<div class="pw"><label>'+e2(who.id)+' 的密碼（再輸入一次，確認是本人）<input type="password" id="v19-pw" autocomplete="one-time-code"'+(API_URL?'':' placeholder="示範模式不用填"')+'></label></div>'
