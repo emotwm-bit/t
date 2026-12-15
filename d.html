@@ -2524,10 +2524,10 @@ body{background:var(--bg)}
     return '〔附〕'+p.join('；');
   }
   window.v17Suffix=suffix; window.v17X=()=>X;
-  window.v17Clear=k=>{if(k===1){X.dep=[];X.off=[];X.swapNo='';X.other='';X.otherNote='';} if(k===3)X.invOk=false; if(k===4)X.laterWhy=''; if(k===5){X.ret={};X.retOk=false;} save(); draw(); tick();};
+  window.v17Clear=k=>{if(k===1){X.dep=[];X.off=[];X.swapNo='';X.other='';X.otherNote='';} if(k===2)X.invOk=false; if(k===4)X.laterWhy=''; if(k===5){X.ret={};X.retOk=false;} save(); draw(); tick();};
   const api0=api;
   api=async function(body){
-    if(body&&body.action==='submit'){if(!window.v17InvOk()) throw new Error('第 4 步還沒完成：請數過發票，勾「我數過了，刷卡的發票都開了」');
+    if(body&&body.action==='submit'){if(!window.v17InvOk()) throw new Error('第 3 步還沒完成：請數過發票，勾「我數過了，刷卡的發票都開了」');
       const s=suffix(), m=String(body.memo||'').replace(/\s*〔附〕[\s\S]*$/,''); body=Object.assign({},body,{memo:(m?m+' ':'')+s});
       if(body.memo.length>480) throw new Error('備註太長了（連同系統附加的說明超過 480 個字），請把備註寫短一點');}
     return api0(body);
@@ -2666,7 +2666,7 @@ button.primary:active{box-shadow:0 1px 0 var(--fg)}
 
   /* ---------- 六步驟進度 ---------- */
   const pc6s=F.querySelectorAll('.panel.pc6:not(#carry)');
-  const STEPS=[['開頭',F.querySelector('.panel.pc1')],['收銀',F.querySelector('.panel.pc3')],['電資',F.querySelector('.panel.pc4')],['憑證',F.querySelector('.panel.pc5:not(#v17-ret)')],['存款',pc6s[pc6s.length-1]],['回送單據',$('v17-ret')]];
+  const STEPS=[['開頭',F.querySelector('.panel.pc1')],['收銀',F.querySelector('.panel.pc3')],['憑證',F.querySelector('.panel.pc5:not(#v17-ret)')],['電資',F.querySelector('.panel.pc4')],['存款',pc6s[pc6s.length-1]],['回送單據',$('v17-ret')]];
   STEPS.forEach(([l,p],i)=>{const h=p&&p.querySelector('header'); if(h&&!h.querySelector('.v17-no')){const b=document.createElement('b'); b.className='v17-no'; b.textContent=i+1; (h.firstElementChild&&h.firstElementChild.tagName==='SPAN'?h.firstElementChild:h).prepend(b);}});
   const nav=document.createElement('nav'); nav.id='v17-steps'; nav.setAttribute('aria-label','填寫進度');
   nav.innerHTML='<ol>'+STEPS.map(([l],i)=>'<li><button type="button" data-i="'+i+'"><span class="dot">'+(i+1)+'</span><span class="lb">'+l+'</span></button></li>').join('')+'</ol><div class="cnt" id="v17-cnt"></div>';
@@ -2679,8 +2679,8 @@ button.primary:active{box-shadow:0 1px 0 var(--fg)}
     return [
       !!$('f-store').value&&has('f-byId')&&!!r.weather&&(r.crew||[]).length>=2,
       has('f-posBack')&&(r.e1===0||r.posAgree),
-      has('f-cnt')&&has('f-cash')&&has('f-etuBack')&&(r.e2===0||r.etuAgree),
       r.nccc===card&&(card===0||(r.ncccDone&&has('f-nccc')))&&r.invBiz>=r.bizCard&&r.invPre>=r.preCard&&(card>0||has('f-nccc')||has('f-bizCash'))&&(!window.v17InvOk||window.v17InvOk()),
+      has('f-cnt')&&has('f-cash')&&has('f-etuBack')&&(r.e2===0||r.etuAgree),
       !!r.done,
       !!(window.v17X&&window.v17X().retOk)
     ];
@@ -2716,8 +2716,8 @@ button.primary:active{box-shadow:0 1px 0 var(--fg)}
     try{
       if(k===0){WX=''; CREW={}; CREWALL=false; renderWx(); renderCrew();}
       if(k===1){AGREE.pos=null;}
-      if(k===2){AGREE.etu=null;}
-      if(k===3){IVON={biz:false,pre:false,top:false};}
+      if(k===2){IVON={biz:false,pre:false,top:false};}
+      if(k===3){AGREE.etu=null;}
       if(k===4){DEPM=''; $('slips').innerHTML=''; addSlip(); dPhoto('');}
     }catch(e){}
     window.v17Clear(k); try{changed();}catch(e){try{live();}catch(_){}}
@@ -2734,8 +2734,8 @@ button.primary:active{box-shadow:0 1px 0 var(--fg)}
   /* ---------- 忘了填什麼：短短一行，按了就跳到那一步（2026/12/06 總經理：字太多） ---------- */
   const MISS=[[/營業日/,0,'營業日'],[/門市還沒選/,0,'門市'],[/支援/,0,'是不是來支援'],[/登入代碼/,0,'填寫人代碼'],[/天氣/,0,'天氣'],[/上班人員/,0,'上班人員'],[/早上先做/,0,'早上先做的補登'],
     [/收銀現金有誤差/,1,'點「我確認今日多／少錢」'],[/訂金/,1,'訂金的銷售單號'],[/實回現金都還沒填/,1,'實回現金'],
-    [/支出單還沒讀到/,2,'支出單（按重新整理）'],[/沒放行/,2,'支出單還沒放行'],[/電資現金有誤差/,2,'點「我確認今日多／少錢」'],
-    [/發票/,3,'刷卡發票'],[/已日結/,3,'勾「信用卡已日結」'],
+    [/支出單還沒讀到/,3,'支出單（按重新整理）'],[/沒放行/,3,'支出單還沒放行'],[/電資現金有誤差/,3,'點「我確認今日多／少錢」'],
+    [/發票/,2,'刷卡發票'],[/已日結/,2,'勾「信用卡已日結」'],
     [/要等於今日總現金/,4,'留店現金比今天的現金還多'],[/要先點/,4,'今天怎麼存'],[/已存入完成|要勾「明日預計」/,4,'勾「已存入完成」'],[/存款|匯款|明日預計|明天才存|那一筆/,4,'存款單'],
     [/備註/,-1,'備註寫原因']];
   const miss=document.createElement('div'); miss.id='v17-miss'; miss.hidden=true; $('todo').after(miss);
@@ -2743,7 +2743,7 @@ button.primary:active{box-shadow:0 1px 0 var(--fg)}
   function missPaint(){
     const td=$('todo'), raw=td.hidden?[]:[...td.querySelectorAll('li')].map(li=>li.textContent.trim());
     let rows=raw.map(t=>{const m=MISS.find(x=>x[0].test(t)); return m?[m[1],m[2]]:[-1,t.split(/[：:（]/)[0].slice(0,14)];});
-    if(window.v17InvOk&&!window.v17InvOk()) rows.push([3,'勾「發票都開了」']);
+    if(window.v17InvOk&&!window.v17InvOk()) rows.push([2,'勾「發票都開了」']);
     if(raw.length&&!(window.v17X&&window.v17X().retOk)) rows.push([5,'張數還沒核對']);
     const seen=new Set(); rows=rows.filter(r=>{const k=r.join(); if(seen.has(k)) return false; seen.add(k); return true;}).sort((a,b)=>(a[0]<0?9:a[0])-(b[0]<0?9:b[0]));
     const key=rows.join('|'); if(key===missKey) return; missKey=key; miss.hidden=!rows.length;
