@@ -3361,7 +3361,35 @@ body .mcard:active{transform:translateY(2px)}
 })();
 </script>
 <script>
-document.getElementById('oldbox-open').addEventListener('click',function(){var st=(document.getElementById('f-store')||{}).value||'';window.open("https://script.google.com/macros/s/AKfycby9S8aJazR5TmLd5HYWjyPtePyeO7--P3c1RhAQQ0APCOnnbmv8yozv0jQZ2NBwmdou/exec"+(st?'?store='+encodeURIComponent(st):''),'_blank')});
+/* v25（2026/12/15 總經理）：打開循環箱不再另開分頁（平板上回不來）。改成蓋在日結單上面的一整頁，右上角一顆「回到門市日結單」，按了就回到剛才的畫面，填到一半的東西都在 */
+(function(){
+  var BOX="https://script.google.com/macros/s/AKfycby9S8aJazR5TmLd5HYWjyPtePyeO7--P3c1RhAQQ0APCOnnbmv8yozv0jQZ2NBwmdou/exec";
+  var css=document.createElement('style'); css.textContent='#v25-box{position:fixed;inset:0;z-index:300;background:#EEF3EC;display:flex;flex-direction:column}#v25-box[hidden]{display:none}#v25-bar{display:flex;align-items:center;gap:10px;padding:8px 12px;background:#17301F;color:#fff;flex:0 0 auto}#v25-bar b{font-size:18px;flex:1 1 auto;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#v25-bar a{color:#cfe3d5;font-size:13px;white-space:nowrap}#v25-back{flex:0 0 auto;min-height:46px;padding:8px 18px;border-radius:999px;border:2px solid #fff;background:#FFD84D;color:#17301F;font-size:18px;font-weight:900;cursor:pointer;font-family:inherit}#v25-wrap{position:relative;flex:1 1 auto}#v25-wrap p{position:absolute;left:0;right:0;top:40px;text-align:center;color:#6b7a72;font-size:16px;margin:0}#v25-wrap iframe{position:absolute;inset:0;width:100%;height:100%;border:0;background:transparent}@media(max-width:520px){#v25-bar a{display:none}#v25-bar b{font-size:16px}#v25-back{font-size:16px;padding:8px 12px}}@media print{#v25-box{display:none!important}}';
+  document.head.appendChild(css);
+  var box=document.createElement('div'); box.id='v25-box'; box.hidden=true; box.setAttribute('role','dialog'); box.setAttribute('aria-label','舊機循環箱');
+  box.innerHTML='<div id="v25-bar"><b>📦 舊機循環箱</b><a id="v25-new" target="_blank" rel="noopener">畫面出不來？改用新分頁開</a><button type="button" id="v25-back">↩ 回到門市日結單</button></div><div id="v25-wrap"><p>循環箱載入中…</p></div>';
+  document.body.appendChild(box);
+  var wrap=box.querySelector('#v25-wrap'), open=false, oldOv='';
+  function show(){
+    var st=(document.getElementById('f-store')||{}).value||'', url=BOX+(st?'?store='+encodeURIComponent(st):'');
+    box.querySelector('#v25-new').href=url;
+    var f=document.createElement('iframe'); f.title='舊機循環箱'; f.src=url; wrap.appendChild(f);
+    oldOv=document.documentElement.style.overflow; document.documentElement.style.overflow='hidden';
+    box.hidden=false; open=true; try{history.pushState({v25box:1},'');}catch(e){}
+    try{box.querySelector('#v25-back').focus();}catch(e){}
+  }
+  function hide(fromPop){
+    if(!open) return; open=false; box.hidden=true; document.documentElement.style.overflow=oldOv;
+    var f=wrap.querySelector('iframe'); if(f) f.remove();
+    /* 回來以後，各店台數和本店要打包、點收的清單重新抓一次 */
+    try{var c=document.querySelector('#oldmv iframe'); if(c) c.src=c.src;}catch(e){}
+    try{if(typeof loadOldMv==='function') loadOldMv();}catch(e){}
+    if(!fromPop){try{if(history.state&&history.state.v25box) history.back();}catch(e){}}
+  }
+  document.getElementById('oldbox-open').addEventListener('click',show);
+  box.querySelector('#v25-back').addEventListener('click',function(){hide(false);});
+  window.addEventListener('popstate',function(){hide(true);}); /* 按手機、平板的「上一頁」也是回到日結單 */
+})();
 </script>
 <script>
 /* v21b：每個代碼、密碼格都寫清楚要打什麼、幾碼 */
