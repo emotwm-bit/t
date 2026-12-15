@@ -837,9 +837,16 @@ let OLD_MODELS=null, OLD_DUP={};
 /* 後端還沒換新版時（沒有 oldModels 這個動作）：單據照舊送「收據」並在補充說明註明、IMEI 只收數字、IMEI 重複先不查、機型清單是空的。後端一換版，網頁不用改就自動用新的 */
 let BE19=API_URL?null:true;
 async function be19(){if(BE19!==null) return BE19; try{const j=await api({action:'oldModels'}); BE19=true; if(j.list&&j.list.length) OLD_MODELS=j.list;}catch(e){if(/不支援/.test(String(e&&e.message))) BE19=false; else return false;} return BE19;}
-async function oldModelsLoad(){const dl=$('e-model-list'); if(!dl) return; const fill=()=>{dl.innerHTML=(OLD_MODELS||[]).map(m=>'<option value="'+esc(m)+'"></option>').join('');};
-  if(OLD_MODELS){fill();return;} if(!API_URL){OLD_MODELS=['APPLE iPhone 13_128G(5G)','APPLE iPhone 14_128G(5G)','Samsung Galaxy A55_8GB/256GB(5G)','OPPO Reno10 Pro_12G/256G(5G)'];fill();return;}
-  await be19(); if(OLD_MODELS) fill();}
+async function oldModelsLoad(){if(OLD_MODELS) return; if(!API_URL){OLD_MODELS=['APPLE iPhone 13_128G(5G)','APPLE iPhone 13 Pro_128G(5G)','APPLE iPhone 14_128G(5G)','Samsung Galaxy A55_8GB/256GB(5G)','OPPO Reno10 Pro_12G/256G(5G)'];return;}
+  await be19(); oldModelSug();}
+/* v24（2026/12/15 總經理）：機型打簡碼就帶出循環箱的機型。不分大小寫、不管空白和底線；可以打好幾段（例：13 128、a55 256）；連著打（ip13128）也找得到 */
+const mNorm=s=>String(s).toLowerCase().replace(/[\s_\/\-()（）]/g,'');
+function oldModelSug(){const el=$('e-model'), box=$('e-model-sug'); if(!el||!box) return; const q=el.value.trim(), L=OLD_MODELS||[];
+  if(!q||!L.length||L.includes(q)){box.hidden=true; box.innerHTML=''; return;}
+  const ts=q.toLowerCase().split(/\s+/).map(mNorm).filter(Boolean); if(!ts.length){box.hidden=true; return;}
+  let hit=L.filter(m=>{const n=mNorm(m); return ts.every(t=>n.includes(t));});
+  if(!hit.length&&ts.length===1){const t=ts[0]; hit=L.filter(m=>{let i=0; for(const ch of mNorm(m)){if(ch===t[i]) i++; if(i===t.length) return true;} return false;});}
+  hit=hit.slice(0,8); box.hidden=!hit.length; box.innerHTML=hit.map(m=>'<button type="button" class="chip" data-model="'+esc(m)+'">'+esc(m)+'</button>').join('');}
 /* 同一個 IMEI 已經開過單或已經在循環箱：清掉、不給存。後端存檔時會再擋一次 */
 async function oldImeiCheck(){const el=$('e-imei'), st=$('e-imei-st'); if(!el||!st||E.cat!==OLD) return; const im=imeiClean(el.value); el.value=im; if(!im){return;}
   let msg=OLD_DUP[im];
@@ -875,7 +882,7 @@ const GUIDE=[
   ['什麼時候開','只要從店裡的現金拿錢出去（運費、門號補貼、現金進貨、退款…），當下就到「開立支出單」分頁開一張，不用再手寫傳票。'],
   ['開單人和密碼','打自己的大禾登入代碼和密碼。第一次用，先按右上角的「👤 帳號設定」設定：自己設、自己記，至少 6 個字，只要設一次。忘記了請找主管或管理部重設。開支出單和主管放行用同一組，系統只存加密結果，總部也看不到。'],
   ['👤 客戶支出','錢是交到客人手上的（門號補貼、退款、其他要給客人的錢），先點「客戶支出」。要填客戶門號、客戶姓名、事由，客人在平板上簽收（畫面會顯示收到多少錢），承辦人再簽名。沒有客人簽名不能存檔。'],
-  ['📱 舊機回收','收客人的舊機、付現金給客人時用。先點「客戶支出」，再點「舊機回收」，選回收給誰（創宇、台哥大、倚盟循環箱），填客戶門號、姓名、舊機機型（從清單點選）、顏色、IMEI、金額，單據點「支出單據＋客戶簽名」，上傳單據照片。同一個 IMEI 只能開一次。點「倚盟循環箱」的，主管放行後會自動進循環箱，舊機要送回總部。'],
+  ['📱 舊機回收','收客人的舊機、付現金給客人時用。先點「客戶支出」，再點「舊機回收」，選回收給誰（創宇、台哥大、倚盟循環箱），填客戶門號、姓名、舊機機型（打簡碼就會帶出機型，點一下）、IMEI、金額，單據點「支出單據＋客戶簽名」，拍照或上傳單據照片，照片會出現在右邊的單據框。同一個 IMEI 只能開一次。點「倚盟循環箱」的，主管放行後會自動進循環箱，舊機要送回總部。'],
   ['分類','點一個分類。門號補貼要點補貼種類；現金進貨要填廠商、機型和「代訂主管」；退款要填原銷貨單號；運費要寫從哪到哪。上面都不是的，點「其他費用」，自己打費用項目名稱。'],
   ['金額填兩次','兩次要一樣，避免打錯。'],
   ['替誰付','本店的就點「本店」。替別家店或總部付的，點「替別家店或總部付」，再填各自多少錢。'],
@@ -1280,8 +1287,7 @@ function renderExtra(){
     :x===OLD?'<div class="blk k-cash"><div class="h">📱 舊機回收</div>'
       +'<div class="note">倚盟收的舊機，收到後要送回總部。</div>'
       +'<div class="field"><span>回收給誰（點一個）</span><div class="chips" id="e-to">'+oldToChips()+'</div></div>'
-      +'<label class="field"><span>舊機機型（含容量）<small class="hn">打幾個字，從跳出來的清單點選（跟循環箱同一份清單）</small></span><input type="text" id="e-model" list="e-model-list" maxlength="60" autocomplete="off"></label><datalist id="e-model-list"></datalist>'
-      +F('e-color','顏色')
+      +'<label class="field"><span>舊機機型（含容量）</span><input type="text" id="e-model" maxlength="60" autocomplete="off" placeholder="打簡碼，會自動帶出"></label><div id="e-model-sug" hidden></div>'
       +F('e-imei','舊機 IMEI（照手機上顯示的填）')+'<div class="st fail" id="e-imei-st" hidden></div></div>'
     :x==='退款'?'<div class="blk k-dep"><div class="h">退款</div>'+F('e-sale','原銷貨單號')+F('e-reason','退款原因')+'</div>'
     :x==='其他費用'?'<div class="blk k-swap"><div class="h">其他費用</div>'+F('e-other','費用項目名稱（自己打，例：停車費、鑰匙複製）')+'</div>'
@@ -1308,12 +1314,12 @@ function slipOf(){
   if(!old&&OLD_RE.test(b.why)) return OLD_MSG;
   if(CUST_CATS.includes(b.cat)){b.phone=val('e-phone');b.custName=val('e-cname');b.forWho='本店';
     if(!/^09\d{8}$/.test(b.phone)) return '客戶門號要填 09 開頭的 10 碼'; if(!b.custName) return '請填客戶姓名';}
-  if(old){const m=val('e-model').replace(/[｜【】]/g,' ').trim().slice(0,60), col=val('e-color').replace(/[｜【】]/g,' ').trim().slice(0,12), im=imeiClean(val('e-imei'));
-    if(!E.to) return '請點這台舊機回收給誰（創宇、台哥大、倚盟循環箱）'; if(!m) return '請填舊機機型'; if(!col) return '請填舊機顏色'; if(!im) return '請填舊機 IMEI（照手機上顯示的填正確）';
+  if(old){const m=val('e-model').replace(/[｜【】]/g,' ').trim().slice(0,60), im=imeiClean(val('e-imei'));
+    if(!E.to) return '請點這台舊機回收給誰（創宇、台哥大、倚盟循環箱）'; if(!m) return '請填舊機機型'; if(!im) return '請填舊機 IMEI（照手機上顯示的填正確）';
     if(OLD_DUP[im]) return OLD_DUP[im];
     if(BE19!==true&&/[A-Z]/.test(im)) return '這個序號有英文字，系統今天還不能收，請先聯絡總部';
-    if(!EPHOTO) return '舊機回收要上傳單據照片';
-    b.why=('【'+OLD+'-'+E.to+'】'+m+'｜IMEI '+im+'｜顏色：'+col+(b.why?'｜'+b.why:'')).slice(0,200);}
+    if(!EPHOTO) return '舊機回收要拍照或上傳單據照片';
+    b.why=('【'+OLD+'-'+E.to+'】'+m+'｜IMEI '+im+(b.why?'｜'+b.why:'')).slice(0,200);}
   if(b.cat==='門號補貼'){b.subsidy=E.sub;b.plan=val('e-plan');b.saleNo=val('e-sale'); if(!b.subsidy) return '請點補貼種類';}
   if(b.cat==='現金進貨'){b.vendor=val('e-vendor');b.model=val('e-model');b.imei=val('e-imei');b.mgr=val('e-mgr');
     if(!b.vendor||!b.model) return '現金進貨要填廠商和機型'; if(!b.mgr) return '請選代訂主管';}
@@ -1351,10 +1357,10 @@ async function loadExpList(quiet){
 }
 $('e-cats').addEventListener('click',e=>{const c=e.target.dataset.cat;if(!c)return;E.cat=c;E.sub='';E.to='';renderExpForm();renderExtra();if(c===OLD)oldModelsLoad();});
 $('e-extra').addEventListener('change',e=>{if(e.target&&e.target.id==='e-imei') oldImeiCheck();});
-$('e-extra').addEventListener('input',e=>{if(e.target&&e.target.id==='e-imei'&&E.cat===OLD){const st=$('e-imei-st'); if(st&&e.target.value){st.hidden=true;}}});
+$('e-extra').addEventListener('input',e=>{if(e.target&&e.target.id==='e-model'){oldModelSug();return;} if(e.target&&e.target.id==='e-imei'&&E.cat===OLD){const st=$('e-imei-st'); if(st&&e.target.value){st.hidden=true;}}});
 $('e-for').addEventListener('click',e=>{const c=e.target.dataset.for;if(!c)return;E.forWho=c==='本店'?'本店':'分攤';renderExpForm();});
 $('e-doc').addEventListener('click',e=>{const c=e.target.dataset.doc;if(!c)return;E.doc=c;renderExpForm();});
-$('e-extra').addEventListener('click',e=>{const t=e.target.dataset.to;if(t){E.to=t;$('e-to').innerHTML=oldToChips();$('e-save').textContent=t===OLD_SELF?OLD_SAVE:'支出單存檔';return;}const c=e.target.dataset.sub;if(!c)return;E.sub=c;$('e-sub').innerHTML=chipsOf(SUBSIDY,E.sub,'sub');});
+$('e-extra').addEventListener('click',e=>{const md=e.target.dataset.model; if(md){$('e-model').value=md; $('e-model-sug').hidden=true; $('e-model-sug').innerHTML=''; return;} const t=e.target.dataset.to;if(t){E.to=t;$('e-to').innerHTML=oldToChips();$('e-save').textContent=t===OLD_SELF?OLD_SAVE:'支出單存檔';return;}const c=e.target.dataset.sub;if(!c)return;E.sub=c;$('e-sub').innerHTML=chipsOf(SUBSIDY,E.sub,'sub');});
 $('e-split').addEventListener('input',splitUi); $('e-amt').addEventListener('input',()=>{splitUi();custUi();});
 $('e-mode').addEventListener('click',e=>{const c=e.target.dataset.mode;if(!c||c===E.mode)return;E.mode=c;E.cat='';E.sub='';E.to='';E.forWho='本店';renderExpForm();renderExtra();});
 async function checkCode(){
@@ -2795,10 +2801,15 @@ button.primary:active{box-shadow:0 1px 0 var(--fg)}
   /* 多張照片：後端一張支出單只收一張圖，所以把幾張由上到下接成一張再送 */
   const MAX=8, fld=$('e-photo').closest('.field'), lab=fld.querySelector('span');
   lab.textContent='單據照片'; const hint=document.createElement('small'); hint.className='hn'; hint.textContent='主管放行時看得到';
-  {const bs=fld.querySelectorAll('label.btnlike'); const setT=(l,t)=>{[...l.childNodes].forEach(n=>{if(n.nodeType===3) n.remove();}); l.appendChild(document.createTextNode(t));}; if(bs[0]) bs[0].style.display='none'; if(bs[1]) setT(bs[1],'📷 上傳單據照片');} lab.appendChild(hint); /* v22：兩顆併成一顆，平板點下去可以選相機或相簿 */
+  {const bs=fld.querySelectorAll('label.btnlike'); const setT=(l,t)=>{[...l.childNodes].forEach(n=>{if(n.nodeType===3) n.remove();}); l.appendChild(document.createTextNode(t));}; if(bs[0]) setT(bs[0],'📷 拍照'); if(bs[1]) setT(bs[1],'🖼️ 上傳單據照片');} lab.appendChild(hint); /* v24：拍照（直接開相機）、上傳（從相簿選）兩顆 */
   $('e-photo-up').multiple=true;
   const cnt=document.createElement('div'); cnt.id='v17-phn'; const dup=document.createElement('div'); dup.id='v17-phdup'; dup.hidden=true; const box=document.createElement('div'); box.id='v17-ph';
   fld.append(cnt,dup,box);
+  /* v24（2026/12/15 總經理）：按鍵在左、右邊一個「單據」框，拍照或上傳的照片出現在框裡 */
+  {const st=document.createElement('style'); st.textContent='#v24-row{display:flex;flex-wrap:wrap;gap:14px;align-items:stretch;margin-top:6px}#v24-l{display:flex;flex-direction:column;gap:6px;flex:0 0 auto}#v24-l .actions{flex-direction:column;align-items:stretch;margin:0}#v24-doc{flex:1 1 260px;min-height:170px;border:2px dashed #b9c4bd;border-radius:14px;background:#fff;padding:10px 12px;position:relative}#v24-doc.has{border-style:solid;border-color:var(--fg)}#v24-doc>b{display:block;font-size:14px;color:#6b7a72;margin-bottom:6px}#v24-empty{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-height:120px;color:#a9b3ad;font-size:15px;text-align:center}#v24-empty i{font-style:normal;font-size:40px;opacity:.55}#v24-doc.has #v24-empty{display:none}#v24-doc #v17-ph{margin-top:0}#v24-doc #v17-ph .th{width:120px;height:160px}#e-model::placeholder{color:#b9bfbb;font-weight:400}#e-model-sug{display:flex;flex-direction:column;align-items:flex-start;gap:6px;margin:-4px 0 8px}#e-model-sug[hidden]{display:none}#e-model-sug .chip{font-size:15px;padding:6px 14px;min-height:0;text-align:left}'; document.head.appendChild(st);
+   const row=document.createElement('div'); row.id='v24-row'; const l=document.createElement('div'); l.id='v24-l'; const doc=document.createElement('div'); doc.id='v24-doc'; doc.innerHTML='<b>🧾 單據</b><div id="v24-empty"><i>🧾</i>拍照或上傳後<br>單據會出現在這裡</div>';
+   const act=fld.querySelector('.actions'); fld.insertBefore(row,act); l.append(act,cnt,dup); doc.appendChild(box); row.append(l,doc);
+   new MutationObserver(()=>doc.classList.toggle('has',!!box.children.length)).observe(box,{childList:true});}
   let LIST=[], dupT=0;
   const ep0=ePhoto; ePhoto=function(d){if(!d&&LIST.length){LIST=[]; draw();} ep0(d);};
   const load=src=>new Promise((ok,no)=>{const im=new Image(); im.onload=()=>ok(im); im.onerror=()=>no(new Error('照片讀不到，請重拍')); im.src=src;});
