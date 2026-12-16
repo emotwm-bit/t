@@ -449,7 +449,7 @@ label.btnlike{display:inline-flex;align-items:center;min-height:48px;padding:8px
   </div>
   <p class="note" id="demo" hidden>示範模式：這個頁面還沒接上總部試算表。可以整個流程走一遍（開支出單、簽名、放行都能試），但資料只暫存在這台裝置，不會送到總部。</p>
 
-  <nav class="tabs" aria-label="檢視"><a href="#fill" id="tab-fill">門市營運日報表</a><a href="#exp" id="tab-exp">🧾 開立支出單</a><a href="#rv" id="tab-rv">🔑 主管放行<b class="badge" id="rv-badge" hidden></b></a><a href="#hq" id="tab-hq">🏢 總管理部</a><a href="#fill" id="tab-old">📦 舊機回收<b class="badge" id="old-badge" hidden></b></a></nav>
+  <nav class="tabs" aria-label="檢視"><a href="#fill" id="tab-fill">門市營運日報表</a><a href="#exp" id="tab-exp">🧾 開立支出單</a><a href="#rv" id="tab-rv">🔑 主管放行<b class="badge" id="rv-badge" hidden></b></a><a href="#hq" id="tab-hq">🏢 總管理部</a><a href="#fill" id="tab-old">📦 舊機循環箱<b class="badge" id="old-badge" hidden></b></a></nav>
 
   <section id="view-fill" class="stack">
     <div class="menu" id="fm">
@@ -1120,7 +1120,8 @@ $('oldmv-body').addEventListener('click',e=>{
     OLDMV=j.list||[]; renderOldMv(); live(); toast(k==='send'?'已記下：已完成打包送件':'已點收，這台現在算在本店了');
   });
 });
-$('tab-old').addEventListener('click',()=>setTimeout(()=>$('oldmv').scrollIntoView({block:'start',behavior:'smooth'}),60));
+/* v29（2026/12/16 總經理）：分頁改名「舊機循環箱」，一點就整頁打開循環箱（右上角可回到倚盟班克），不用再捲到日報表裡按一次 */
+$('tab-old').addEventListener('click',e=>{e.preventDefault(); $('oldbox-open').click();});
 let CARRY=null; /* null＝還沒查；[]＝都補登完了；[{id,date,amt,due}] */
 const yest=()=>{const t=new Date();t.setDate(t.getDate()-1);return ymd(t);};
 let DEMO_CARRY=[{id:'示範-昨天',store:'陽明',date:yest(),amt:64000,paid:0,due:nextBiz(yest())}];
@@ -3400,7 +3401,7 @@ body .mcard:active{transform:translateY(2px)}
   document.body.appendChild(box);
   var wrap=box.querySelector('#v25-wrap'), open=false, oldOv='';
   function show(){
-    var st=(document.getElementById('f-store')||{}).value||'', url=BOX+(st?'?store='+encodeURIComponent(st):'');
+    var st=(document.getElementById('f-store')||{}).value||(location.hash==='#exp'?(document.getElementById('e-store')||{}).value:'')||'', url=BOX+(st?'?store='+encodeURIComponent(st):'');
     box.querySelector('#v25-new').href=url;
     var f=document.createElement('iframe'); f.title='舊機循環箱'; f.src=url; wrap.appendChild(f);
     oldOv=document.documentElement.style.overflow; document.documentElement.style.overflow='hidden';
