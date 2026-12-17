@@ -420,6 +420,8 @@ a.btnlink{display:inline-flex;align-items:center;min-height:48px;padding:8px 18p
 .qt th,.qt td{border-bottom:1px solid var(--line);padding:8px 6px;text-align:left;vertical-align:top}
 .qt td.r{text-align:right;font-family:var(--mono);white-space:nowrap}
 .qt tr.sum th,.qt tr.sum td{font-weight:900}
+.q-late{margin:0;padding:12px 16px;border-radius:12px;background:#C62828;color:#fff;font-size:22px;font-weight:900;letter-spacing:.02em}
+.q-late.s{display:inline-block;margin-top:4px;padding:3px 10px;border-radius:8px;font-size:14px}
 .qpill{display:inline-block;padding:2px 10px;border-radius:999px;font-size:13px;font-weight:900;white-space:nowrap}
 .qpill.g{background:var(--ok-bg);color:var(--ok)}.qpill.y{background:var(--warn-bg);color:var(--warn)}.qpill.r{background:var(--bad-bg);color:var(--bad)}.qpill.n{background:#eee;color:#555}
 .qgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px}
@@ -1495,9 +1497,12 @@ const qa=()=>({id:val('q-id'),code:$('q-code').value});
 function qNeed(){const a=qa(); if(!API_URL){toast('示範模式沒有已送出的資料可以查');return null;} if(!a.id||!a.code){toast('請填您的登入代碼和密碼');return null;} return a;}
 const qPill=t=>{const c=/已正式送出|已覆核|相符|已放行|已入帳/.test(t)?'g':/待覆核|待確認|待放行|填寫中/.test(t)?'y':/不符|已退回/.test(t)?'r':'n';return '<span class="qpill '+c+'">'+esc(t)+'</span>';};
 let QLAST=null;
+/* v29（2026/12/17 總經理）：當天沒上傳（沒有正式送出）的，過了那一天，查詢那一天要出現紅底字 */
+const Q_LATE='當天未上傳，請聯繫總部', qLate=(date,status)=>!!date&&String(date)<ymd(new Date())&&status!=='已正式送出';
 function repHtml(j){
   const o=j.report, T=(cap,rows)=>'<div class="blk"><div class="h">'+cap+'</div><table class="qt">'+rows.join('')+'</table></div>', R=(a,b,sum)=>'<tr'+(sum?' class="sum"':'')+'><th>'+a+'</th><td class="r">'+b+'</td></tr>';
   let h='<div class="panel pc1"><header>'+esc(j.store)+'店　'+esc(j.date.replace(/-/g,'/'))+'（'+esc(j.dow)+'）</header><div class="body">';
+  if(qLate(j.date,o&&o.status)) h+='<p class="q-late" role="alert">'+Q_LATE+'</p>';
   if(!o) h+='<p class="note">這家店這一天還沒有送出的日結單。</p>';
   else{
     const isNew=o['營業發票']!=='';
@@ -1538,7 +1543,7 @@ $('q-day').addEventListener('click',async()=>{
   try{
     const j=await api({action:'repDay',...a,date});
     $('q-day-out').innerHTML='<div class="blk"><div class="h">'+esc(date.replace(/-/g,'/'))+'（'+esc(j.dow)+'）五家店</div><table class="qt"><tr><th>門市</th><th>狀態</th><th>燈號</th><th>填寫人</th><th>匯款</th><th>支出單</th><th></th></tr>'
-      +j.list.map(x=>'<tr><th>'+esc(x.store)+'</th><td>'+qPill(x.draft?'填寫中':x.status)+(x.draft?'<div class="sub">'+esc(x.draft)+' 暫存</div>':'')+'</td><td>'+(x.level?qPill(x.level):'')+'</td><td>'+esc(x.by)+'</td><td class="r">'+(x.id?qF(x.remit):'')+'</td><td class="r">'+x.exps+' 張 '+qF(x.expSum)+(x.wait?'<div class="sub">'+x.wait+' 張待放行</div>':'')+'</td><td><button type="button" data-qs="'+esc(x.store)+'">看</button></td></tr>').join('')
+      +j.list.map(x=>'<tr><th>'+esc(x.store)+'</th><td>'+qPill(x.draft?'填寫中':x.status)+(x.draft?'<div class="sub">'+esc(x.draft)+' 暫存</div>':'')+(qLate(date,x.status)?'<div><span class="q-late s">'+Q_LATE+'</span></div>':'')+'</td><td>'+(x.level?qPill(x.level):'')+'</td><td>'+esc(x.by)+'</td><td class="r">'+(x.id?qF(x.remit):'')+'</td><td class="r">'+x.exps+' 張 '+qF(x.expSum)+(x.wait?'<div class="sub">'+x.wait+' 張待放行</div>':'')+'</td><td><button type="button" data-qs="'+esc(x.store)+'">看</button></td></tr>').join('')
       +'</table><p class="sub">管理部當天登打：'+j.hq.exps+' 筆，'+qF(j.hq.expSum)+' 元。</p></div>';
   }catch(err){toast(err.message);}
 });
@@ -1910,8 +1915,12 @@ function resetFlow(){
 
 /* 草稿：結帳時先填，存完錢回來再補存款單。只存在這台裝置的瀏覽器裡。 */
 const DRAFT='daily-close-draft';
+/* v29（2026/12/17 總經理）：隔天開單一律淨空。草稿記下是哪一天開始填的（凌晨 5 點換日，免得跨過半夜還在結帳的被清掉）；
+   不是今天的草稿，不管前一天有沒有正式送出，打開都不套用、直接清掉。要看前一天的帳請用「查詢日結單」。 */
+const bizDay=()=>ymd(new Date(Date.now()-5*3600000));
+let DRAFTDAY=bizDay();
 function draftData(){
-  const d={date:$('f-date').value,store:$('f-store').value,byId:$('f-byId').value,wx:WX,staff:STAFF,crew:CREW,agree:AGREE,flow:FLOW,names:NAMES,iv:IVON,sup:SUP,memo:$('f-memo').value,done:$('f-done').checked,dAmt:$('f-dAmt').value,dDone:$('f-dDone').checked,depNo:$('f-depNo').value,ncccDone:$('f-ncccDone').checked,depM:DEPM,later:$('f-later').value,f:{},
+  const d={day:DRAFTDAY,date:$('f-date').value,store:$('f-store').value,byId:$('f-byId').value,wx:WX,staff:STAFF,crew:CREW,agree:AGREE,flow:FLOW,names:NAMES,iv:IVON,sup:SUP,memo:$('f-memo').value,done:$('f-done').checked,dAmt:$('f-dAmt').value,dDone:$('f-dDone').checked,depNo:$('f-depNo').value,ncccDone:$('f-ncccDone').checked,depM:DEPM,later:$('f-later').value,f:{},
     slips:[...$('slips').children].map(x=>({amt:x.children[0].value,at:x.querySelector('input[type=date]').value}))};
   for(const k of ALL) d.f[k]=$('f-'+k).value;
   return d;
@@ -1941,18 +1950,33 @@ function applyDraft(d){
 }
 function loadDraft(){
   let d=null; try{d=JSON.parse(localStorage.getItem(DRAFT));}catch(e){}
+  if(d&&typeof d==='object'&&(d.day?d.day!==bizDay():d.date!==ymd(new Date()))){d=null; try{localStorage.removeItem(DRAFT);}catch(e){}}
+  DRAFTDAY=bizDay();
   applyDraft(d);
 }
+/* 這一頁整晚沒關：過了凌晨 5 點，畫面上前一天的內容也要清掉 */
+function newDay(){
+  if(bizDay()===DRAFTDAY) return;
+  let had=false; try{had=hasNums()||!!FLOW.id||FLOW.printed||!!$('f-byId').value.trim();}catch(e){}
+  DRAFTDAY=bizDay(); clearTimeout(cloudLater.t);
+  try{localStorage.removeItem(DRAFT);}catch(e){}
+  if(!had){$('f-date').value=ymd(new Date());PREV.date=$('f-date').value;try{live();}catch(e){}return;}
+  clearAll(); try{renderFlow();}catch(e){}
+  toast('已經是新的一天，填寫畫面已清空。要看前一天的，請按「查詢日結單」');
+}
+setInterval(()=>{try{newDay();}catch(e){}},60000);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden){try{newDay();}catch(e){}}});
+window.addEventListener('pageshow',()=>{try{newDay();}catch(e){}});
 
 /* 雲端暫存：同一家店同一天一份，換一台裝置也接得上。存檔不用密碼，只記是誰、什麼時候存的。 */
 let DEV=''; try{DEV=localStorage.getItem('daily-close-dev')||'';if(!DEV){DEV='d'+Math.random().toString(36).slice(2,10);localStorage.setItem('daily-close-dev',DEV);}}catch(e){DEV='d'+Math.random().toString(36).slice(2,10);}
-let CLOUD={key:'',ver:0,pend:null,busy:false};
+let CLOUD={key:'',ver:0,pend:null,busy:false,hold:false};
 const cloudKey=()=>$('f-store').value+'|'+$('f-date').value;
 const hasNums=()=>ALL.some(k=>k!=='exp'&&n($('f-'+k).value)>0);
 function cloudSt(t,bad){const e=$('cloud-st');e.hidden=!t;e.textContent=t||'';e.style.color=bad?'var(--bad)':'';}
 function cloudLater(){if(!API_URL||!STAFF||FLOW.final)return;clearTimeout(cloudLater.t);cloudLater.t=setTimeout(()=>cloudSave(),6000);}
 async function cloudSave(force){
-  if(!API_URL||!STAFF||!$('f-store').value||FLOW.final||CLOUD.busy||CLOUD.pend&&!force) return;
+  if(!API_URL||!STAFF||!$('f-store').value||FLOW.final||CLOUD.busy||CLOUD.hold||CLOUD.pend&&!force) return;
   const key=cloudKey(); if(CLOUD.key!==key){CLOUD.key=key;CLOUD.ver=0;}
   if(!force&&!hasNums()&&!CLOUD.ver) return; /* 還沒填數字就不用存 */
   CLOUD.busy=true;
@@ -2088,8 +2112,13 @@ $('m-check').addEventListener('click',()=>busy($('m-check'),async()=>{
   toast(j.status==='已退回'?'主管退回：'+(j.note||'請修改後重來'):j.status==='已覆核'?'🔑 '+(j.reviewer||'主管')+' 已放行，可以正式送出':'主管還沒放行');
 }));
 $('btn-send').addEventListener('click',()=>busy($('btn-send'),async()=>{
-  if(API_URL) await api({action:'finalize',reportId:FLOW.id,byId:$('f-byId').value.trim()});
+  /* v29：先停掉排好的雲端暫存、等正在存的那一次存完，再正式送出（之前送出後幾秒會又多一筆暫存） */
+  clearTimeout(cloudLater.t); CLOUD.hold=true;
+  try{
+    for(let i=0;i<60&&CLOUD.busy;i++) await new Promise(r=>setTimeout(r,250));
+    if(API_URL) await api({action:'finalize',reportId:FLOW.id,byId:$('f-byId').value.trim()});
   else{const r=readForm();if(r.deferred)DEMO_CARRY.push({id:'示範-'+$('f-date').value,store:$('f-store').value,date:$('f-date').value,amt:r.remit,paid:0,due:r.due});else if(r.later)DEMO_CARRY.push({id:'示範-'+$('f-date').value,store:$('f-store').value,date:$('f-date').value,amt:r.later,paid:r.remit-r.later,due:r.laterDue});}
+  }finally{CLOUD.hold=false;}
   FLOW.final=true; CLOUD.ver=0; cloudSt(''); loadCarry(); toast(API_URL?$('f-store').value+'店日報表已正式送出':'示範模式：流程走完了，但資料沒有儲存');
 }));
 
