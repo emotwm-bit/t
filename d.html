@@ -437,6 +437,10 @@ label.btnlike{display:inline-flex;align-items:center;min-height:48px;padding:8px
 @media (max-width:520px){.bk-en{display:block;margin:2px 0 0;font-size:11px}.bk-tag{font-size:13px}.bk-tag span{margin:4px 0 0}}
 @media print{.bk-tag{display:none!important}}
 </style>
+<!-- v31（2026/12/17 總經理）：打開時不要閃過舊版面。新版面是疊在舊版面上面的，全部疊好之前先不顯示；最慢 6 秒一定顯示，免得卡住變白畫面 -->
+<style id="v31-boot">body{visibility:hidden}</style>
+<script>setTimeout(function(){var b=document.getElementById('v31-boot');if(b)b.remove();},6000);</script>
+<noscript><style>body{visibility:visible!important}</style></noscript>
 </head>
 <body>
 <div class="wrap">
@@ -3586,5 +3590,6 @@ body.v23-on #v17-ok,body.v23-on #v17-wait{display:none!important}
   });
 })();
 </script>
+<script>(function(){var b=document.getElementById('v31-boot');if(b)b.remove();})();</script>
 </body>
 </html>
