@@ -1290,8 +1290,8 @@
                 <button class="rank-toggle-btn gp-active" onclick="toggleRanking('kpi')">📈 毛利排行</button>
                 <button class="rank-toggle-btn" onclick="toggleRanking('bonus')">💰 獎金排行</button>
             </div>
-            <div id="kpiRanking" style="display: block;"><div class="leaderboard"><div class="leaderboard-header kpi-header"><h3>📈 個人毛利排行</h3><span class="total">共19人</span></div><div class="tier-legend" id="tierLegend"></div><div id="kpiRankingList"></div></div></div>
-            <div id="bonusRanking" style="display: none;"><div class="leaderboard"><div class="leaderboard-header bonus-header"><h3>🏆 總獎金排行榜</h3><span class="total">共19人</span></div><div id="rankingList"></div></div></div>
+            <div id="kpiRanking" style="display: block;"><div class="leaderboard"><div class="leaderboard-header kpi-header"><h3>📈 個人毛利排行</h3><span class="total">共18人</span></div><div class="tier-legend" id="tierLegend"></div><div id="kpiRankingList"></div></div></div>
+            <div id="bonusRanking" style="display: none;"><div class="leaderboard"><div class="leaderboard-header bonus-header"><h3>🏆 總獎金排行榜</h3><span class="total">共18人</span></div><div id="rankingList"></div></div></div>
         </div>
         <div class="tab-content" id="starTab">
 <button class="page-back" onclick="switchTab('king')">← 回到首頁</button>
@@ -1454,7 +1454,7 @@
         function _m(v){return '$'+Math.round(v).toLocaleString();}
         function renderKing(){
             const box=document.getElementById('kingBox'); if(!box) return;
-            const list=(dailyGP.list||[]).filter(e=>e.姓名!=='觀摩人員').slice().sort((a,b)=>b.毛利-a.毛利);
+            const list=(dailyGP.list||[]).filter(e=>e.姓名!=='觀摩人員'&&!["秦曼芯"].includes(e.姓名)).slice().sort((a,b)=>b.毛利-a.毛利);
             const day=_md(dailyGP.date);
             let h=`<div class="king-head"><h2>👑 昨日毛利王</h2><p>${day} 單日毛利排行</p></div>`;
             if(!list.length||list[0].毛利<=0){box.innerHTML=h+`<div class="gp-list"><div class="gp-empty">${day} 還沒有毛利資料</div></div>`;return;}
@@ -1612,12 +1612,12 @@
         function fmtKPI(v){return Number(v).toFixed(2);}
         function fmtHR(v){return Number(v).toFixed(2);}
         function percentileINC(arr,p){const sorted=[...arr].sort((a,b)=>a-b);const n=sorted.length;if(n===0)return 0;const idx=p*(n-1);const lo=Math.floor(idx);const hi=Math.ceil(idx);if(lo===hi)return sorted[lo];return sorted[lo]+(idx-lo)*(sorted[hi]-sorted[lo]);}
-        function getKpiThresholds(){const kpis=rankPool().map(e=>e.KPI分數);const ceil2=v=>Math.ceil(v*100)/100;return{top:ceil2(percentileINC(kpis,0.8)),mid:ceil2(percentileINC(kpis,0.4))};}
+        function getKpiThresholds(){const kpis=kpiPool().map(e=>e.KPI分數);const ceil2=v=>Math.ceil(v*100)/100;return{top:ceil2(percentileINC(kpis,0.8)),mid:ceil2(percentileINC(kpis,0.4))};}
         function getKpiStatus(k){const t=getKpiThresholds();if(k>t.top)return{class:'purple',text:'💜 表現頂尖',color:'purple'};if(k>=t.mid)return{class:'green',text:'💚 在進度內',color:'green'};return{class:'red',text:'❤️ 狀況不佳',color:'red'};}
         function getKpiStatusBadge(k){const s=getKpiStatus(k);return`<span class="kpi-status ${s.class}">${s.text}</span>`;}
         const RANK_KEY={'白金級':'plat','黃金級':'gold','金級':'gold','銀級':'silver','銅級':'copper','石頭':'stone','小石頭':'pebble'};
         function getPowerBadgeHTML(p){const cls=['L1','L2','L3','L4'].includes(p)?p:'L1';return`<span class="power-badge ${cls}">戰力 ${p||'L1'}</span>`;}
-        function rankPool(){return employeeData.filter(e=>e.姓名!=='觀摩人員');}
+        function rankPool(){const X=["秦曼芯"];return employeeData.filter(e=>e.姓名!=='觀摩人員'&&!X.includes(e.姓名));}function kpiPool(){return employeeData.filter(e=>e.姓名!=='觀摩人員');}
         function renderRankingList(){const sorted=[...rankPool()].sort((a,b)=>b.總獎金-a.總獎金);let g=0;document.getElementById('rankingList').innerHTML=sorted.map((e,i)=>{const r=i+1;let rc=r<=3?`top${r}`:'';const me=(lastQueried&&e.店點===lastQueried.店點&&e.姓名===lastQueried.姓名)?' me':'';const isGold=getKpiStatus(e.KPI分數).class==='purple';const gn=isGold?++g:0;const numHTML=isGold?goldBadge(gn):`<span class="rank-number">${r}</span>`;return`<div class="rank-item ${rc}${me}${isGold?' gold-row':''}">${numHTML}<div class="rank-info"><div class="rank-name-row"><span class="rank-name">${e.姓名}</span>${getKpiStatusBadge(e.KPI分數)}</div><div class="rank-store">${e.店點} · ${e.職級} · KPI ${fmtKPI(e.KPI分數)}</div></div><div class="rank-amount"><div class="value ${e.總獎金<0?'negative':''}">${formatMoney(e.總獎金)}</div><div class="label">總獎金</div></div></div>`;}).join('');}
         function goldBadge(n){
             if(n===1) return '<span class="rank-number medal gold-emoji">🥇</span>';
