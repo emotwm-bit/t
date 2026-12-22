@@ -1582,6 +1582,7 @@ function printRep(j){
    +'<ul class="chk-list">'+o.checks.map(c=>'<li>'+(c.r==='相符'?'✓':c.r==='不符'?'✕':'!')+' '+esc(c.t)+'（'+esc(c.r)+'）：'+esc(c.d)+'</li>').join('')+'</ul>'
    +(ex.length?'<table class="vouch"><caption>當天已放行的支出單</caption>'+ex.map(x=>'<tr><td>'+esc(x.no)+'</td><td>'+esc(x.cat)+'</td><td>'+esc(x.why)+'</td><td>開單 '+esc(x.by)+'／放行 '+esc(x.reviewer)+'</td><td class="r">'+qF(x.amt)+'</td></tr>').join('')+'</table>':'')
    +'<div class="memo">備註說明：'+esc(o['門市備註'])+'</div><div class="sign"><div>填寫人：'+esc(o['填寫人'])+'</div><div>當天主管（覆核）：'+esc(o['覆核人'])+' '+esc(o['覆核時間'])+'</div><div>總部覆核簽名</div></div><div class="foot">這一張是 '+esc(ymd(new Date()).replace(/-/g,'/'))+' 由 '+esc(j.me)+' 從系統查詢重印的。</div>';
+  PMODE='rep'; /* v32（2026/12/22）：查詢重印。列印前不要被「今天的填寫畫面」蓋掉 */
   window.print();
 }
 /* 叫回來修改：把已經送出、還沒正式送出的那一張放回填寫畫面。重新送出後，後台把舊的那張標成作廢（留著當紀錄） */
@@ -2345,7 +2346,7 @@ function buildPrint(){
    +'<div class="sign"><div>填寫人簽名</div><div>當天主管簽名（覆核）</div><div>總部覆核簽名</div></div>'
    +'<div class="foot">憑證（預付卡儲值明細、信用卡結帳單、信用卡簽單、發票副聯、存款單、支出的發票或收據）一律用迴紋針整理回送，不可用訂書機釘。</div>';
 }
-window.addEventListener('beforeprint',()=>{if(PMODE==='sum'&&HSUM)buildSum();else buildPrint();});
+window.addEventListener('beforeprint',()=>{if(PMODE==='rep')return;if(PMODE==='sum'&&HSUM)buildSum();else buildPrint();});
 
 $('demo').hidden=!!API_URL;
 $('e-date').value=ymd(new Date());
