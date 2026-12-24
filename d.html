@@ -2334,10 +2334,10 @@ function buildPrint(){
    +'<div><table><caption>電資</caption>'+tr('當日總筆數',fmt(r.cnt))+tr('刷卡金額',fmt(r.card))+tr('現金',fmt(r.cash))+tr('支出（'+ex.length+' 張支出單）',fmt(r.exp))
      +tr('應回現金',fmt(etuDue),1)+tr('實回現金',fmt(r.etuBack),1)+tr('誤差金額'+ag(r.etuAgree),diff(r.e2),1)
      +'</table><table style="margin-top:3mm"><caption>憑證</caption>'+tr('信用卡結帳單總額',fmt(r.nccc))+tr('刷卡筆數',fmt(r.ncccCnt))+tr('今天信用卡已日結',r.ncccDone?'是':'否')+tr('今日門市刷卡發票合計（'+r.invCnt+' 張）',fmt(r.inv))+'</table></div>'
-   +'<table><caption>現金結算明細</caption>'+tr('電資現金 (1)　電資實回',fmt(r.etuBack))+tr('營收現金 (2)　收銀實回',fmt(r.posBack))
-     +tr('合計應匯現金 (1+2)　總額',fmt(total),1)+tr('留店現金',fmt(r.keep))+tr((r.deferred?'明日預計匯款':'匯款')+'（存入'+bank+'）',fmt(r.remit),1)
+   +'<div><table><caption>現金總額</caption>'+tr('收銀現金（收銀實回）',fmt(r.posBack))+tr('電資現金（電資實回）',fmt(r.etuBack))
+     +tr('現金總額（收銀＋電資）',fmt(total),1)+'</table><table style="margin-top:3mm"><caption>存款</caption>'+tr('留店現金',fmt(r.keep))+tr((r.deferred?'明日預計匯款':'匯款')+'（存入'+bank+'）',fmt(r.remit),1)
      +(r.deferred?tr('預計存入日',when(r.due)+' '+dowOf(r.due))+tr('金額再填一次',fmt(n($('f-dAmt').value)))+tr('明日預計',r.done?'是':'否'):r.slips.map((x,i)=>tr('存款單 '+(i+1)+'　'+when(x.at),fmt(x.amt))).join('')
-       +(r.later?tr('今天存的合計',fmt(r.slips.reduce((s,x)=>s+x.amt,0)))+tr('明天才存（預計 '+when(r.laterDue)+'）',fmt(r.later)):'')+tr('總共多少錢',fmt(r.slips.reduce((s,x)=>s+x.amt,0)+r.later),1)+tr('存款收據照片',DPHOTO?'有拍':'沒拍')+tr(r.later?'今天的已存入完成':'已存入完成',$('f-done').checked?'是':'否'))+'</table>'
+       +(r.later?tr('今天存的合計',fmt(r.slips.reduce((s,x)=>s+x.amt,0)))+tr('明天才存（預計 '+when(r.laterDue)+'）',fmt(r.later)):'')+tr('總共多少錢',fmt(r.slips.reduce((s,x)=>s+x.amt,0)+r.later),1)+tr('存款收據照片',DPHOTO?'有拍':'沒拍')+tr(r.later?'今天的已存入完成':'已存入完成',$('f-done').checked?'是':'否'))+'</table></div>'
    +'</div>'
    +(ex.length?'<table class="vouch"><caption>支出單</caption><tr><th>單號</th><th>分類</th><th>事由</th><th>金額</th><th>開單人／簽名</th><th>放行主管／簽名</th></tr>'
      +ex.map(x=>'<tr><td>'+esc(x.no)+'</td><td>'+esc(x.cat)+'</td><td>'+esc(x.why)+(x.forWho&&x.forWho!=='本店'?'（'+esc(x.forWho)+(x.split?'：'+esc(x.split):'')+'）':'')+(x.custName?'<br>客戶 '+esc(x.custName)+' '+esc(x.phone||'')+' 簽收 '+sigImg(x.sigCust):'')+'</td><td class="r">'+fmt(x.amt)+'</td><td>'+esc(x.by)+' '+sigImg(x.sigBy)+'</td><td>'+(x.reviewer?esc(x.reviewer)+' '+sigImg(x.sigRv):'待放行')+'</td></tr>').join('')+'</table>':'')
