@@ -880,6 +880,9 @@ const NON=['現金進貨','退款','代墊']; /* 不算費用的支出 */
 const HQ_FIXED=['房租', '租賃-二代健保', '租賃所得稅代繳', '影印機租金', '水費', '電費', '電話費', '網路費', '大禾服務費', '端末機', '電腦維護費', '保全費', '火險', '勞務費（記帳費）', '勞健保', '勞退', '信用卡手續費', '營業稅', '營所稅', '管理費', '公會費'], HQ_USUAL=['文具用品', '生活用品', '拜拜用品', '排印費-DM', '排印費-名片', '運費', '郵資', '修繕費', '清潔費', '廣告費', '104徵人廣告', '折價券', '交際費', '職工福利', '伙食費', '差旅費', '交通費', '燃料費', '訓練費', '門市加碼', '捐贈', '雜費', '其他費用'];
 const ACODE={'房租': '60201', '影印機租金': '60202', '水費': '60901', '電費': '60902', '電話費': '60602', '網路費': '60603', '勞健保': '61003', '大禾服務費': '64601', '端末機': '64602', '電腦維護費': '60701', '保全費': '61001', '火險': '61002', '勞務費（記帳費）': '6390', '信用卡手續費': '6270', '營業稅': '61301', '營所稅': '61302', '管理費': '62301', '公會費': '6320', '文具用品': '6030', '生活用品': '60301', '拜拜用品': '60302', '排印費-DM': '6510', '排印費-名片': '65101', '運費': '6050', '郵資': '60601', '修繕費': '6070', '清潔費': '6470', '廣告費': '6080', '104徵人廣告': '60801', '折價券': '60802', '交際費': '6110', '職工福利': '6190', '伙食費': '6180', '差旅費': '60401', '交通費': '6310', '燃料費': '6330', '訓練費': '6220', '門市加碼': '60114', '捐贈': '6120', '雜費': '6570', '其他費用': '6230', '印刷文具': '6030', '修繕清潔': '6070', '水與雜支': '6570', '員工福利': '6190', '交際禮品': '6110', '系統與軟體': '6460', '差旅': '60401', '門號補貼': '6680', '客戶其他': '6660'};
 const HQ_CATS=HQ_FIXED.concat(HQ_USUAL);
+/* v35（2026/12/25）暫時借用：後端還沒認得這三個新品項前，存檔改用後端認得的分類送出，補充說明前面自動加【原分類】；總表、列印、下載時再照【】顯示回原分類。後端上線後把 HQ_BORROW 清空即可 */
+const HQ_BORROW={'網路費':'電話費','勞健保':'保險費','勞退':'其他費用'};
+const hqRealCat=x=>{const m=/^【(網路費|勞健保|勞退)】/.exec(x.why||'');return m&&HQ_BORROW[m[1]]===x.cat?m[1]:x.cat;};
 const ORDER=CATS.concat(CUST_CATS,HQ_CATS);
 
 /* 小橘子教學：照畫面由上到下的順序。tag：c＝算現金、x＝不算現金、a＝自動計算 */
@@ -1441,7 +1444,7 @@ function hqUi(){
 $('h-cats').addEventListener('click',e=>{const c=e.target.dataset.hcat;if(!c)return;H.cat=c;hqUi();});
 $('h-doc').addEventListener('click',e=>{const c=e.target.dataset.hdoc;if(!c)return;H.doc=c;hqUi();});
 $('h-save').addEventListener('click',async()=>{
-  const b={action:'hqNew',...hid(),unit:$('h-unit').value,date:$('h-date').value,cat:H.cat,amt:n($('h-amt').value),amt2:n($('h-amt2').value),why:val('h-why'),vendor:val('h-vendor'),doc:H.doc,photo:HPHOTO};
+  const b={action:'hqNew',...hid(),unit:$('h-unit').value,date:$('h-date').value,cat:HQ_BORROW[H.cat]||H.cat,amt:n($('h-amt').value),amt2:n($('h-amt2').value),why:(HQ_BORROW[H.cat]?'【'+H.cat+'】':'')+val('h-why'),vendor:val('h-vendor'),doc:H.doc,photo:HPHOTO};
   const bad=!b.id?'請填大禾登入代碼':API_URL&&!b.code?'請填密碼':!b.date||b.date>ymd(new Date())?'日期不正確（不能是未來）':!b.cat?'請點支出分類':b.amt<=0?'請填金額':b.amt!==b.amt2?'兩次填的金額不一樣':!b.why?'請寫事由':!b.doc?'請點有沒有單據':'';
   if(bad){toast(bad);return;}
   const btn=$('h-save'); btn.disabled=true;
@@ -1457,7 +1460,7 @@ async function loadSum(quiet){
   const month=$('h-month').value.trim(), a=hid();
   if(!/^\d{4}-\d{2}$/.test(month)){toast('請選月份（例：2026-11）');return;}
   if(!a.id||(API_URL&&!a.code)){toast('請先填最上面的登入代碼和密碼');return;}
-  try{HSUM=await expApi({action:'hqSum',...a,month});sumRender();}catch(err){if(!quiet)toast(err.message);}
+  try{HSUM=await expApi({action:'hqSum',...a,month});if(HSUM&&HSUM.list)HSUM.list.forEach(x=>{x.cat=hqRealCat(x);});sumRender();}catch(err){if(!quiet)toast(err.message);}
 }
 
 /* ---------- v13：入口選單、查詢日結單、單據拍照 ---------- */
