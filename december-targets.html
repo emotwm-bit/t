@@ -750,6 +750,118 @@ select:focus { outline: none; border-color: #3d6cb5; }
 .back-bottom { display: block; max-width: 760px; margin: 22px auto 0; text-align: center; text-decoration: none;
   background: #2d4a8a; color: #fff; font-weight: 800; font-size: 15px; border-radius: 12px; padding: 13px; box-shadow: 0 4px 14px rgba(45,74,138,0.25); }
 @media (max-width: 400px) { .hero h1 { font-size: 16px; } .hero-icon { font-size: 17px; } }
+
+/* ── 獎金缺口提醒＋全公司總覽（2026/12/28） ── */
+.gap-card{background:#fff;border-radius:16px;padding:16px 16px 12px;margin:0 0 22px;box-shadow:0 4px 16px rgba(190,18,60,.10);border:1.5px solid #fecdd3}
+.gap-card h3{font-size:15px;font-weight:900;color:#9f1239;margin-bottom:4px;display:flex;align-items:center;gap:6px}
+.gap-card .gap-sub{font-size:12.5px;color:#64748b;margin-bottom:10px;line-height:1.5}
+.gap-row{display:flex;align-items:center;gap:10px;padding:10px 0;border-top:1px dashed #f1d5da}
+.gap-row:first-of-type{border-top:none}
+.gap-tag{flex:0 0 68px;text-align:center;font-size:12.5px;font-weight:800;color:#fff;border-radius:8px;padding:4px 0}
+.gt-毛利{background:#2a6fdb}.gt-追星{background:#e08a00}.gt-AQ{background:#8a4fd3}.gt-手機案{background:#1f9d8b}.gt-RT件數,.gt-RT點數,.gt-RT1399,.gt-升轉{background:#4a5a7a}.gt-特維{background:#a0528f}.gt-保險{background:#b07a1e}.gt-5G{background:#c2410c}
+.gap-mid{flex:1;min-width:0}
+.gap-need{font-size:15.5px;font-weight:800;color:#1e293b}
+.gap-why{font-size:12px;color:#94a3b8;margin-top:1px}
+.gap-gain{flex:0 0 auto;font-size:18px;font-weight:900;color:#be123c;white-space:nowrap}
+.gap-foot{font-size:11.5px;color:#94a3b8;margin-top:8px;line-height:1.6}
+.gap-neg{font-size:12.5px;font-weight:700;color:#9a3412;background:#ffedd5;border-radius:10px;padding:8px 10px;margin-top:8px;line-height:1.5}
+.empty-state.dash-on{text-align:left;padding:0;color:inherit}
+.dash-hero{background:linear-gradient(135deg,#1e3a75 0%,#2d4a8a 55%,#3d6cb5 100%);border-radius:16px;padding:16px;color:#fff;box-shadow:0 6px 20px rgba(45,74,138,.25);margin-bottom:16px}
+.dash-hero h3{font-size:16px;font-weight:900;margin-bottom:2px}
+.dash-hero .dh-sub{font-size:12.5px;color:rgba(255,255,255,.8);margin-bottom:12px}
+.dash-tiles{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.dash-tile{background:rgba(255,255,255,.10);border-radius:12px;padding:10px 12px}
+.dash-tile .dt-lab{font-size:12.5px;font-weight:700;color:rgba(255,255,255,.85);display:flex;justify-content:space-between}
+.dash-tile .dt-num{font-size:20px;font-weight:900;margin-top:2px}
+.dash-tile .dt-num small{font-size:12px;font-weight:600;color:rgba(255,255,255,.7)}
+.dbar{height:6px;border-radius:3px;background:rgba(255,255,255,.18);margin-top:6px;position:relative;overflow:visible}
+.dbar i{display:block;height:100%;border-radius:3px;background:#FFD84D;max-width:100%}
+.dbar i.ok{background:#4ade80}.dbar i.low{background:#fb7185}
+.dbar em{position:absolute;top:-3px;width:2px;height:12px;background:#fff;opacity:.9}
+.dash-legend{font-size:11.5px;color:rgba(255,255,255,.75);margin-top:10px}
+.dash-stores{display:grid;grid-template-columns:1fr;gap:10px;margin-bottom:18px}
+.dstore{background:#fff;border-radius:14px;padding:12px 14px;box-shadow:0 2px 10px rgba(45,74,138,.07);cursor:pointer}
+.dstore h4{font-size:15px;font-weight:900;color:#1e293b;display:flex;justify-content:space-between;align-items:center;margin-bottom:6px}
+.dstore h4 span{font-size:12px;font-weight:700;color:#3d6cb5}
+.dline{display:flex;align-items:center;gap:8px;font-size:12.5px;color:#475569;padding:3px 0}
+.dline b{flex:0 0 52px;font-weight:800;color:#334155}
+.dline .lb{flex:1;height:6px;border-radius:3px;background:#eef2f7;position:relative}
+.dline .lb i{display:block;height:100%;border-radius:3px;background:linear-gradient(90deg,#3d6cb5,#4a7fd4);max-width:100%}
+.dline .lb i.ok{background:linear-gradient(90deg,#22c55e,#16a34a)}.dline .lb i.low{background:linear-gradient(90deg,#fb7185,#e11d48)}
+.dline .lb em{position:absolute;top:-3px;width:2px;height:12px;background:#0f172a;opacity:.55}
+.dline .v{flex:0 0 112px;text-align:right;font-variant-numeric:tabular-nums}
+.dline .v strong{color:#1e293b}
+.dppl-store{font-size:13px;font-weight:900;color:#3d6cb5;margin:14px 2px 6px}
+.dperson{background:#fff;border-radius:12px;padding:10px 12px;margin-bottom:8px;box-shadow:0 1px 6px rgba(45,74,138,.06);cursor:pointer}
+.dperson:active{background:#f6f8fc}
+.dp-top{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.dp-name{font-size:15.5px;font-weight:900;color:#1e293b}
+.dp-chip{font-size:11.5px;font-weight:800;border-radius:999px;padding:2px 8px;white-space:nowrap}
+.c-on{background:#e7f7ee;color:#15803d}.c-off{background:#f1f5f9;color:#94a3b8}.c-ok{background:#e7f7ee;color:#15803d}.c-risk{background:#ffe4e8;color:#be123c}
+.dp-go{margin-left:auto;font-size:12px;font-weight:800;color:#3d6cb5}
+.dp-nums{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:8px}
+.dp-num{background:#f6f8fc;border-radius:8px;padding:5px 4px;text-align:center}
+.dp-num span{display:block;font-size:11px;color:#64748b;font-weight:700}
+.dp-num strong{font-size:14px;color:#1e293b;font-variant-numeric:tabular-nums}
+.dp-num strong.ok{color:#15803d}.dp-num strong.low{color:#be123c}
+.dp-gap{margin-top:8px;font-size:13px;color:#475569;display:flex;justify-content:space-between;gap:8px;align-items:center}
+.dp-gap b{color:#1e293b}.dp-gap em{font-style:normal;font-weight:900;color:#be123c;white-space:nowrap}
+.dh-gp{display:flex;align-items:baseline;justify-content:space-between;background:rgba(255,255,255,.12);border-radius:12px;padding:10px 14px;margin-bottom:10px}
+.dh-gp span{font-size:13px;font-weight:700;color:rgba(255,255,255,.85)}.dh-gp strong{font-size:28px;font-weight:900;color:#FFD84D;font-variant-numeric:tabular-nums}
+.dash-tiles{grid-template-columns:repeat(3,1fr)!important}.dash-tile{padding:8px 10px}.dash-tile .dt-num{font-size:19px;font-variant-numeric:tabular-nums}.dash-tile .dt-line{font-size:11px;margin-top:1px}
+.dstore{margin-bottom:10px}
+.ds-gp{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;background:#f6f8fc;border-radius:10px;padding:8px 10px;margin-bottom:8px}
+.ds-gp span{font-size:12.5px;font-weight:700;color:#64748b}.ds-gp strong{font-size:20px;font-weight:900;color:#1e3a75;font-variant-numeric:tabular-nums}.ds-gp em{font-style:normal;font-size:12px;color:#64748b;margin-left:auto;text-align:right}
+.ds-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.ds-cell{background:#f6f8fc;border-radius:8px;padding:6px 8px;display:flex;flex-direction:column}
+.ds-cell span{font-size:11.5px;font-weight:700;color:#64748b}.ds-cell strong{font-size:16px;font-weight:900;color:#1e293b;font-variant-numeric:tabular-nums}.ds-cell em{font-style:normal;font-size:11px;color:#94a3b8}
+.sprint-title{margin-top:22px;border-left-color:#e11d48}
+.sprint-sub{font-size:12.5px;color:#64748b;margin:-6px 0 10px;line-height:1.5}
+.sprint-tabs{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin-bottom:12px}
+.sprint-tab{font-family:inherit;font-size:15px;font-weight:900;border:1.5px solid #cbd5e1;background:#fff;color:#475569;border-radius:10px;padding:10px 0;cursor:pointer}
+.sprint-tab.on{background:#be123c;border-color:#be123c;color:#fff}
+.sp-row{display:flex;align-items:center;gap:10px;padding:7px 0;border-top:1px dashed #e5eaf2}
+.sp-row:first-of-type{margin-top:8px}
+.sp-need{flex:1;font-size:15px;font-weight:800;color:#1e293b}
+.sp-gain{font-size:17px;font-weight:900;color:#be123c;white-space:nowrap}
+.sp-neg{font-size:12px;font-weight:700;color:#9a3412;background:#ffedd5;border-radius:8px;padding:5px 8px;margin-top:6px}
+.dh-gp{display:block}.dh-gp>div:first-child{display:flex;align-items:baseline;justify-content:space-between}
+.dh-proj{display:flex;justify-content:space-between;align-items:baseline;margin-top:6px;padding-top:6px;border-top:1px dashed rgba(255,255,255,.25)}.dh-proj b{font-size:17px;font-weight:900;color:#fff;font-variant-numeric:tabular-nums}
+.pill{font-size:11.5px;font-weight:900;border-radius:999px;padding:2px 8px;white-space:nowrap}
+.p-ok{background:#dcfce7;color:#15803d}.p-no{background:#ffe4ec;color:#be185d}
+.dash-tile.t-ok{background:rgba(74,222,128,.22);outline:1.5px solid rgba(134,239,172,.6)}
+.dash-tile .dt-lab{align-items:center}
+.ds-gp{display:block;background:#fdf2f8;border:1.5px solid #fbcfe8}.ds-gp.g-ok{background:#f0fdf4;border-color:#bbf7d0}
+.ds-gp-main{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}.ds-gp-main .pill{margin-left:auto;align-self:center}
+.ds-gp-sub{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-top:5px;padding-top:5px;border-top:1px dashed #e2e8f0}
+.ds-gp-sub span{font-size:12.5px;font-weight:600;color:#475569}.ds-gp-sub b{font-size:14.5px;font-weight:900;color:#1e3a75;font-variant-numeric:tabular-nums}
+.ds-cell.c-ok{background:#f0fdf4;border:1.5px solid #bbf7d0}.ds-cell.c-ok em{color:#15803d;font-weight:800}.ds-cell.c-ok strong{color:#166534}
+.ds-cell.c-no{background:#fdf2f8;border:1.5px solid #fbcfe8}.ds-cell.c-no em{color:#be185d;font-weight:700}
+.will{font-style:normal;font-size:11.5px;font-weight:800;color:#15803d;background:#dcfce7;border-radius:999px;padding:1px 7px}
+.fl-box{margin-top:8px;display:grid;gap:5px}
+.fl-row{display:flex;align-items:center;gap:8px;border-radius:10px;padding:7px 10px}
+.fl-ok{background:#f0fdf4;border:1.5px solid #bbf7d0}.fl-no-pass{background:#fdf2f8;border:1.5px solid #f9a8d4}
+.fl-no{flex:0 0 auto;font-size:11.5px;font-weight:900;border-radius:6px;padding:2px 6px;color:#fff;background:#16a34a}.fl-no-pass .fl-no{background:#db2777}
+.fl-mid{flex:1;min-width:0;font-size:13.5px;font-weight:800;color:#1e293b;line-height:1.35}.fl-mid small{display:block;font-size:11.5px;font-weight:600;color:#64748b}
+.fl-st{flex:0 0 auto;font-size:13.5px;font-weight:900;white-space:nowrap;color:#15803d}.fl-no-pass .fl-st{color:#be185d}
+.fl-box + .sp-row{margin-top:8px}
+.sp-total{display:flex;justify-content:space-between;align-items:center;margin-top:8px;background:#fff1f2;border:1.5px solid #fecdd3;border-radius:10px;padding:8px 12px}
+.sp-total span{font-size:13.5px;font-weight:800;color:#9f1239}.sp-total strong{font-size:19px;font-weight:900;color:#be123c;font-variant-numeric:tabular-nums}
+.dash-note{font-size:11.5px;color:#94a3b8;line-height:1.6;margin:10px 2px 0}
+.dt-gap{font-size:15px;font-weight:800;margin-top:4px}.dt-gap strong{font-size:26px;font-weight:900;color:#FFD84D;font-variant-numeric:tabular-nums}.dt-gap.ok{color:#86efac;font-size:18px}
+.dt-line{font-size:12px;color:rgba(255,255,255,.82);margin-top:3px;line-height:1.5}.dt-line b{color:#fff}
+.dt-where{font-size:12px;font-weight:700;color:#fecaca;margin-top:6px;padding-top:6px;border-top:1px dashed rgba(255,255,255,.2)}
+.heat-wrap{background:#fff;border-radius:14px;padding:10px 10px 12px;box-shadow:0 2px 10px rgba(45,74,138,.07);margin-bottom:18px}
+table.heat{width:100%;border-collapse:separate;border-spacing:4px;table-layout:fixed}
+table.heat th{font-size:12px;font-weight:800;color:#475569;padding:4px 0;text-align:center}
+table.heat tbody th{font-size:14px;color:#1e293b;text-align:left;padding-left:4px;width:15%}
+table.heat td{text-align:center;font-size:14px;font-weight:900;border-radius:8px;padding:9px 0;font-variant-numeric:tabular-nums}
+table.heat tbody tr{cursor:pointer}
+.hok{background:#dcfce7;color:#15803d}.h1{background:#fef9c3;color:#854d0e}.h2{background:#ffedd5;color:#9a3412}.h3{background:#fee2e2;color:#b91c1c}.h0{background:#f1f5f9;color:#94a3b8}
+.heat-key{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.heat-key span{font-size:11.5px;font-weight:700;border-radius:999px;padding:2px 9px}
+.dp-num.hok,.dp-num.h1,.dp-num.h2,.dp-num.h3,.dp-num.h0{border-radius:8px}.dp-num.hok strong{color:#15803d}.dp-num.h1 strong{color:#854d0e}.dp-num.h2 strong{color:#9a3412}.dp-num.h3 strong{color:#b91c1c}
+.dp-num strong{font-size:13.5px}
+@media (min-width:640px){.dash-tiles{grid-template-columns:repeat(3,1fr)}}
 </style>
 </head>
 <body>
@@ -758,7 +870,7 @@ select:focus { outline: none; border-color: #3d6cb5; }
   <a class="back-btn" href="index.html" aria-label="回到戰報">← 戰報</a>
   <div class="hero-icon">📊</div>
   <h1>12月份業績目標查詢</h1>
-  <p>選擇店點和姓名查看目標</p>
+  <p>全公司缺口總覽｜選店點和姓名看個人缺口</p>
 </div>
 
 <div class="selector-card">
@@ -785,28 +897,8 @@ select:focus { outline: none; border-color: #3d6cb5; }
 </div>
 
 <div class="content">
-  <div class="empty-state" id="emptyState">
-    <div class="big-icon">🎯</div>
-    <p>請選擇店點和員工姓名<br>即可查看個人業績目標</p>
-
-    <div class="period-overview">
-      <div class="period-overview-title">📅 12月份業績期間</div>
-      <div class="period-overview-grid">
-        <div class="period-overview-card po-first">
-          <div class="po-label">🟢 上半場 55%</div>
-          <div class="po-date">11/29 - 12/14</div>
-          <div class="po-days">16 天</div>
-        </div>
-        <div class="period-overview-card po-second">
-          <div class="po-label">🟠 下半場 45%</div>
-          <div class="po-date">12/15 - 12/29</div>
-          <div class="po-days">15 天</div>
-        </div>
-      </div>
-      <div class="period-overview-cutoff">
-        <span class="po-cutoff-dot"></span>切點：12/14 24:00
-      </div>
-    </div>
+  <div class="empty-state dash-on" id="emptyState">
+    <div id="dashBox"></div>
   </div>
   <div id="resultArea" style="display:none;"></div>
   <a class="back-bottom" href="index.html">← 回到戰報</a>
@@ -3033,6 +3125,8 @@ function renderResult(store, emp) {
 
     ${_strat.top}
 
+    ${renderGapCard(emp)}
+
     <div class="section-title">📈 業績目標 ｜ ${_pName} (${_pRange}) 衝刺進度</div>
     <div class="metric-grid">`;
 
@@ -3078,6 +3172,75 @@ function renderResult(store, emp) {
   html += `</div>`;
   html += _strat.detail;
   area.innerHTML = html;
+}
+
+const GAP = {"陳亭安": {"items": [{"t": "RT點數", "gap": "差 8 點", "gain": 1000, "why": "全壘打", "e": 1.0}, {"t": "保險", "gap": "差 1 點", "gain": 500, "why": "少扣安打", "e": 1.0}, {"t": "手機案", "gap": "差 2 件", "gain": 2000, "why": "全壘打", "e": 1.33}, {"t": "RT件數", "gap": "差 2 件", "gain": 1000, "why": "全壘打", "e": 1.33}, {"t": "追星", "gap": "差 10 星", "gain": 2500, "why": "追星獎", "e": 3.33}], "neg": false, "sum3": 3500}, "黃閔聖": {"items": [{"t": "手機案", "gap": "差 1 件", "gain": 500, "why": "少扣安打", "e": 0.67}, {"t": "追星", "gap": "差 3 星", "gain": 3000, "why": "追星獎", "e": 1.0}, {"t": "保險", "gap": "差 1 點", "gain": 500, "why": "少扣安打", "e": 1.0}, {"t": "特維", "gap": "差 2 件", "gain": 3000, "why": "全壘打", "e": 1.33}, {"t": "RT點數", "gap": "差 20 點", "gain": 3000, "why": "全壘打", "e": 2.5}], "neg": false, "sum3": 4000}, "郭紳鴻": {"items": [{"t": "RT件數", "gap": "差 1 件", "gain": 1500, "why": "基礎獎金", "e": 0.67}, {"t": "特維", "gap": "差 1 件", "gain": 1000, "why": "全壘打", "e": 0.67}, {"t": "追星", "gap": "差 3 星", "gain": 3000, "why": "追星獎", "e": 1.0}, {"t": "手機案", "gap": "差 4 件", "gain": 1000, "why": "全壘打", "e": 2.67}, {"t": "保險", "gap": "差 3.5 點", "gain": 500, "why": "少扣安打", "e": 3.5}], "neg": false, "sum3": 5600}, "劉芳廷": {"items": [{"t": "AQ", "gap": "差 10.5 點", "gain": 1550, "why": "基礎獎金", "e": 2.62}, {"t": "追星", "gap": "差 14 星", "gain": 2500, "why": "追星獎", "e": 4.67}, {"t": "保險", "gap": "差 5 點", "gain": 500, "why": "少扣安打", "e": 5.0}], "neg": false, "sum3": 4550}, "邱雨蔚": {"items": [{"t": "AQ", "gap": "差 1 點", "gain": 3050, "why": "基礎獎金", "e": 0.25}, {"t": "5G", "gap": "差 3 件", "gain": 500, "why": "少扣安打", "e": 2.0}, {"t": "保險", "gap": "差 3 點", "gain": 500, "why": "少扣安打", "e": 3.0}, {"t": "手機案", "gap": "差 6 件", "gain": 500, "why": "少扣安打", "e": 4.0}, {"t": "追星", "gap": "差 15 星", "gain": 2500, "why": "追星獎", "e": 5.0}], "neg": false, "sum3": 4050}, "劉家妘": {"items": [{"t": "保險", "gap": "差 0.5 點", "gain": 500, "why": "少扣安打", "e": 0.5}, {"t": "毛利", "gap": "差 $2,626", "gain": 5618, "why": "毛利分潤", "e": 0.88}, {"t": "5G", "gap": "差 3 件", "gain": 500, "why": "少扣安打", "e": 2.0}, {"t": "AQ", "gap": "差 15.5 點", "gain": 3450, "why": "基礎獎金", "e": 3.88}, {"t": "手機案", "gap": "差 7 件", "gain": 500, "why": "少扣安打", "e": 4.67}], "neg": false, "sum3": 6618}, "高琦茗": {"items": [{"t": "AQ", "gap": "差 6.5 點", "gain": 1550, "why": "基礎獎金", "e": 1.62}, {"t": "5G", "gap": "差 3 件", "gain": 500, "why": "少扣安打", "e": 2.0}, {"t": "手機案", "gap": "差 6 件", "gain": 500, "why": "少扣安打", "e": 4.0}, {"t": "保險", "gap": "差 4 點", "gain": 500, "why": "少扣安打", "e": 4.0}, {"t": "追星", "gap": "差 18 星", "gain": 3000, "why": "追星獎", "e": 6.0}], "neg": false, "sum3": 2550}, "郭家維": {"items": [{"t": "毛利", "gap": "差 $3,111", "gain": 7000, "why": "毛利分潤", "e": 1.04}, {"t": "AQ", "gap": "差 6.5 點", "gain": 3650, "why": "基礎獎金", "e": 1.62}, {"t": "RT件數", "gap": "差 5 件", "gain": 3000, "why": "全壘打", "e": 3.33}, {"t": "5G", "gap": "差 5 件", "gain": 500, "why": "少扣安打", "e": 3.33}, {"t": "手機案", "gap": "差 7 件", "gain": 500, "why": "少扣安打", "e": 4.67}], "neg": true, "sum3": 13650}, "蔡冠廷": {"items": [{"t": "RT點數", "gap": "差 2 點", "gain": 1000, "why": "全壘打", "e": 0.25}, {"t": "毛利", "gap": "差 $798", "gain": 5000, "why": "毛利分潤", "e": 0.27}, {"t": "RT件數", "gap": "差 1 件", "gain": 1000, "why": "全壘打", "e": 0.67}, {"t": "RT1399", "gap": "差 3 件", "gain": 1300, "why": "基礎獎金＋全壘打", "e": 2.0}, {"t": "特維", "gap": "差 3 件", "gain": 1300, "why": "基礎獎金＋全壘打", "e": 2.0}], "neg": false, "sum3": 7000}, "林庭逸": {"items": [{"t": "毛利", "gap": "差 $2,441", "gain": 1600, "why": "毛利分潤", "e": 0.81}, {"t": "AQ", "gap": "差 4 點", "gain": 1550, "why": "基礎獎金", "e": 1.0}, {"t": "5G", "gap": "差 3 件", "gain": 500, "why": "少扣安打", "e": 2.0}, {"t": "追星", "gap": "差 7 星", "gain": 3000, "why": "追星獎", "e": 2.33}, {"t": "保險", "gap": "差 4 點", "gain": 500, "why": "少扣安打", "e": 4.0}], "neg": false, "sum3": 3650}, "黃傑稜": {"items": [{"t": "追星", "gap": "差 6 星", "gain": 3000, "why": "追星獎", "e": 2.0}, {"t": "毛利", "gap": "差 $9,112", "gain": 3200, "why": "毛利分潤", "e": 3.04}, {"t": "5G", "gap": "差 5 件", "gain": 500, "why": "少扣安打", "e": 3.33}, {"t": "RT件數", "gap": "差 6 件", "gain": 1000, "why": "基礎獎金", "e": 4.0}], "neg": true, "sum3": 6700}, "陳宛姍": {"items": [{"t": "毛利", "gap": "差 $6,042", "gain": 5772, "why": "毛利分潤", "e": 2.01}, {"t": "AQ", "gap": "差 9 點", "gain": 1550, "why": "基礎獎金", "e": 2.25}, {"t": "5G", "gap": "差 4 件", "gain": 500, "why": "少扣安打", "e": 2.67}, {"t": "保險", "gap": "差 5 點", "gain": 500, "why": "少扣安打", "e": 5.0}, {"t": "追星", "gap": "差 19 星", "gain": 3000, "why": "追星獎", "e": 6.33}], "neg": false, "sum3": 7822}, "林文怡": {"items": [{"t": "RT點數", "gap": "差 16 點", "gain": 1000, "why": "全壘打", "e": 2.0}, {"t": "手機案", "gap": "差 3 件", "gain": 500, "why": "少扣安打", "e": 2.0}, {"t": "毛利", "gap": "差 $7,512", "gain": 5000, "why": "毛利分潤", "e": 2.5}, {"t": "RT1399", "gap": "差 4 件", "gain": 1400, "why": "基礎獎金＋全壘打", "e": 2.67}], "neg": false, "sum3": 6500}, "涂彥州": {"items": [{"t": "5G", "gap": "差 1 件", "gain": 500, "why": "少扣安打", "e": 0.67}, {"t": "毛利", "gap": "差 $5,985", "gain": 5000, "why": "毛利分潤", "e": 2.0}, {"t": "AQ", "gap": "差 10.5 點", "gain": 2550, "why": "基礎獎金", "e": 2.62}, {"t": "手機案", "gap": "差 6 件", "gain": 500, "why": "少扣安打", "e": 4.0}, {"t": "RT件數", "gap": "差 8 件", "gain": 3000, "why": "全壘打", "e": 5.33}], "neg": false, "sum3": 8050}, "黃子珊": {"items": [{"t": "毛利", "gap": "差 $5,664", "gain": 5620, "why": "毛利分潤", "e": 1.89}, {"t": "AQ", "gap": "差 10.5 點", "gain": 2650, "why": "基礎獎金", "e": 2.62}, {"t": "追星", "gap": "差 11 星", "gain": 3000, "why": "追星獎", "e": 3.67}, {"t": "手機案", "gap": "差 6 件", "gain": 500, "why": "少扣安打", "e": 4.0}, {"t": "保險", "gap": "差 4 點", "gain": 500, "why": "少扣安打", "e": 4.0}], "neg": true, "sum3": 11270}, "林瑞獻": {"items": [{"t": "AQ", "gap": "差 12.5 點", "gain": 3425, "why": "基礎獎金", "e": 3.12}, {"t": "手機案", "gap": "差 5 件", "gain": 500, "why": "少扣安打", "e": 3.33}, {"t": "追星", "gap": "差 17 星", "gain": 3000, "why": "追星獎", "e": 5.67}, {"t": "保險", "gap": "差 6 點", "gain": 500, "why": "少扣安打", "e": 6.0}, {"t": "毛利", "gap": "差 $20,122", "gain": 5000, "why": "毛利分潤", "e": 6.71}], "neg": true, "sum3": 6925}, "劉宗翰": {"items": [{"t": "手機案", "gap": "差 1 件", "gain": 500, "why": "少扣安打", "e": 0.67}, {"t": "5G", "gap": "差 1 件", "gain": 500, "why": "少扣安打", "e": 0.67}, {"t": "AQ", "gap": "差 6 點", "gain": 1200, "why": "基礎獎金", "e": 1.5}, {"t": "保險", "gap": "差 2 點", "gain": 500, "why": "少扣安打", "e": 2.0}, {"t": "毛利", "gap": "差 $11,592", "gain": 5000, "why": "毛利分潤", "e": 3.86}], "neg": true, "sum3": 2200}};
+const GAP_ASOF = "資料到 12/27（12/26、12/27 為門市回報數字）・追星到 12/25";
+
+function renderGapCard(emp){
+  const g = GAP[emp];
+  if (!g || !g.items.length) return '';
+  const rows = g.items.slice(0,4).map(x=>`<div class="gap-row"><span class="gap-tag gt-${x.t}">${x.t}</span><div class="gap-mid"><div class="gap-need">${x.gap}</div><div class="gap-why">補到就多拿：${x.why}</div></div><div class="gap-gain">+$${x.gain.toLocaleString()}</div></div>`).join('');
+  return `<div class="gap-card"><h3>💰 獎金必拿攻略！</h3><div class="gap-sub">照月底結算規則算的：左邊是還差多少，右邊是補到可以多拿多少。最快做得到的排前面。</div>${rows}${g.neg?'<div class="gap-neg">⚠️ 目前算出來的業績獎金合計是負的（以 0 計），要先補回正數才領得到，右邊是單項增加的金額。</div>':''}<div class="gap-foot">每一項分開算。${GAP_ASOF}</div></div>`;
+}
+function dashPick(store, emp){
+  const s = document.getElementById('storeSelect'); s.value = store; onStoreChange();
+  if (emp) { document.getElementById('empSelect').value = emp; onEmpChange(); }
+  window.scrollTo({top:0, behavior:'smooth'});
+}
+const STORE_GP = {"鼎山店": [303405, 307556], "陽明店": [284561, 272224], "後昌店": [305227, 276704], "仁雄店": [375552, 340000], "凱旋店": [294802, 402224]};
+const COMPANY_GP = 1563567;
+let DASH_STORE = '鼎山店';
+function dashTab(st){ DASH_STORE = st; renderDashboard(); const el = document.getElementById('sprintBox'); if (el) el.scrollIntoView({behavior:'smooth', block:'start'}); }
+function renderDashboard(){
+  const box = document.getElementById('dashBox'); if (!box) return;
+  const KEYS = [['aq','AQ 點'],['rt','RT 點'],['rtc','RT 件'],['up','升轉'],['sp','特維'],['rt1399','RT1399'],['dev','手機案'],['ins','保險'],['fg','5G']];
+  const STORES = ['鼎山店','陽明店','後昌店','仁雄店','凱旋店'];
+  const end = new Date(2026,11,29); end.setHours(0,0,0,0);
+  const left = Math.max(0, Math.round((end - getTodayMidnight()) / 86400000) + 1);
+  const val = (d, k) => [((d.aUp||{})[k]||0) + ((d.aDn||{})[k]||0), d[k] ? d[k][0] + d[k][1] : 0];
+  const sum = (list, k) => { let t = 0, a = 0; list.forEach(d => { const [x, y] = val(d, k); a += x; t += y; }); return [a, t]; };
+  const all = []; const byStore = {};
+  Object.keys(DATA).forEach(st => { byStore[st] = []; Object.keys(DATA[st]).forEach(n => { if (n === '觀摩人員') return; const d = DATA[st][n]; all.push(d); byStore[st].push([n, d]); }); });
+  const n1 = v => { const r = Math.round(v*10)/10; return Number.isInteger(r) ? r.toLocaleString() : r.toFixed(1); };
+  const asof = `${DATA_DATE.getMonth()+1}/${DATA_DATE.getDate()}`;
+  const elapsed = Math.min(31, Math.max(1, Math.round((DATA_DATE - new Date(2026,10,29)) / 86400000) + 1));
+  const proj = v => Math.round(v / elapsed * 31);
+  const st2 = (a, t) => (t > 0 && a >= t) ? 'ok' : 'no';
+
+  /* ① 全公司目前業績 */
+  let html = `<div class="dash-hero"><h3>📊 全公司目前業績</h3><div class="dh-sub">11/29 起累計・資料到 ${asof}</div>
+    <div class="dh-gp"><div><span>總毛利（到 ${asof}）</span><strong>$${COMPANY_GP.toLocaleString()}</strong></div><div class="dh-proj"><span>照目前速度，到 12/29 預估</span><b>$${proj(COMPANY_GP).toLocaleString()}</b></div></div><div class="dash-tiles">`;
+  KEYS.forEach(([k, lab]) => { const [a, t] = sum(all, k); html += `<div class="dash-tile t-${st2(a,t)}"><div class="dt-lab"><span>${lab}</span><span class="pill p-${st2(a,t)}">${st2(a,t)==='ok' ? '✓ 達標' : (t ? Math.round(a/t*100) : 0) + '%'}</span></div><div class="dt-num">${n1(a)}</div><div class="dt-line">目標 ${n1(t)}</div></div>`; });
+  html += `</div></div>`;
+
+  /* ② 各店業績 */
+  html += `<div class="section-title">🏪 各店目前業績（點店名看整店）</div>`;
+  STORES.forEach(st => { const list = byStore[st].map(x => x[1]); const gp = STORE_GP[st] || [0,0];
+    html += `<div class="dstore" onclick="dashPick('${st}','__ALL__')"><h4>${st}<span>${list.length} 人 →</span></h4>
+      <div class="ds-gp g-${st2(gp[0],gp[1])}"><div class="ds-gp-main"><span>店毛利（到 ${asof}）</span><strong>$${gp[0].toLocaleString()}</strong><span class="pill p-${st2(gp[0],gp[1])}">${st2(gp[0],gp[1])==='ok' ? '✓ 達標' : Math.round(gp[0]/gp[1]*100) + '%'}</span></div><div class="ds-gp-sub"><span>預估到 12/29：<b>$${proj(gp[0]).toLocaleString()}</b>${st2(gp[0],gp[1])!=='ok' && proj(gp[0]) >= gp[1] ? ' <i class="will">預估會達標</i>' : ''}</span><span>基礎責任毛利目標 $${gp[1].toLocaleString()}</span></div></div><div class="ds-grid">`;
+    KEYS.forEach(([k, lab]) => { const [a, t] = sum(list, k); html += `<div class="ds-cell c-${st2(a,t)}"><span>${lab}</span><strong>${n1(a)}</strong><em>${st2(a,t)==='ok' ? '✓ 達標' : (t ? Math.round(a/t*100) : 0) + '%'}</em></div>`; });
+    html += `</div></div>`; });
+
+  /* ③ 最後衝刺（只在最後 5 天出現） */
+  if (left > 0 && left <= 5) {
+    html += `<div id="sprintBox"></div><div class="section-title sprint-title">🔥 最後 ${left} 天衝刺｜補什麼、多拿多少</div>
+      <div class="sprint-sub">先看兩條底線有沒有過，再看最有效率的幾項：補到就多拿右邊的錢。先選店，再點名字看完整戰略。</div><div class="sprint-tabs">`;
+    STORES.forEach(st => { html += `<button class="sprint-tab${st === DASH_STORE ? ' on' : ''}" onclick="dashTab('${st}')">${st.replace('店','')}</button>`; });
+    html += `</div>`;
+    byStore[DASH_STORE].filter(([n]) => n !== '秦曼芯').forEach(([n, d]) => { const off = d.offDn || [];
+      const days = []; for (let i = left - 1; i >= 0; i--) { const dt = new Date(end.getTime() - i*86400000); const c = (dt.getMonth()+1)*100 + dt.getDate(); days.push(`<span class="dp-chip ${off.includes(c) ? 'c-off' : 'c-on'}">${dt.getMonth()+1}/${dt.getDate()} ${off.includes(c) ? '休' : '上班'}</span>`); }
+      const floor = [['aq','AQ 點數',0.8,'點',0.5,'沒過：下半場基礎獎金歸零'],['rtc','RT 件數',0.6,'件',1,'沒過：升轉／RT1399／特維獎金歸零']].map(([k,lab,th,u,step,why],i) => {
+        const T = d[k] ? d[k][1] : 0, A = (d.aDn||{})[k] || 0; if (!(T > 0)) return '';
+        const need = Math.max(0, Math.ceil((T*th - A)/step - 1e-9)*step);
+        return need <= 0 ? `<div class="fl-row fl-ok"><span class="fl-no">底線${i+1}</span><span class="fl-mid">${lab} 過 ${th*100}%<small>${n1(A)}／門檻 ${n1(T*th)}</small></span><span class="fl-st">✓ 已過</span></div>`
+          : `<div class="fl-row fl-no-pass"><span class="fl-no">底線${i+1}</span><span class="fl-mid">${lab} 要過 ${th*100}%<small>${why}</small></span><span class="fl-st">還差 ${n1(need)} ${u}</span></div>`; }).join('');
+      const g = GAP[n];
+      const rows = g ? g.items.slice(0,3).map(x => `<div class="sp-row"><span class="gap-tag gt-${x.t}">${x.t}</span><span class="sp-need">${x.gap}</span><span class="sp-gain">+$${x.gain.toLocaleString()}</span></div>`).join('') : '';
+      html += `<div class="dperson" onclick="dashPick('${DASH_STORE}','${n}')"><div class="dp-top"><span class="dp-name">${n}</span>${days.join('')}</div><div class="fl-box">${floor}</div>${rows}${g && g.sum3 ? `<div class="sp-total"><span>這 ${Math.min(3,g.items.length)} 項都補到</span><strong>多拿 $${g.sum3.toLocaleString()}</strong></div>` : ''}${g && g.neg ? '<div class="sp-neg">目前合計是負的，要先補回正數才領得到</div>' : ''}</div>`; });
+    html += `<div class="dash-note">金額照月底結算規則算，每一項分開算。上班／休是班表上的排休。${GAP_ASOF}</div>`;
+  }
+  box.innerHTML = html;
 }
 
 /* ══════════ 最佳得分戰略（2026/12/08 EMO 加）══════════
@@ -3204,6 +3367,8 @@ function renderStrategy(d, lower, workLeft){
   </div>`;
   return { top: topBlock, detail };
 }
+
+renderDashboard();
 </script>
 </body>
 </html>
