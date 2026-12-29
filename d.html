@@ -886,7 +886,7 @@ const HQ_CATS=HQ_FIXED.concat(HQ_USUAL);
 const HQ_OLD_BORROW={'網路費':'電話費','勞健保':'保險費','勞退':'其他費用'};
 const hqRealCat=x=>{const m=/^【(網路費|勞健保|勞退)】/.exec(x.why||'');return m&&HQ_OLD_BORROW[m[1]]===x.cat&&(x.src||'')==='管理部'?m[1]:x.cat;};
 let CATS_OK=null; /* 後端認得的全部分類；null＝還沒拿到（照備用名單） */
-const APP_VER='v37'; /* 網頁版本：每次改版記得改，「下載最新更新」那一頁會顯示 */
+const APP_VER='v38'; /* 網頁版本：每次改版記得改，「下載最新更新」那一頁會顯示 */
 let BACK_VER=''; /* 後端版本：開頁時後端自己回報 */
 const catKnown=c=>!CATS_OK||CATS_OK.has(c);
 const catMsg=c=>'後台還沒有「'+c+'」這個品項。請重新整理網頁再試；還是不行請通知總部';
@@ -3475,6 +3475,126 @@ body .mcard:active{transform:translateY(2px)}
   });
   const hmPrev=hmShow; hmShow=function(k){pn.hidden=k!=='upd'; const r=hmPrev(k); if(k==='upd') load(true); return r;};
   try{new MutationObserver(()=>{if($('view-hq').classList.contains('v17-hq-out')){$('v37-out').innerHTML=''; $('v37-view').hidden=true; $('v37-view').textContent=''; L=[]; $('v37-top').disabled=true;}}).observe($('view-hq'),{attributes:true,attributeFilter:['class']});}catch(e){}
+})();
+</script>
+<script id="v38-js">
+/* ===== v38（2026/12/29 V姐姐）：總管理部「小秘書」＋金額旁「以前的數字」。
+   小秘書：這個月固定會來的費用，哪些還沒登打。名單在後端分頁「小秘書名單」（品項 × 單位、平常金額、帳單怎麼來：email／紙本／銀行扣款）。
+           卡片右上角紅色數字＝還沒進來幾筆；每存檔一筆會少 1，存檔成功那一行會多一句「這個月還剩 N 筆沒進來」。
+           「這個月沒有」要寫一句原因，寫了就不再提醒（可以取消）。
+   以前的數字：選了品項和單位，金額下面出現上個月、今年平均每月（文中歷史資料＋班克自己的支出單）。差三成以上亮黃字提醒，不擋存檔。
+   都要登入總管理部（管理部名單內的人）才看得到。 ===== */
+(function(){
+  const $=id=>document.getElementById(id), hm=$('hm'); if(!hm||typeof hmShow!=='function'||typeof hid!=='function'||!$('h-amt')) return;
+  const css=document.createElement('style'); css.textContent='#v38-card{position:relative}#v38-bd{position:absolute;top:-10px;right:-8px;min-width:30px;height:30px;padding:0 8px;border-radius:15px;background:#D92D20;color:#fff;font-size:17px;font-weight:900;line-height:30px;text-align:center;font-style:normal;box-shadow:0 2px 0 rgba(0,0,0,.2)}#v38-bd[hidden]{display:none}#v38-sec[hidden]{display:none}#v38-sum{background:#EEF0FF;border:2px solid #3B4CCA;border-radius:14px;padding:12px 16px;font-size:21px;font-weight:900;color:#1D2A8A}#v38-sum.ok{background:#E3F1E7;border-color:#1F7A3D;color:#14502A}#v38-tabs{display:flex;flex-wrap:wrap;gap:8px}#v38-tabs button{min-height:44px;padding:0 14px;border-radius:999px;border:2px solid #7A8B80;background:#fff;font-size:17px;font-weight:900;cursor:pointer}#v38-tabs button.on{background:#3B4CCA;border-color:#3B4CCA;color:#fff}#v38-sec h4{margin:6px 0 0;font-size:19px;font-weight:900}.v38-row{display:grid;grid-template-columns:1fr auto;gap:8px 12px;align-items:center;background:#fff;border:2px solid #B9C6BD;border-radius:14px;padding:10px 14px}.v38-row.done{background:#F4F7F5;border-color:#D5DDD7}.v38-row b{font-size:19px}.v38-row .m{font-size:16px;color:#3D4A42;line-height:1.6}.v38-row .acts{display:flex;flex-wrap:wrap;gap:6px;justify-content:flex-end}.v38-row button{min-height:44px;padding:0 14px;border-radius:10px;border:2px solid var(--fg);background:#fff;font-size:16px;font-weight:900;cursor:pointer;white-space:nowrap}.v38-row button.go{background:#3B4CCA;border-color:#3B4CCA;color:#fff}.v38-row .why{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:6px}.v38-row .why input{flex:1;min-width:180px;min-height:44px;font-size:17px;padding:0 10px;border:2px solid #7A8B80;border-radius:10px}.v38-tag{display:inline-block;padding:1px 9px;border-radius:999px;font-size:14px;font-weight:900;margin-left:6px;vertical-align:2px;white-space:nowrap}.v38-tag.em{background:#E1ECFF;color:#123E8A}.v38-tag.pp{background:#FFF3C4;color:#6B4E00}.v38-tag.bk{background:#EADFFB;color:#4A2A8A}#v38-notes{background:#F4F7F5;border-radius:12px;padding:10px 14px;font-size:16px;line-height:1.8}#v38-hint{background:#EEF0FF;border:2px solid #3B4CCA;border-radius:14px;padding:10px 14px;font-size:17px;line-height:1.7}#v38-hint[hidden]{display:none}#v38-hint b{font-weight:900}#v38-hint .big{font-size:21px;font-weight:900}#v38-hint .j{display:inline-block;margin-top:4px;padding:2px 12px;border-radius:999px;font-weight:900}#v38-hint .j[hidden]{display:none}#v38-hint .j.ok{background:#E3F1E7;color:#14502A}#v38-hint .j.warn{background:#FFE08A;color:#5A3D00}@media(max-width:640px){.v38-row{grid-template-columns:1fr}.v38-row .acts{justify-content:flex-start}}';
+  document.head.appendChild(css);
+  const e2=t=>String(t==null?'':t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+  const f=v=>String(Math.round(Number(v)||0)).replace(/\B(?=(\d{3})+(?!\d))/g,',');
+  const say=m=>{if(typeof toast==='function')toast(m);};
+  const five=typeof SPLIT5!=='undefined'?SPLIT5:'五家店平均分', stores=typeof STORES!=='undefined'?STORES:['鼎山','陽明','後昌','仁雄','凱旋'];
+  const ymNow=()=>{const d=new Date(); return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0');};
+
+  /* ---------- 小秘書 ---------- */
+  const card=document.createElement('button'); card.type='button'; card.className='mcard'; card.id='v38-card'; card.dataset.hm='sec';
+  card.innerHTML='<b>🗒️ 小秘書</b><span>這個月還有哪些費用沒進來</span><i id="v38-bd" hidden></i>';
+  (hm.querySelector('[data-hm=enter]')||hm.firstElementChild).after(card);
+  const pn=document.createElement('div'); pn.className='panel pc6'; pn.id='v38-sec'; pn.hidden=true;
+  pn.innerHTML='<header>小秘書：這個月還有哪些費用沒進來</header><div class="body stack"><div id="v38-sum"></div><div id="v38-tabs"></div><div id="v38-out" class="stack"></div></div>';
+  $('view-hq').appendChild(pn);
+  const DEMO={ok:true,ym:ymNow(),ready:true,left:2,done:1,items:[
+    {cat:'信用卡手續費',unit:'鼎山',cycle:'每月',usual:7732,day:1,how:'email',note:'聯卡中心每月 1 日寄上個月的電子發票'},
+    {cat:'電費',unit:'鼎山',cycle:'每月',usual:5320,day:31,how:'紙本',note:''},
+    {cat:'保全費',unit:'鼎山',cycle:'每月',usual:1575,day:5,how:'紙本',note:'',done:true,got:1575}],
+    notes:[{cat:'104徵人廣告',unit:'各店',how:'email',note:'有刊登的月份才會寄電子發票'}]};
+  const call=b=>API_URL?api(b):Promise.resolve(b.action==='hist'?{ok:true,months:{},live:{}}:DEMO);
+  let S=null, tab='', busy=false;
+  const tag=h=>h==='email'?'<span class="v38-tag em">📧 email 寄來</span>':h==='紙本'?'<span class="v38-tag pp">📄 紙本</span>':h?'<span class="v38-tag bk">🏦 '+e2(h)+'</span>':'';
+  const when=d=>!d?'':d>=28?'通常月底前登打':'通常 '+d+' 號前後';
+  function badge(){const b=$('v38-bd'), n=S&&S.ready?S.left:0; b.hidden=!(n>0); b.textContent=n>0?n:'';}
+  function draw(){
+    const sum=$('v38-sum'), out=$('v38-out'), tabs=$('v38-tabs'); badge();
+    if(!S){sum.textContent=''; tabs.innerHTML=''; return;}
+    const mon=Number(S.ym.slice(5));
+    if(!S.ready){sum.className=''; sum.textContent='小秘書的名單還沒建立。'; tabs.innerHTML=''; out.innerHTML=''; return;}
+    sum.className=S.left?'':'ok'; sum.textContent=S.left?mon+' 月還有 '+S.left+' 筆費用沒進來':'這個月的固定費用都進來了';
+    const units=[]; S.items.forEach(x=>{if(units.indexOf(x.unit)<0) units.push(x.unit);});
+    if(tab&&units.indexOf(tab)<0) tab='';
+    const cnt=u=>S.items.filter(x=>(!u||x.unit===u)&&!x.done&&!x.skip).length;
+    tabs.innerHTML=[''].concat(units).map(u=>'<button type="button" data-u="'+e2(u)+'" class="'+(u===tab?'on':'')+'">'+e2(u||'全部')+(cnt(u)?' '+cnt(u):' ✓')+'</button>').join('');
+    const its=S.items.filter(x=>!tab||x.unit===tab), todo=its.filter(x=>!x.done&&!x.skip), skip=its.filter(x=>x.skip), done=its.filter(x=>x.done);
+    const meta=x=>[x.usual?'平常大約 '+f(x.usual)+' 元':'', when(x.day), x.cycle!=='每月'?x.cycle:''].filter(Boolean).join('　｜　')+(x.note?'<br>'+e2(x.note):'');
+    const key=x=>' data-c="'+e2(x.cat)+'" data-n="'+e2(x.unit)+'"';
+    let h='';
+    h+='<h4>還沒進來的（'+todo.length+'）</h4>'+(todo.length?todo.map(x=>'<div class="v38-row"'+key(x)+'><div><b>'+e2(x.unit)+'　'+e2(x.cat)+'</b>'+tag(x.how)+'<div class="m">'+meta(x)+'</div></div><div class="acts"><button type="button" data-skip>這個月沒有</button><button type="button" class="go" data-go>去登打</button></div></div>').join(''):'<p class="note">沒有了。</p>');
+    if(skip.length) h+='<h4>這個月沒有的（'+skip.length+'）</h4>'+skip.map(x=>'<div class="v38-row done"'+key(x)+'><div><b>'+e2(x.unit)+'　'+e2(x.cat)+'</b><div class="m">原因：'+e2(x.skip)+(x.skipBy?'（'+e2(x.skipBy)+'）':'')+'</div></div><div class="acts"><button type="button" data-undo>取消，還是要提醒</button></div></div>').join('');
+    h+='<h4>已經進來的（'+done.length+'）</h4>'+(done.length?done.map(x=>'<div class="v38-row done"><div><b>✓ '+e2(x.unit)+'　'+e2(x.cat)+'</b><div class="m">這個月已登打 '+f(x.got)+' 元'+(x.usual?'　｜　平常大約 '+f(x.usual)+' 元':'')+'</div></div></div>').join(''):'<p class="note">還沒有。</p>');
+    if(S.notes&&S.notes.length) h+='<h4>信箱會來，但不是每個月都有的</h4><div id="v38-notes">'+S.notes.map(x=>'・'+e2(x.cat)+(x.unit?'（'+e2(x.unit)+'）':'')+'：'+e2(x.note)).join('<br>')+'</div>';
+    h+='<p class="note">這張名單是照文中 115 年 1–10 月固定出現的費用排的；「email 寄來」是寄到財務信箱的。雙月的營業稅只在單數月提醒，火險只在 4 月提醒。名單要增減，請改試算表的「小秘書名單」分頁。</p>';
+    out.innerHTML=h;
+  }
+  async function load(show){const who=hid();
+    if(!who.id||(API_URL&&!who.code)){S=null; badge(); if(show){$('v38-sum').className=''; $('v38-sum').textContent='請先填最上面的登入代碼和密碼。'; $('v38-tabs').innerHTML=''; $('v38-out').innerHTML='';} return null;}
+    if(busy) return S; busy=true;
+    if(show&&!S) $('v38-out').innerHTML='<p class="sub">讀取中…</p>';
+    try{S=await call({action:'sec',...who}); draw();}
+    catch(e){S=null; badge(); if(show){$('v38-sum').className=''; $('v38-sum').textContent=/不支援的動作/.test(e.message)?'後台還沒開「小秘書」這個功能。':e.message; $('v38-tabs').innerHTML=''; $('v38-out').innerHTML='';}}
+    finally{busy=false;}
+    return S;
+  }
+  $('v38-tabs').addEventListener('click',e=>{const b=e.target.closest('[data-u]'); if(!b) return; tab=b.dataset.u; draw();});
+  $('v38-out').addEventListener('click',async e=>{const row=e.target.closest('.v38-row'); if(!row) return; const cat=row.dataset.c, unit=row.dataset.n;
+    if(e.target.closest('[data-go]')){
+      try{H.cat=cat;}catch(_){ } $('h-unit').value=unit; hmShow('enter'); if(typeof hqUi==='function') hqUi(); hint();
+      const a=$('h-amt'); a.scrollIntoView&&a.scrollIntoView({block:'center'}); a.focus(); say('已帶好：'+unit+'　'+cat+'，請填金額'); return;
+    }
+    if(e.target.closest('[data-skip]')){ if(row.querySelector('.why')) return;
+      const d=document.createElement('div'); d.className='why'; d.innerHTML='<input type="text" maxlength="60" placeholder="寫一句原因（例：這個月沒有帳單、已合併到別家店）"><button type="button" data-ok>確定這個月沒有</button><button type="button" data-no>算了</button>'; row.appendChild(d); d.querySelector('input').focus(); return;
+    }
+    if(e.target.closest('[data-no]')){const w=row.querySelector('.why'); if(w) w.remove(); return;}
+    const ok=e.target.closest('[data-ok]'), undo=e.target.closest('[data-undo]');
+    if(ok||undo){const why=ok?row.querySelector('.why input').value.trim():''; if(ok&&!why){say('請寫一句原因'); return;}
+      const btn=ok||undo; btn.disabled=true;
+      try{ if(!API_URL){say('示範模式不會存'); return;} S=await api({action:'secSkip',...hid(),cat:cat,unit:unit,why:why,undo:undo?1:''}); draw(); say(undo?'已取消，會繼續提醒':'好，這個月不再提醒這一筆'); }
+      catch(er){say(er.message);} finally{btn.disabled=false;}
+    }
+  });
+  const hmPrev=hmShow; hmShow=function(k){pn.hidden=k!=='sec'; const r=hmPrev(k); if(k==='sec') load(true); return r;};
+  ['h-id','h-code'].forEach(k=>{const el=$(k); if(el) el.addEventListener('change',()=>setTimeout(()=>load(!pn.hidden),400));});
+  setTimeout(()=>load(false),1500);
+  try{new MutationObserver(()=>{if($('view-hq').classList.contains('v17-hq-out')){S=null; badge(); $('v38-sum').textContent=''; $('v38-tabs').innerHTML=''; $('v38-out').innerHTML=''; hbox.hidden=true;}else if(!S) setTimeout(()=>load(!pn.hidden),600);}).observe($('view-hq'),{attributes:true,attributeFilter:['class']});}catch(e){}
+  /* 存檔成功：紅色數字跟著更新，成功那一行多一句還剩幾筆 */
+  try{let mine=false; new MutationObserver(async()=>{const ok=$('h-ok'); if(mine||ok.hidden||!/^✓ 已入帳/.test(ok.textContent)||/小秘書：/.test(ok.textContent)) return;
+    HC={}; hint(); const s=await load(!pn.hidden); if(!s||!s.ready||ok.hidden||/小秘書：/.test(ok.textContent)) return;
+    mine=true; ok.textContent+='　小秘書：'+(s.left?'這個月還剩 '+s.left+' 筆沒進來。':'這個月的固定費用都進來了。'); setTimeout(()=>{mine=false;},0);
+  }).observe($('h-ok'),{childList:true,characterData:true,subtree:true});}catch(e){}
+
+  /* ---------- 金額旁：以前的數字 ---------- */
+  const hbox=document.createElement('div'); hbox.id='v38-hint'; hbox.hidden=true;
+  ($('h-amt').closest('.pair')||$('h-amt').parentNode).after(hbox);
+  let HC={}, hseq=0, base=0;
+  const roc=ym=>(Number(ym.slice(0,4))-1911)+'-'+ym.slice(5);
+  function pick(j,unit){ /* 每個月這個單位的金額（文中歷史＋班克） */
+    const out={}, us=unit===five?stores:[unit];
+    [j.months||{},j.live||{}].forEach(src=>Object.keys(src).forEach(ym=>{let v=0,has=false; us.forEach(u=>{if(src[ym][u]!=null){v+=Number(src[ym][u])||0; has=true;}}); if(has) out[ym]=(out[ym]||0)+v;}));
+    return out;
+  }
+  function judge(){const j=hbox.querySelector('.j'); if(!j) return; const v=Number(String($('h-amt').value).replace(/[^0-9.]/g,''))||0;
+    if(!v||!base){j.hidden=true; return;} const far=Math.abs(v-base)/base>0.3; j.hidden=false; j.className='j '+(far?'warn':'ok'); j.textContent=far?'⚠️ 跟平常差很多，請再看一次（只是提醒，可以照存）':'✓ 跟平常差不多';}
+  async function hint(){let cat=''; try{cat=H.cat;}catch(_){ } const unit=$('h-unit').value, who=hid(), my=++hseq; base=0;
+    if(!cat||!unit||!API_URL||!who.id||!who.code){hbox.hidden=true; return;}
+    try{ if(!HC[cat]) HC[cat]=await api({action:'hist',...who,cat:cat}); if(my!==hseq) return;
+      const m=pick(HC[cat],unit), now=ymNow(), d=new Date(), pd=new Date(d.getFullYear(),d.getMonth()-1,1), prev=roc(pd.getFullYear()+'-'+String(pd.getMonth()+1).padStart(2,'0')), yr=roc(now).slice(0,3);
+      const keys=Object.keys(m).filter(k=>m[k]>0).sort(); if(!keys.length){hbox.hidden=false; hbox.innerHTML='<b>'+e2(unit)+'・'+e2(cat)+'</b>　以前沒有這一項的紀錄。'; return;}
+      const ys=keys.filter(k=>k.slice(0,3)===yr&&k!==roc(now)), avg=ys.length?ys.reduce((a,k)=>a+m[k],0)/ys.length:0, last=keys.filter(k=>k!==roc(now)).pop();
+      base=avg||(last?m[last]:0);
+      hbox.hidden=false;
+      hbox.innerHTML='<b>'+e2(unit)+'・'+e2(cat)+'　以前的數字</b><br>上個月（'+Number(prev.slice(4))+' 月）：'+(m[prev]>0?'<span class="big">'+f(m[prev])+'</span> 元':'沒有資料'+(last&&last!==prev?'；最近一次是 '+Number(last.slice(4))+' 月 <span class="big">'+f(m[last])+'</span> 元':''))+(avg?'<br>今年平均每月：<span class="big">'+f(avg)+'</span> 元（'+ys.length+' 個月有登）':'')+'<br><span class="sub">來源：文中歷史資料＋班克的支出單</span><br><span class="j" hidden></span>';
+      judge();
+    }catch(e){ if(my===hseq) hbox.hidden=true; }
+  }
+  $('h-cats').addEventListener('click',()=>setTimeout(hint,0));
+  $('h-unit').addEventListener('change',hint);
+  $('h-amt').addEventListener('input',judge);
 })();
 </script>
 <script>
