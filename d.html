@@ -886,12 +886,15 @@ const HQ_CATS=HQ_FIXED.concat(HQ_USUAL);
 const HQ_OLD_BORROW={'網路費':'電話費','勞健保':'保險費','勞退':'其他費用'};
 const hqRealCat=x=>{const m=/^【(網路費|勞健保|勞退)】/.exec(x.why||'');return m&&HQ_OLD_BORROW[m[1]]===x.cat&&(x.src||'')==='管理部'?m[1]:x.cat;};
 let CATS_OK=null; /* 後端認得的全部分類；null＝還沒拿到（照備用名單） */
+const APP_VER='v37'; /* 網頁版本：每次改版記得改，「下載最新更新」那一頁會顯示 */
+let BACK_VER=''; /* 後端版本：開頁時後端自己回報 */
 const catKnown=c=>!CATS_OK||CATS_OK.has(c);
 const catMsg=c=>'後台還沒有「'+c+'」這個品項。請重新整理網頁再試；還是不行請通知總部';
 const ORDER=CATS.concat(CUST_CATS,HQ_CATS);
 async function catsSync(){
   if(!API_URL) return;
   let j; try{j=await api({action:'cats'});}catch(e){return;} /* 連不上：照備用名單 */
+  if(j&&j.ver) BACK_VER=String(j.ver);
   if(!j||!Array.isArray(j.hq)||!Array.isArray(j.all)||!j.hq.length||!j.all.length) return;
   const ok=r=>Array.isArray(r)&&typeof r[0]==='string'&&r[0], rows=j.hq.filter(ok);
   const fix=rows.filter(r=>r[1]==='固定').map(r=>r[0]), use=rows.filter(r=>r[1]!=='固定').map(r=>r[0]);
@@ -3423,6 +3426,55 @@ body .mcard:active{transform:translateY(2px)}
   dlg.addEventListener('click',e=>{if(e.target===dlg) close();});
   /* 登出（或自動登出）時把清單和視窗清掉 */
   try{new MutationObserver(()=>{if($('view-hq').classList.contains('v17-hq-out')){$('v19-out').innerHTML=''; L=[]; close();}}).observe($('view-hq'),{attributes:true,attributeFilter:['class']});}catch(e){}
+})();
+</script>
+<script id="v37-js">
+/* ===== v37（2026/12/29 V姐姐）：總管理部多一顆「下載最新更新」。
+   每一次改版做完，改版的人（Claude）把那一次的說明（MD 檔）寫進後端的「更新紀錄」；這裡列出每一次更新，最上面一顆「點我下載最新更新」，每一列也可以下載。
+   要登入總管理部才看得到（只有管理部名單內的人）。這裡只能看和下載，不能改。 ===== */
+(function(){
+  const $=id=>document.getElementById(id), hm=$('hm'); if(!hm||typeof hmShow!=='function'||typeof hid!=='function') return;
+  const css=document.createElement('style'); css.textContent='#v37-upd[hidden]{display:none}#v37-now{background:#F4F7F5;border-radius:12px;padding:10px 14px;font-weight:900;font-size:17px}#v37-top{min-height:60px;padding:0 26px;border-radius:14px;border:2px solid var(--fg);background:var(--fg);color:#fff;font-size:21px;font-weight:900;cursor:pointer;justify-self:start}#v37-top[disabled]{opacity:.5;cursor:default}#v37-upd .tw{overflow-x:auto}#v37-upd table{width:100%;min-width:760px;border-collapse:collapse;font-size:16px;background:#fff}#v37-upd th,#v37-upd td{border:1px solid #B9C6BD;padding:8px 10px;text-align:left;vertical-align:top}#v37-upd th{background:#FFF3C4;font-weight:900;white-space:nowrap}#v37-upd td.nw{white-space:nowrap}#v37-upd td button{min-height:42px;padding:0 14px;border-radius:10px;border:2px solid var(--fg);background:#fff;font-size:16px;font-weight:900;cursor:pointer;margin:2px 4px 2px 0;white-space:nowrap}#v37-upd .st{display:inline-block;padding:1px 8px;border-radius:999px;font-weight:900;font-size:14px;background:#E3F1E7;color:#14502A}#v37-view{white-space:pre-wrap;word-break:break-word;background:#fff;border:2px solid #7A8B80;border-radius:12px;padding:14px;font-size:16px;line-height:1.7;max-height:70vh;overflow:auto}#v37-view[hidden]{display:none}';
+  document.head.appendChild(css);
+  const card=document.createElement('button'); card.type='button'; card.className='mcard'; card.dataset.hm='upd'; card.innerHTML='<b>📥 下載最新更新</b><span>每一次改版的說明，點我下載</span>';
+  (hm.querySelector('[data-hm=fix]')||hm.lastElementChild).after(card);
+  const pn=document.createElement('div'); pn.className='panel pc6'; pn.id='v37-upd'; pn.hidden=true;
+  pn.innerHTML='<header>系統更新紀錄</header><div class="body stack"><div id="v37-now"></div><button type="button" id="v37-top" disabled>📥 點我下載最新更新</button><div id="v37-out" class="stack"></div><div id="v37-view" hidden></div></div>';
+  $('view-hq').appendChild(pn);
+  const e2=t=>String(t==null?'':t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+  const DEMO=[{row:2,at:'2026-12-29 13:00',date:'2026-12-29',ver:'示範',what:'示範模式的更新說明',status:'已上線',by:'示範',name:'示範更新說明.md',size:20,md:'# 示範\n\n這是示範模式。'}];
+  const call=b=>API_URL?api(b):Promise.resolve(b.action==='updList'?{list:DEMO}:{...DEMO[0]});
+  let L=[];
+  const say=m=>{if(typeof toast==='function')toast(m);};
+  function now(){$('v37-now').textContent='現在線上：網頁 '+(typeof APP_VER!=='undefined'?APP_VER:'？')+'　｜　後端 '+((typeof BACK_VER!=='undefined'&&BACK_VER)||'（讀取中或連不上）');}
+  function draw(){
+    $('v37-top').disabled=!L.length; $('v37-top').textContent=L.length?'📥 點我下載最新更新（'+L[0].date.slice(5).replace('-','/')+'　'+L[0].ver+'）':'📥 點我下載最新更新';
+    $('v37-out').innerHTML=L.length?'<div class="tw"><table><tr><th>日期</th><th>版本</th><th>改了什麼</th><th>狀態</th><th>更新的人</th><th>說明檔</th></tr>'
+      +L.map(x=>'<tr><td class="nw">'+e2(x.date)+'</td><td class="nw">'+e2(x.ver)+'</td><td>'+e2(x.what)+'</td><td class="nw"><span class="st">'+e2(x.status)+'</span></td><td class="nw">'+e2(x.by)+'</td><td class="nw">'+(x.size?'<button type="button" data-dl="'+e2(x.row)+'">📥 點我下載</button><button type="button" data-see="'+e2(x.row)+'">直接看</button>':'—')+'</td></tr>').join('')+'</table></div>'
+      :'<p class="note">還沒有更新紀錄。</p>';
+  }
+  async function load(quiet){const who=hid(), out=$('v37-out'); now(); $('v37-view').hidden=true;
+    if(!who.id||(API_URL&&!who.code)){out.innerHTML='<p class="note">請先填最上面的登入代碼和密碼。</p>'; return;}
+    out.innerHTML='<p class="sub">讀取中…</p>';
+    try{const j=await call({action:'updList',...who}); L=j.list||[]; draw();}
+    catch(e){L=[]; $('v37-top').disabled=true; out.innerHTML='<p class="note">'+e2(/不支援的動作/.test(e.message)?'後台還沒開「更新紀錄」這個功能。':e.message)+'</p>';}
+  }
+  async function get(row){const who=hid(); return call({action:'updGet',...who,row:row||''});}
+  function save(name,text){
+    const blob=new Blob(['\ufeff'+text],{type:'text/markdown;charset=utf-8'}), url=URL.createObjectURL(blob), a=document.createElement('a');
+    a.href=url; a.download=name||'更新說明.md'; document.body.appendChild(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(url),4000);
+  }
+  async function dl(row,btn){if(btn)btn.disabled=true;
+    try{const j=await get(row); save(j.name,j.md); say('已下載：'+(j.name||'更新說明.md'));}
+    catch(e){say(e.message);} finally{if(btn)btn.disabled=false;}
+  }
+  $('v37-top').addEventListener('click',e=>dl(L.length?L[0].row:'',e.currentTarget));
+  $('v37-out').addEventListener('click',async e=>{const d=e.target.closest('[data-dl]'), s=e.target.closest('[data-see]');
+    if(d) return dl(d.dataset.dl,d);
+    if(s){s.disabled=true; try{const j=await get(s.dataset.see), v=$('v37-view'); v.textContent=j.md; v.hidden=false; v.scrollIntoView&&v.scrollIntoView({block:'nearest'});}catch(er){say(er.message);} finally{s.disabled=false;}}
+  });
+  const hmPrev=hmShow; hmShow=function(k){pn.hidden=k!=='upd'; const r=hmPrev(k); if(k==='upd') load(true); return r;};
+  try{new MutationObserver(()=>{if($('view-hq').classList.contains('v17-hq-out')){$('v37-out').innerHTML=''; $('v37-view').hidden=true; $('v37-view').textContent=''; L=[]; $('v37-top').disabled=true;}}).observe($('view-hq'),{attributes:true,attributeFilter:['class']});}catch(e){}
 })();
 </script>
 <script>
